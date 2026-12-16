@@ -43,14 +43,22 @@ export interface PartnershipCorridor {
   coords: { x: number; y: number };
 }
 
+const SITE_URL = (
+  import.meta.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://abracore.vercel.app'
+).replace(/\/+$/, '');
+
 export const COMPANY = {
   name: 'ABRACORE GLOBAL PRIVATE LIMITED',
   shortName: 'Abracore Global',
   tagline: 'Building Safer Industries. Enabling Smarter Operations. Delivering Sustainable Solutions.',
-  email: '[Official Company Email]',
-  phone: '[Official Contact Number]',
-  office: '[Registered Office Address]',
-  website: '[Official Website]',
+  email: import.meta.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || 'contact@abracoreglobal.com',
+  phone:
+    import.meta.env.NEXT_PUBLIC_CONTACT_PHONE?.trim() ||
+    'Corporate Coordination Desk (Via Web Portal)',
+  office:
+    import.meta.env.NEXT_PUBLIC_CONTACT_OFFICE?.trim() ||
+    'New Delhi, India — Pan-India Industrial Operations',
+  website: SITE_URL,
   copyright: '© 2026 ABRACORE GLOBAL PRIVATE LIMITED. All Rights Reserved.',
 };
 
@@ -390,6 +398,7 @@ export const INQUIRY_TYPES = [
   'Engineering & EPC',
   'Safety Tech / Digitalisation',
   'Product Sourcing & OEM Partnership',
+  'General Enquiry',
 ] as const;
 
 export type InquiryType = (typeof INQUIRY_TYPES)[number];
@@ -401,13 +410,17 @@ export interface InquiryPrefill {
 }
 
 export const QUICK_LINKS = [
-  { label: 'Home', href: '#home' },
-  { label: 'About Us', href: '#about' },
-  { label: 'Our Solutions', href: '#solutions' },
-  { label: 'Facility Blueprint', href: '#facility-blueprint' },
-  { label: 'Industries', href: '#industries' },
-  { label: 'Our Approach', href: '#approach' },
-  { label: 'Global Partnerships', href: '#partnerships' },
-  { label: 'Solution Configurator', href: '#configurator' },
-  { label: 'Contact Us', href: '#contact' },
+  { label: 'Home', href: '/' },
+  { label: 'About Us', href: '/about' },
+  { label: 'Our Solutions', href: '/solutions' },
+  { label: 'Industries', href: '/industries' },
+  { label: 'Technology & Innovation', href: '/technology' },
+  { label: 'Global Partnerships', href: '/partnerships' },
+  { label: 'Contact Us', href: '/contact' },
+];
+
+export const LEGAL_LINKS = [
+  { label: 'Privacy Policy', href: '/privacy-policy' },
+  { label: 'Terms & Conditions', href: '/terms-and-conditions' },
+  { label: 'Cookie Policy', href: '/cookie-policy' },
 ];

@@ -1,0 +1,31 @@
+import { useEffect } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { MotionConfig } from 'motion/react';
+import { SubpageLayout } from '../components/SubpageLayout';
+import { PartnershipsSection } from '../components/PartnershipsSection';
+
+gsap.registerPlugin(ScrollTrigger);
+
+export function PartnershipsPage() {
+  useEffect(() => {
+    const t = window.setTimeout(() => ScrollTrigger.refresh(), 80);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <SubpageLayout
+        title="Global Partnerships | ABRACORE GLOBAL"
+        description="Discover how ABRACORE GLOBAL connects international OEMs, safety instrumentation specialists, and engineering alliances across Europe, North America, East Asia, and the Middle East with Indian industry."
+        canonicalPath="/partnerships"
+        activeNav="/partnerships"
+        eyebrow="Global Partnerships"
+        heading="Connecting Global Industrial Technologies with India"
+        subtitle="Strategic technical representation and deployment alliances across Europe/DACH, North America, East Asia, and the Middle East."
+      >
+        <PartnershipsSection />
+      </SubpageLayout>
+    </MotionConfig>
+  );
+}

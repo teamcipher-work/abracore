@@ -1,0 +1,404 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Loader2,
+  Lock,
+  Mail,
+  X,
+} from 'lucide-react';
+import { SeoHead } from '../../components/SeoHead';
+import { COMPANY } from '../../data/abracoreContent';
+import { adminFetch } from '../../lib/adminApi';
+import {
+  isFirebaseClientConfigured,
+  loginWithEmail,
+  logoutAdmin,
+  onFirebaseAuthChange,
+  sendAdminPasswordReset,
+} from '../../lib/firebase/client';
+import type { AdminUserProfile } from '../../types/leads';
+
+function formatAuthError(err: unknown): string {
+  if (err && typeof err === 'object' && 'code' in err) {
+    const code = String((err as { code: string }).code);
+    switch (code) {
+      case 'auth/invalid-credential':
+      case 'auth/wrong-password':
+      case 'auth/user-not-found':
+        return 'Invalid email address or password.';
+      case 'auth/too-many-requests':
+        return 'Too many failed login attempts. Please wait a few minutes and try again.';
+      case 'auth/user-disabled':
+        return 'This Firebase account has been disabled.';
+      case 'auth/invalid-email':
+        return 'Please enter a valid email address.';
+      default:
+        break;
+    }
+  }
+  if (err instanceof Error) return err.message;
+  return 'Authentication failed. Please try again.';
+}
+
+export function AdminLoginPage() {
+  const navigate = useNavigate();
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Forgot password modal state
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetMessage, setResetMessage] = useState<string | null>(null);
+  const [resetError, setResetError] = useState<string | null>(null);
+
+  const firebaseReady = isFirebaseClientConfigured();
+
+  useEffect(() => {
+    let active = true;
+
+    if (!firebaseReady) {
+      setCheckingAuth(false);
+      return;
+    }
+
+    const unsubscribe = onFirebaseAuthChange(async (user) => {
+      if (!active) return;
+      if (!user) {
+        setCheckingAuth(false);
+        return;
+      }
+      try {
+        const idToken = await user.getIdToken();
+        await adminFetch<{ admin: AdminUserProfile }>('/api/admin/auth/session', {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        if (active) {
+          navigate('/admin', { replace: true });
+        }
+      } catch {
+        if (active) setCheckingAuth(false);
+      }
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [firebaseReady, navigate]);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    if (!firebaseReady) {
+      setError(
+        'Firebase Web configuration (NEXT_PUBLIC_FIREBASE_*) is not configured in this environment.',
+      );
+      return;
+    }
+    if (!email.trim() || !password) {
+      setError('Please enter both your administrator email and password.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const credential = await loginWithEmail(email, password);
+      const idToken = await credential.user.getIdToken(true);
+
+      await adminFetch<{ admin: AdminUserProfile }>('/api/admin/auth/session', {
+        method: 'POST',
+        body: JSON.stringify({ idToken }),
+      });
+
+      navigate('/admin', { replace: true });
+    } catch (err) {
+      await logoutAdmin().catch(() => {});
+      setError(formatAuthError(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handlePasswordReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setResetError(null);
+    setResetMessage(null);
+    if (!resetEmail.trim()) {
+      setResetError('Enter your administrator email address.');
+      return;
+    }
+    setResetBusy(true);
+    try {
+      await sendAdminPasswordReset(resetEmail);
+      setResetMessage(
+        'If an account exists for that email, a password reset link has been sent.',
+      );
+    } catch (err) {
+      setResetError(formatAuthError(err));
+    } finally {
+      setResetBusy(false);
+    }
+  };
+
+  if (checkingAuth) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#0F233C] text-[#FAF8F5]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#C89D3C]" aria-label="Checking session" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col justify-between bg-[#0F233C] px-4 py-8 text-[#FAF8F5] sm:px-6 lg:px-10">
+      <SeoHead
+        title="Admin Sign In | ABRACORE GLOBAL"
+        description="Restricted administrative portal for ABRACORE GLOBAL PRIVATE LIMITED."
+        canonicalPath="/admin/login"
+        noIndex
+      />
+
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-xs font-medium text-[#D1D9E6] transition-colors hover:text-[#C89D3C]"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Back to Corporate Website</span>
+        </Link>
+        <span className="font-mono text-xs text-[#C89D3C]">RESTRICTED ADMIN PORTAL</span>
+      </div>
+
+      <main className="mx-auto my-10 w-full max-w-md">
+        <div className="rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] p-7 text-[#181A1F] shadow-2xl sm:p-9">
+          <div className="flex items-center gap-3 border-b border-[#E5E2DC] pb-5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-sm bg-[#0F233C]">
+              <svg width="22" height="22" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <polygon
+                  points="18,2 32,10 32,26 18,34 4,26 4,10"
+                  stroke="#C89D3C"
+                  strokeWidth="2.2"
+                  fill="none"
+                />
+                <polygon points="18,9 26,24 10,24" stroke="#FAF8F5" strokeWidth="1.8" fill="none" />
+              </svg>
+            </div>
+            <div>
+              <h1 className="font-display text-xl font-bold text-[#0F233C]">
+                Abracore Admin Console
+              </h1>
+              <p className="text-xs text-[#3A3F4B]">Lead Management &amp; Email Automation</p>
+            </div>
+          </div>
+
+          {!firebaseReady && (
+            <div className="mt-5 rounded-sm border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900">
+              Firebase client environment variables (<code>NEXT_PUBLIC_FIREBASE_*</code>) are not
+              configured yet. See <code>BACKEND_SETUP.md</code>.
+            </div>
+          )}
+
+          {error && (
+            <div
+              role="alert"
+              className="mt-5 flex items-start gap-2.5 rounded-sm border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs font-medium text-rose-900"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleLogin} className="mt-6 space-y-4" noValidate>
+            <div>
+              <label
+                htmlFor="admin-email"
+                className="block text-xs font-semibold text-[#0F233C]"
+              >
+                Administrator Email
+              </label>
+              <div className="relative mt-1.5">
+                <Mail
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3A3F4B]/60"
+                  aria-hidden="true"
+                />
+                <input
+                  id="admin-email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="admin@abracoreglobal.com"
+                  className="w-full rounded-sm border border-[#E5E2DC] bg-white py-2.5 pl-9 pr-3.5 text-sm text-[#181A1F] focus:border-[#0F233C] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="admin-password"
+                  className="block text-xs font-semibold text-[#0F233C]"
+                >
+                  Password
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetEmail(email);
+                    setResetMessage(null);
+                    setResetError(null);
+                    setResetOpen(true);
+                  }}
+                  className="cursor-pointer text-xs font-medium text-[#0F233C] underline decoration-[#C89D3C] hover:text-[#B0862B]"
+                >
+                  Forgot password?
+                </button>
+              </div>
+              <div className="relative mt-1.5">
+                <Lock
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3A3F4B]/60"
+                  aria-hidden="true"
+                />
+                <input
+                  id="admin-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter password"
+                  className="w-full rounded-sm border border-[#E5E2DC] bg-white py-2.5 pl-9 pr-10 text-sm text-[#181A1F] focus:border-[#0F233C] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-[#3A3F4B] hover:text-[#0F233C]"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="btn-gold-sheen mt-2 inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-sm px-5 py-3 text-sm font-semibold text-[#0F233C] disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Signing In...</span>
+                </>
+              ) : (
+                <span>Sign In to Admin Dashboard</span>
+              )}
+            </button>
+          </form>
+        </div>
+      </main>
+
+      <footer className="mx-auto w-full max-w-6xl text-center text-xs text-[#D1D9E6]">
+        {COMPANY.copyright}
+      </footer>
+
+      {/* Forgot Password Modal */}
+      {resetOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F233C]/80 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reset-pw-title"
+          onClick={() => setResetOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] p-6 text-[#181A1F] shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-[#E5E2DC] pb-3">
+              <div className="flex items-center gap-2">
+                <KeyRound className="h-4 w-4 text-[#C89D3C]" aria-hidden="true" />
+                <h2 id="reset-pw-title" className="font-display text-base font-semibold text-[#0F233C]">
+                  Reset Administrator Password
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setResetOpen(false)}
+                className="cursor-pointer rounded-sm p-1 text-[#3A3F4B] hover:text-[#0F233C]"
+                aria-label="Close password reset dialog"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handlePasswordReset} className="mt-4 space-y-4">
+              <p className="text-xs leading-relaxed text-[#3A3F4B]">
+                Enter your registered administrator email address to receive a Firebase password
+                reset link.
+              </p>
+
+              {resetError && (
+                <div className="rounded-sm border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-900">
+                  {resetError}
+                </div>
+              )}
+
+              {resetMessage && (
+                <div className="flex items-start gap-2 rounded-sm border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{resetMessage}</span>
+                </div>
+              )}
+
+              <div>
+                <label
+                  htmlFor="reset-email"
+                  className="block text-xs font-semibold text-[#0F233C]"
+                >
+                  Administrator Email
+                </label>
+                <input
+                  id="reset-email"
+                  type="email"
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  placeholder="admin@abracoreglobal.com"
+                  className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-sm text-[#181A1F] focus:border-[#0F233C] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setResetOpen(false)}
+                  className="min-h-[40px] cursor-pointer rounded-sm border border-[#E5E2DC] bg-white px-4 py-2 text-xs font-semibold text-[#3A3F4B] hover:border-[#0F233C]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={resetBusy}
+                  className="btn-gold-sheen inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-sm px-4 py-2 text-xs font-semibold text-[#0F233C] disabled:opacity-70"
+                >
+                  {resetBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>Send Reset Link</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

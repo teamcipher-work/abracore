@@ -1,0 +1,282 @@
+import nodemailer from 'nodemailer';
+import { Resend } from 'resend';
+import { getSupabaseAdmin } from '../supabase/admin.js';
+import type { EmailProvider, EmailType, LeadRecord } from '../types.js';
+import { buildAdminAlertEmail, buildClientAutoReplyEmail } from './templates.js';
+
+interface SendEmailResult {
+  provider: EmailProvider;
+  status: 'sent' | 'failed';
+  providerMessageId: string | null;
+  errorMessage: string | null;
+}
+
+export function resolveEmailProvider(): EmailProvider {
+  const configured = process.env.EMAIL_PROVIDER?.trim().toLowerCase();
+  if (configured === 'resend') return 'resend';
+  if (configured === 'smtp') return 'smtp';
+  if (process.env.RESEND_API_KEY?.trim()) return 'resend';
+  return 'smtp';
+}
+
+function getEmailFrom(): string {
+  return (
+    process.env.EMAIL_FROM?.trim() ||
+    process.env.SMTP_USER?.trim() ||
+    'ABRACORE GLOBAL <noreply@abracoreglobal.com>'
+  );
+}
+
+async function sendViaSmtp(params: {
+  to: string | string[];
+  subject: string;
+  html: string;
+  text: string;
+  replyTo?: string;
+}): Promise<SendEmailResult> {
+  const host = process.env.SMTP_HOST?.trim();
+  const port = Number(process.env.SMTP_PORT?.trim() || '465');
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS?.trim();
+
+  if (!host || !user || !pass || Number.isNaN(port)) {
+    return {
+      provider: 'smtp',
+      status: 'failed',
+      providerMessageId: null,
+      errorMessage: 'SMTP configuration incomplete (requires SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS).',
+    };
+  }
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      auth: { user, pass },
+    });
+
+    const info = await transporter.sendMail({
+      from: getEmailFrom(),
+      to: Array.isArray(params.to) ? params.to.join(', ') : params.to,
+      replyTo: params.replyTo,
+      subject: params.subject,
+      html: params.html,
+      text: params.text,
+    });
+
+    return {
+      provider: 'smtp',
+      status: 'sent',
+      providerMessageId: info.messageId || null,
+      errorMessage: null,
+    };
+  } catch (err) {
+    return {
+      provider: 'smtp',
+      status: 'failed',
+      providerMessageId: null,
+      errorMessage: err instanceof Error ? err.message : 'SMTP transport error',
+    };
+  }
+}
+
+async function sendViaResend(params: {
+  to: string | string[];
+  subject: string;
+  html: string;
+  text: string;
+  replyTo?: string;
+}): Promise<SendEmailResult> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
+    return {
+      provider: 'resend',
+      status: 'failed',
+      providerMessageId: null,
+      errorMessage: 'Resend configuration incomplete (missing RESEND_API_KEY).',
+    };
+  }
+
+  try {
+    const resend = new Resend(apiKey);
+    const { data, error } = await resend.emails.send({
+      from: getEmailFrom(),
+      to: Array.isArray(params.to) ? params.to : [params.to],
+      replyTo: params.replyTo,
+      subject: params.subject,
+      html: params.html,
+      text: params.text,
+    });
+
+    if (error) {
+      return {
+        provider: 'resend',
+        status: 'failed',
+        providerMessageId: null,
+        errorMessage: error.message || 'Resend API returned an error.',
+      };
+    }
+
+    return {
+      provider: 'resend',
+      status: 'sent',
+      providerMessageId: data?.id || null,
+      errorMessage: null,
+    };
+  } catch (err) {
+    return {
+      provider: 'resend',
+      status: 'failed',
+      providerMessageId: null,
+      errorMessage: err instanceof Error ? err.message : 'Resend request error',
+    };
+  }
+}
+
+async function dispatchEmail(params: {
+  to: string | string[];
+  subject: string;
+  html: string;
+  text: string;
+  replyTo?: string;
+}): Promise<SendEmailResult> {
+  const provider = resolveEmailProvider();
+  if (provider === 'resend') {
+    return sendViaResend(params);
+  }
+  return sendViaSmtp(params);
+}
+
+async function logEmailAttempt(params: {
+  leadId: string;
+  emailType: EmailType;
+  recipientEmail: string;
+  subject: string;
+  result: SendEmailResult;
+}) {
+  try {
+    const supabase = getSupabaseAdmin();
+    const { error } = await supabase.from('email_logs').insert({
+      lead_id: params.leadId,
+      email_type: params.emailType,
+      recipient_email: params.recipientEmail,
+      subject: params.subject,
+      provider: params.result.provider,
+      status: params.result.status,
+      provider_message_id: params.result.providerMessageId,
+      error_message: params.result.errorMessage,
+    });
+    if (error) {
+      console.error('[logEmailAttempt] Failed to insert email_log:', error.message);
+    }
+  } catch (err) {
+    console.error('[logEmailAttempt] Unexpected error:', err);
+  }
+}
+
+export function getAdminNotificationRecipients(): string[] {
+  const raw = process.env.ADMIN_NOTIFICATION_EMAIL || '';
+  return raw
+    .split(',')
+    .map((email) => email.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Dispatches requested lead emails and logs exact delivery outcomes to email_logs.
+ * Never throws so a lead submission is never lost due to transient email failures.
+ */
+export async function sendAndLogLeadEmails(
+  lead: LeadRecord,
+  types: EmailType[] = ['client_auto_reply', 'admin_alert'],
+): Promise<Array<{ emailType: EmailType; status: 'sent' | 'failed'; errorMessage: string | null }>> {
+  const results: Array<{
+    emailType: EmailType;
+    status: 'sent' | 'failed';
+    errorMessage: string | null;
+  }> = [];
+
+  const tasks: Promise<void>[] = [];
+
+  if (types.includes('client_auto_reply')) {
+    tasks.push(
+      (async () => {
+        const template = buildClientAutoReplyEmail(lead);
+        const result = await dispatchEmail({
+          to: lead.email,
+          subject: template.subject,
+          html: template.html,
+          text: template.text,
+          replyTo: getAdminNotificationRecipients()[0],
+        });
+        await logEmailAttempt({
+          leadId: lead.id,
+          emailType: 'client_auto_reply',
+          recipientEmail: lead.email,
+          subject: template.subject,
+          result,
+        });
+        results.push({
+          emailType: 'client_auto_reply',
+          status: result.status,
+          errorMessage: result.errorMessage,
+        });
+      })(),
+    );
+  }
+
+  if (types.includes('admin_alert')) {
+    tasks.push(
+      (async () => {
+        const recipients = getAdminNotificationRecipients();
+        const template = buildAdminAlertEmail(lead);
+
+        if (recipients.length === 0) {
+          const missingResult: SendEmailResult = {
+            provider: resolveEmailProvider(),
+            status: 'failed',
+            providerMessageId: null,
+            errorMessage: 'ADMIN_NOTIFICATION_EMAIL is not configured.',
+          };
+          await logEmailAttempt({
+            leadId: lead.id,
+            emailType: 'admin_alert',
+            recipientEmail: 'unconfigured',
+            subject: template.subject,
+            result: missingResult,
+          });
+          results.push({
+            emailType: 'admin_alert',
+            status: 'failed',
+            errorMessage: missingResult.errorMessage,
+          });
+          return;
+        }
+
+        const result = await dispatchEmail({
+          to: recipients,
+          subject: template.subject,
+          html: template.html,
+          text: template.text,
+          replyTo: lead.email,
+        });
+        await logEmailAttempt({
+          leadId: lead.id,
+          emailType: 'admin_alert',
+          recipientEmail: recipients.join(', '),
+          subject: template.subject,
+          result,
+        });
+        results.push({
+          emailType: 'admin_alert',
+          status: result.status,
+          errorMessage: result.errorMessage,
+        });
+      })(),
+    );
+  }
+
+  await Promise.allSettled(tasks);
+  return results;
+}

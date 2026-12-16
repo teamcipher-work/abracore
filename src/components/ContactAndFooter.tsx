@@ -1,30 +1,37 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
+  AlertCircle,
   Building,
   CheckCircle2,
   Globe,
+  Loader2,
   Mail,
   MapPin,
   Phone,
   Send,
-  X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   COMPANY,
   INQUIRY_TYPES,
+  LEGAL_LINKS,
   QUICK_LINKS,
   type InquiryPrefill,
+  type InquiryType,
 } from '../data/abracoreContent';
 import { useSectionReveal } from '../hooks/useSectionReveal';
 import { SplitText } from './motion/SplitText';
 import { MagneticButton } from './motion/MagneticButton';
+import type { BusinessVertical } from '../types/leads';
 
 interface ContactAndFooterProps {
   onNavigate: (href: string) => void;
   prefill?: InquiryPrefill | null;
+  showContactSection?: boolean;
+  sourcePage?: string;
 }
 
 interface FormState {
@@ -32,14 +39,36 @@ interface FormState {
   organisation: string;
   email: string;
   phone: string;
-  inquiryType: (typeof INQUIRY_TYPES)[number];
+  inquiryType: InquiryType;
   message: string;
+  websiteUrl: string;
 }
 
-type LegalDoc = 'privacy' | 'terms' | null;
+function mapInquiryTypeToVertical(inquiryType: InquiryType): BusinessVertical {
+  switch (inquiryType) {
+    case 'HSE & Safety Consulting':
+      return 'HSE';
+    case 'Engineering & EPC':
+      return 'Engineering';
+    case 'Safety Tech / Digitalisation':
+      return 'Technology';
+    case 'Product Sourcing & OEM Partnership':
+      return 'Products';
+    default:
+      return 'General Enquiry';
+  }
+}
 
-export function ContactAndFooter({ onNavigate, prefill }: ContactAndFooterProps) {
+export function ContactAndFooter({
+  onNavigate,
+  prefill,
+  showContactSection = true,
+  sourcePage,
+}: ContactAndFooterProps) {
   const contactSectionRef = useRef<HTMLElement>(null);
+  const formStartedAtRef = useRef<number>(Date.now());
+  const { pathname } = useLocation();
+
   const [form, setForm] = useState<FormState>({
     name: '',
     organisation: '',
@@ -47,17 +76,21 @@ export function ContactAndFooter({ onNavigate, prefill }: ContactAndFooterProps)
     phone: '',
     inquiryType: INQUIRY_TYPES[0],
     message: '',
+    websiteUrl: '',
   });
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
-  const [submitted, setSubmitted] = useState(false);
-  const [legalModal, setLegalModal] = useState<LegalDoc>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
   useSectionReveal(contactSectionRef);
 
   useEffect(() => {
     if (!prefill) return;
-    setSubmitted(false);
+    setSubmittedRef(null);
+    setSubmitError(null);
     setErrors({});
+    formStartedAtRef.current = Date.now();
     setForm((prev) => ({
       ...prev,
       inquiryType: prefill.inquiryType,
@@ -67,311 +100,463 @@ export function ContactAndFooter({ onNavigate, prefill }: ContactAndFooterProps)
 
   const validate = () => {
     const nextErrors: Partial<Record<keyof FormState, string>> = {};
-    if (!form.name.trim()) nextErrors.name = 'Please enter your full name.';
-    if (!form.organisation.trim())
+    if (!form.name.trim() || form.name.trim().length < 2) {
+      nextErrors.name = 'Please enter your full name.';
+    }
+    if (!form.organisation.trim() || form.organisation.trim().length < 2) {
       nextErrors.organisation = 'Please provide your company or PSU name.';
+    }
     if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
       nextErrors.email = 'Please enter a valid corporate email address.';
     }
+    if (form.phone.trim() && !/^[+\d\s().-]{6,30}$/.test(form.phone.trim())) {
+      nextErrors.phone = 'Please enter a valid contact number.';
+    }
     if (!form.message.trim() || form.message.trim().length < 10) {
-      nextErrors.message = 'Please outline your site requirements or partnership scope.';
+      nextErrors.message = 'Please outline your site requirements or partnership scope (min 10 characters).';
     }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
-    setSubmitted(true);
+    setSubmitError(null);
+    if (!validate() || submitting) return;
+
+    setSubmitting(true);
+    try {
+      const response = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: form.name.trim(),
+          companyName: form.organisation.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim() || undefined,
+          businessVertical: mapInquiryTypeToVertical(form.inquiryType),
+          subject: `${form.inquiryType} — ${form.organisation.trim()}`,
+          message: form.message.trim(),
+          sourcePage: sourcePage || pathname || '/',
+          website_url: form.websiteUrl,
+          formStartedAt: formStartedAtRef.current,
+        }),
+      });
+
+      const payload = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        referenceCode?: string;
+        error?: string;
+        fieldErrors?: Record<string, string>;
+      };
+
+      if (!response.ok || !payload.ok) {
+        if (payload.fieldErrors) {
+          setErrors((prev) => ({
+            ...prev,
+            name: payload.fieldErrors?.fullName || prev.name,
+            organisation: payload.fieldErrors?.companyName || prev.organisation,
+            email: payload.fieldErrors?.email || prev.email,
+            phone: payload.fieldErrors?.phone || prev.phone,
+            message: payload.fieldErrors?.message || prev.message,
+          }));
+        }
+        setSubmitError(
+          payload.error || 'Unable to submit your enquiry right now. Please try again.',
+        );
+        return;
+      }
+
+      setSubmittedRef(payload.referenceCode || 'ABR-LOGGED');
+    } catch {
+      setSubmitError(
+        'Network error while transmitting your enquiry. Please check your connection and retry.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const resetForm = () => {
+    setSubmittedRef(null);
+    setSubmitError(null);
+    setErrors({});
+    formStartedAtRef.current = Date.now();
+    setForm({
+      name: '',
+      organisation: '',
+      email: '',
+      phone: '',
+      inquiryType: INQUIRY_TYPES[0],
+      message: '',
+      websiteUrl: '',
+    });
   };
 
   return (
     <>
-      {/* Contact Section on Warm Architectural Off-White (#FAF8F5) */}
-      <section
-        ref={contactSectionRef}
-        id="contact"
-        className="bg-[#FAF8F5] py-20 text-[#3A3F4B] sm:py-28"
-      >
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-            {/* Left Column: Corporate Contact Directory */}
-            <div className="lg:col-span-5">
-              <SplitText
-                text="Let's Build Safer and Smarter Industries Together"
-                as="h2"
-                splitBy="words"
-                className="font-display text-3xl font-semibold text-[#181A1F] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
-              />
-              <div className="reveal-rule mt-4 h-[2px] w-14 bg-[#C89D3C]" />
+      {showContactSection && (
+        <section
+          ref={contactSectionRef}
+          id="contact"
+          className="bg-[#FAF8F5] py-20 text-[#3A3F4B] sm:py-28"
+        >
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+              {/* Left Column: Corporate Contact Directory */}
+              <div className="lg:col-span-5">
+                <SplitText
+                  text="Let's Build Safer and Smarter Industries Together"
+                  as="h2"
+                  splitBy="words"
+                  className="font-display text-3xl font-semibold text-[#181A1F] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
+                />
+                <div className="reveal-rule mt-4 h-[2px] w-14 bg-[#C89D3C]" />
 
-              <p className="mt-5 text-base leading-relaxed text-[#3A3F4B]">
-                Whether you are looking for industrial safety solutions, engineering support,
-                advanced technologies or strategic business partnerships, ABRACORE GLOBAL welcomes
-                the opportunity to connect with you.
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-[#3A3F4B]">
-                For business enquiries, technical collaborations, technology partnerships and project
-                opportunities, please get in touch with our team.
-              </p>
+                <p className="mt-5 text-base leading-relaxed text-[#3A3F4B]">
+                  Whether you are looking for industrial safety solutions, engineering support,
+                  advanced technologies or strategic business partnerships, ABRACORE GLOBAL welcomes
+                  the opportunity to connect with you.
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-[#3A3F4B]">
+                  For business enquiries, technical collaborations, technology partnerships and
+                  project opportunities, please get in touch with our team.
+                </p>
 
-              {/* Official Corporate Details Card in Navy */}
-              <div className="mt-8 rounded-sm border border-[#0F233C]/15 bg-[#0F233C] p-6 text-[#FAF8F5]">
-                <div className="flex items-center gap-2.5 border-b border-white/10 pb-3.5">
-                  <Building className="h-4 w-4 text-[#C89D3C]" aria-hidden="true" />
-                  <span className="font-display text-sm font-semibold text-[#FAF8F5]">
-                    {COMPANY.name}
-                  </span>
-                </div>
-
-                <dl className="mt-4 space-y-3.5 text-sm">
-                  <div className="flex items-start gap-3">
-                    <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#C89D3C]" aria-hidden="true" />
-                    <div>
-                      <dt className="text-xs font-medium text-[#D1D9E6]">Email</dt>
-                      <dd className="text-[#FAF8F5]">{COMPANY.email}</dd>
-                    </div>
+                {/* Official Corporate Details Card in Navy */}
+                <div className="mt-8 rounded-sm border border-[#0F233C]/15 bg-[#0F233C] p-6 text-[#FAF8F5]">
+                  <div className="flex items-center gap-2.5 border-b border-white/10 pb-3.5">
+                    <Building className="h-4 w-4 text-[#C89D3C]" aria-hidden="true" />
+                    <span className="font-display text-sm font-semibold text-[#FAF8F5]">
+                      {COMPANY.name}
+                    </span>
                   </div>
-                  <div className="flex items-start gap-3">
-                    <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#C89D3C]" aria-hidden="true" />
-                    <div>
-                      <dt className="text-xs font-medium text-[#D1D9E6]">Phone</dt>
-                      <dd className="text-[#FAF8F5]">{COMPANY.phone}</dd>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C89D3C]" aria-hidden="true" />
-                    <div>
-                      <dt className="text-xs font-medium text-[#D1D9E6]">Registered Office</dt>
-                      <dd className="text-[#FAF8F5]">{COMPANY.office}</dd>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[#C89D3C]" aria-hidden="true" />
-                    <div>
-                      <dt className="text-xs font-medium text-[#D1D9E6]">Website</dt>
-                      <dd className="text-[#FAF8F5]">{COMPANY.website}</dd>
-                    </div>
-                  </div>
-                </dl>
-              </div>
-            </div>
 
-            {/* Right Column: Enterprise Inquiry Form Card */}
-            <div className="reveal-item lg:col-span-7">
-              <div className="rounded-sm border border-[#E5E2DC] bg-white p-6 sm:p-8">
-                <AnimatePresence mode="wait">
-                  {submitted ? (
-                    <motion.div
-                      key="submitted"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                      className="py-8"
-                      role="status"
-                      aria-live="polite"
-                    >
-                    <div className="flex items-center gap-2.5 text-[#0F233C]">
-                      <CheckCircle2 className="h-6 w-6 text-[#C89D3C]" />
-                      <span className="text-sm font-semibold">Inquiry Received</span>
-                    </div>
-                    <h3 className="mt-4 font-display text-2xl font-semibold text-[#181A1F]">
-                      Thank You, {form.name}
-                    </h3>
-                    <p className="mt-3 text-base leading-relaxed text-[#3A3F4B]">
-                      Your inquiry regarding{' '}
-                      <strong className="text-[#181A1F]">{form.inquiryType}</strong> for{' '}
-                      <strong className="text-[#181A1F]">{form.organisation}</strong> has been
-                      prepared for our technical and engineering coordination team.
-                    </p>
-                    <div className="mt-6 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] p-4 text-sm text-[#3A3F4B]">
+                  <dl className="mt-4 space-y-3.5 text-sm">
+                    <div className="flex items-start gap-3">
+                      <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#C89D3C]" aria-hidden="true" />
                       <div>
-                        <strong className="text-[#181A1F]">Scope:</strong> {form.inquiryType}
-                      </div>
-                      <div className="mt-1">
-                        <strong className="text-[#181A1F]">Return Contact:</strong> {form.email}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSubmitted(false);
-                        setForm({
-                          name: '',
-                          organisation: '',
-                          email: '',
-                          phone: '',
-                          inquiryType: INQUIRY_TYPES[0],
-                          message: '',
-                        });
-                      }}
-                      className="mt-6 inline-flex min-h-[44px] items-center rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-5 py-2.5 text-sm font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C]"
-                    >
-                      Submit Another Inquiry
-                    </button>
-                    </motion.div>
-                  ) : (
-                    <motion.form
-                      key="form"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                      onSubmit={handleSubmit}
-                      noValidate
-                    >
-                    <div className="mb-6">
-                      <span className="block text-sm font-semibold text-[#181A1F]">
-                        Select Inquiry Area
-                      </span>
-                      <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                        {INQUIRY_TYPES.map((type) => {
-                          const selected = form.inquiryType === type;
-                          return (
-                            <button
-                              key={type}
-                              type="button"
-                              onClick={() => setForm((prev) => ({ ...prev, inquiryType: type }))}
-                              className={`min-h-[44px] rounded-sm border px-3.5 py-2.5 text-left text-xs font-medium transition-colors sm:text-sm ${
-                                selected
-                                  ? 'border-[#C89D3C] bg-[#0F233C] text-[#FAF8F5]'
-                                  : 'border-[#E5E2DC] bg-[#FAF8F5] text-[#3A3F4B] hover:border-[#0F233C]/40 hover:text-[#181A1F]'
-                              }`}
-                            >
-                              {type}
-                            </button>
-                          );
-                        })}
+                        <dt className="text-xs font-medium text-[#D1D9E6]">Email</dt>
+                        <dd>
+                          <a
+                            href={`mailto:${COMPANY.email}`}
+                            className="text-[#FAF8F5] transition-colors hover:text-[#C89D3C]"
+                          >
+                            {COMPANY.email}
+                          </a>
+                        </dd>
                       </div>
                     </div>
-
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div>
-                        <label
-                          htmlFor="contact-name"
-                          className="block text-xs font-semibold text-[#181A1F]"
-                        >
-                          Full Name *
-                        </label>
-                        <input
-                          id="contact-name"
-                          type="text"
-                          value={form.name}
-                          onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                          placeholder="e.g. Rajesh Sharma"
-                          className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#181A1F] placeholder:text-[#3A3F4B]/50 focus:border-[#0F233C] focus:bg-white focus:outline-none"
-                        />
-                        {errors.name && (
-                          <p className="mt-1 text-xs font-medium text-[#9B1C1C]">{errors.name}</p>
-                        )}
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="contact-org"
-                          className="block text-xs font-semibold text-[#181A1F]"
-                        >
-                          Organisation / PSU *
-                        </label>
-                        <input
-                          id="contact-org"
-                          type="text"
-                          value={form.organisation}
-                          onChange={(e) => setForm((p) => ({ ...p, organisation: e.target.value }))}
-                          placeholder="Company or Plant Name"
-                          className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#181A1F] placeholder:text-[#3A3F4B]/50 focus:border-[#0F233C] focus:bg-white focus:outline-none"
-                        />
-                        {errors.organisation && (
-                          <p className="mt-1 text-xs font-medium text-[#9B1C1C]">
-                            {errors.organisation}
-                          </p>
-                        )}
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="contact-email"
-                          className="block text-xs font-semibold text-[#181A1F]"
-                        >
-                          Corporate Email *
-                        </label>
-                        <input
-                          id="contact-email"
-                          type="email"
-                          value={form.email}
-                          onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-                          placeholder="name@company.com"
-                          className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#181A1F] placeholder:text-[#3A3F4B]/50 focus:border-[#0F233C] focus:bg-white focus:outline-none"
-                        />
-                        {errors.email && (
-                          <p className="mt-1 text-xs font-medium text-[#9B1C1C]">{errors.email}</p>
-                        )}
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="contact-phone"
-                          className="block text-xs font-semibold text-[#181A1F]"
-                        >
-                          Direct Phone / Extension
-                        </label>
-                        <input
-                          id="contact-phone"
-                          type="tel"
-                          value={form.phone}
-                          onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-                          placeholder="+91 ..."
-                          className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#181A1F] placeholder:text-[#3A3F4B]/50 focus:border-[#0F233C] focus:bg-white focus:outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="mt-4">
-                      <label
-                        htmlFor="contact-message"
-                        className="block text-xs font-semibold text-[#181A1F]"
-                      >
-                        Project Scope / Operational Requirements *
-                      </label>
-                      <textarea
-                        id="contact-message"
-                        rows={4}
-                        value={form.message}
-                        onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
-                        placeholder="Describe your plant facility, safety audit scope, EPC coordination, or OEM partnership objectives..."
-                        className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#181A1F] placeholder:text-[#3A3F4B]/50 focus:border-[#0F233C] focus:bg-white focus:outline-none"
+                    <div className="flex items-start gap-3">
+                      <Phone
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#C89D3C]"
+                        aria-hidden="true"
                       />
-                      {errors.message && (
-                        <p className="mt-1 text-xs font-medium text-[#9B1C1C]">{errors.message}</p>
-                      )}
+                      <div>
+                        <dt className="text-xs font-medium text-[#D1D9E6]">Phone</dt>
+                        <dd className="text-[#FAF8F5]">{COMPANY.phone}</dd>
+                      </div>
                     </div>
+                    <div className="flex items-start gap-3">
+                      <MapPin
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#C89D3C]"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <dt className="text-xs font-medium text-[#D1D9E6]">Registered Office</dt>
+                        <dd className="text-[#FAF8F5]">{COMPANY.office}</dd>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <Globe
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#C89D3C]"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <dt className="text-xs font-medium text-[#D1D9E6]">Website</dt>
+                        <dd>
+                          <a
+                            href={COMPANY.website}
+                            className="text-[#FAF8F5] transition-colors hover:text-[#C89D3C]"
+                          >
+                            {COMPANY.website}
+                          </a>
+                        </dd>
+                      </div>
+                    </div>
+                  </dl>
+                </div>
+              </div>
 
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                      <span className="text-xs text-[#3A3F4B]">
-                        Direct response from our technical coordination team.
-                      </span>
-                      <MagneticButton type="submit" variant="gold">
-                        <span>Submit Inquiry</span>
-                        <Send className="h-4 w-4" />
-                      </MagneticButton>
-                    </div>
-                    </motion.form>
-                  )}
-                </AnimatePresence>
+              {/* Right Column: Enterprise Inquiry Form Card */}
+              <div className="reveal-item lg:col-span-7">
+                <div className="rounded-sm border border-[#E5E2DC] bg-white p-6 sm:p-8">
+                  <AnimatePresence mode="wait">
+                    {submittedRef ? (
+                      <motion.div
+                        key="submitted"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                        className="py-8"
+                        role="status"
+                        aria-live="polite"
+                      >
+                        <div className="flex items-center gap-2.5 text-[#0F233C]">
+                          <CheckCircle2 className="h-6 w-6 text-[#C89D3C]" />
+                          <span className="text-sm font-semibold">Enquiry Logged</span>
+                        </div>
+                        <h3 className="mt-4 font-display text-2xl font-semibold text-[#181A1F]">
+                          Thank You, {form.name}
+                        </h3>
+                        <p className="mt-3 text-base leading-relaxed text-[#3A3F4B]">
+                          Your enquiry regarding{' '}
+                          <strong className="text-[#181A1F]">{form.inquiryType}</strong> for{' '}
+                          <strong className="text-[#181A1F]">{form.organisation}</strong> has been
+                          registered with our technical and engineering coordination team.
+                        </p>
+                        <div className="mt-6 rounded-sm border border-[#E5E2DC] border-l-4 border-l-[#C89D3C] bg-[#FAF8F5] p-4 text-sm text-[#3A3F4B]">
+                          <div>
+                            <strong className="text-[#181A1F]">Reference Code:</strong>{' '}
+                            <span className="font-mono font-bold text-[#0F233C]">
+                              {submittedRef}
+                            </span>
+                          </div>
+                          <div className="mt-1">
+                            <strong className="text-[#181A1F]">Scope:</strong> {form.inquiryType}
+                          </div>
+                          <div className="mt-1">
+                            <strong className="text-[#181A1F]">Return Contact:</strong> {form.email}
+                          </div>
+                        </div>
+                        <p className="mt-4 text-xs text-[#3A3F4B]">
+                          A confirmation email with your reference code has been dispatched. Our team
+                          typically responds within 1 business day.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={resetForm}
+                          className="mt-6 inline-flex min-h-[44px] cursor-pointer items-center rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-5 py-2.5 text-sm font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C]"
+                        >
+                          Submit Another Enquiry
+                        </button>
+                      </motion.div>
+                    ) : (
+                      <motion.form
+                        key="form"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                        onSubmit={handleSubmit}
+                        noValidate
+                        className="relative"
+                      >
+                        {/* Anti-bot honeypot field */}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+                        >
+                          <label htmlFor="contact-website-url">Website URL</label>
+                          <input
+                            id="contact-website-url"
+                            name="website_url"
+                            type="text"
+                            tabIndex={-1}
+                            autoComplete="off"
+                            value={form.websiteUrl}
+                            onChange={(e) =>
+                              setForm((prev) => ({ ...prev, websiteUrl: e.target.value }))
+                            }
+                          />
+                        </div>
+
+                        {submitError && (
+                          <div
+                            role="alert"
+                            className="mb-5 flex items-start gap-2.5 rounded-sm border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-900"
+                          >
+                            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
+                            <span>{submitError}</span>
+                          </div>
+                        )}
+
+                        <div className="mb-6">
+                          <span className="block text-sm font-semibold text-[#181A1F]">
+                            Select Business Vertical / Enquiry Area
+                          </span>
+                          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            {INQUIRY_TYPES.map((type) => {
+                              const selected = form.inquiryType === type;
+                              return (
+                                <button
+                                  key={type}
+                                  type="button"
+                                  onClick={() =>
+                                    setForm((prev) => ({ ...prev, inquiryType: type }))
+                                  }
+                                  className={`min-h-[44px] cursor-pointer rounded-sm border px-3.5 py-2.5 text-left text-xs font-medium transition-colors sm:text-sm ${
+                                    selected
+                                      ? 'border-[#C89D3C] bg-[#0F233C] text-[#FAF8F5]'
+                                      : 'border-[#E5E2DC] bg-[#FAF8F5] text-[#3A3F4B] hover:border-[#0F233C]/40 hover:text-[#181A1F]'
+                                  }`}
+                                >
+                                  {type}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <div>
+                            <label
+                              htmlFor="contact-name"
+                              className="block text-xs font-semibold text-[#181A1F]"
+                            >
+                              Full Name *
+                            </label>
+                            <input
+                              id="contact-name"
+                              type="text"
+                              value={form.name}
+                              onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                              placeholder="e.g. Rajesh Sharma"
+                              className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#181A1F] placeholder:text-[#3A3F4B]/50 focus:border-[#0F233C] focus:bg-white focus:outline-none"
+                            />
+                            {errors.name && (
+                              <p className="mt-1 text-xs font-medium text-[#9B1C1C]">
+                                {errors.name}
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="contact-org"
+                              className="block text-xs font-semibold text-[#181A1F]"
+                            >
+                              Organisation / PSU *
+                            </label>
+                            <input
+                              id="contact-org"
+                              type="text"
+                              value={form.organisation}
+                              onChange={(e) =>
+                                setForm((p) => ({ ...p, organisation: e.target.value }))
+                              }
+                              placeholder="Company or Plant Name"
+                              className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#181A1F] placeholder:text-[#3A3F4B]/50 focus:border-[#0F233C] focus:bg-white focus:outline-none"
+                            />
+                            {errors.organisation && (
+                              <p className="mt-1 text-xs font-medium text-[#9B1C1C]">
+                                {errors.organisation}
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="contact-email"
+                              className="block text-xs font-semibold text-[#181A1F]"
+                            >
+                              Corporate Email *
+                            </label>
+                            <input
+                              id="contact-email"
+                              type="email"
+                              value={form.email}
+                              onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+                              placeholder="name@company.com"
+                              className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#181A1F] placeholder:text-[#3A3F4B]/50 focus:border-[#0F233C] focus:bg-white focus:outline-none"
+                            />
+                            {errors.email && (
+                              <p className="mt-1 text-xs font-medium text-[#9B1C1C]">
+                                {errors.email}
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="contact-phone"
+                              className="block text-xs font-semibold text-[#181A1F]"
+                            >
+                              Direct Phone / Extension
+                            </label>
+                            <input
+                              id="contact-phone"
+                              type="tel"
+                              value={form.phone}
+                              onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+                              placeholder="+91 ..."
+                              className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#181A1F] placeholder:text-[#3A3F4B]/50 focus:border-[#0F233C] focus:bg-white focus:outline-none"
+                            />
+                            {errors.phone && (
+                              <p className="mt-1 text-xs font-medium text-[#9B1C1C]">
+                                {errors.phone}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="mt-4">
+                          <label
+                            htmlFor="contact-message"
+                            className="block text-xs font-semibold text-[#181A1F]"
+                          >
+                            Project Scope / Operational Requirements *
+                          </label>
+                          <textarea
+                            id="contact-message"
+                            rows={4}
+                            value={form.message}
+                            onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
+                            placeholder="Describe your plant facility, safety audit scope, EPC coordination, or OEM partnership objectives..."
+                            className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#181A1F] placeholder:text-[#3A3F4B]/50 focus:border-[#0F233C] focus:bg-white focus:outline-none"
+                          />
+                          {errors.message && (
+                            <p className="mt-1 text-xs font-medium text-[#9B1C1C]">
+                              {errors.message}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                          <span className="text-xs text-[#3A3F4B]">
+                            Direct response from our technical coordination team.
+                          </span>
+                          <MagneticButton
+                            type="submit"
+                            variant="gold"
+                            disabled={submitting}
+                            className={submitting ? 'cursor-not-allowed opacity-75' : ''}
+                          >
+                            <span>{submitting ? 'Submitting...' : 'Submit Enquiry'}</span>
+                            {submitting ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Send className="h-4 w-4" />
+                            )}
+                          </MagneticButton>
+                        </div>
+                      </motion.form>
+                    )}
+                  </AnimatePresence>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Compact Executive Footer */}
       <footer className="bg-[#0F233C] px-4 py-8 text-[#FAF8F5] sm:px-6 lg:px-10 lg:py-10">
         <div className="mx-auto max-w-[1440px] rounded-sm border border-white/15 bg-[#173152] px-6 py-6 sm:px-8 sm:py-7 lg:px-10">
           <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-6 lg:flex-row lg:items-center">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-              <div className="flex shrink-0 items-center gap-3">
+              <Link to="/" className="flex shrink-0 items-center gap-3">
                 <svg
                   width="36"
                   height="36"
@@ -395,7 +580,7 @@ export function ContactAndFooter({ onNavigate, prefill }: ContactAndFooterProps)
                   </div>
                   <div className="text-xs text-[#D1D9E6]">Private Limited</div>
                 </div>
-              </div>
+              </Link>
               <span className="hidden h-7 w-px shrink-0 bg-white/15 sm:block" aria-hidden="true" />
               <p className="max-w-sm text-xs leading-relaxed text-[#D1D9E6] sm:text-sm">
                 {COMPANY.tagline}
@@ -407,120 +592,40 @@ export function ContactAndFooter({ onNavigate, prefill }: ContactAndFooterProps)
               className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-[#FAF8F5]"
             >
               {QUICK_LINKS.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(link.href);
+                <Link
+                  key={link.href}
+                  to={link.href}
+                  onClick={() => {
+                    if (pathname === '/' && link.href === '/') {
+                      onNavigate('#home');
+                    }
                   }}
                   className="whitespace-nowrap transition-colors hover:text-[#C89D3C]"
                 >
                   {link.label}
-                </a>
+                </Link>
               ))}
             </nav>
           </div>
 
           <div className="mt-4 flex flex-col items-start justify-between gap-3 text-xs text-[#D1D9E6] sm:flex-row sm:items-center">
             <p>{COMPANY.copyright}</p>
-            <div className="flex shrink-0 items-center gap-4 whitespace-nowrap">
-              <button
-                type="button"
-                onClick={() => setLegalModal('privacy')}
-                className="whitespace-nowrap text-[#D1D9E6] transition-colors hover:text-white"
-              >
-                Privacy Policy
-              </button>
-              <span className="text-white/25">|</span>
-              <button
-                type="button"
-                onClick={() => setLegalModal('terms')}
-                className="whitespace-nowrap text-[#D1D9E6] transition-colors hover:text-white"
-              >
-                Terms &amp; Conditions
-              </button>
+            <div className="flex flex-wrap items-center gap-4 whitespace-nowrap">
+              {LEGAL_LINKS.map((item, idx) => (
+                <span key={item.href} className="inline-flex items-center gap-4">
+                  {idx > 0 && <span className="text-white/25">|</span>}
+                  <Link
+                    to={item.href}
+                    className="whitespace-nowrap text-[#D1D9E6] transition-colors hover:text-white"
+                  >
+                    {item.label}
+                  </Link>
+                </span>
+              ))}
             </div>
           </div>
         </div>
       </footer>
-
-      {/* Solid Architectural Legal Policy Modal */}
-      <AnimatePresence>
-        {legalModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setLegalModal(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F233C]/80 p-4 backdrop-blur-xs"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="legal-modal-title"
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 16, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.98 }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] p-6 text-[#181A1F] shadow-2xl"
-            >
-            <div className="flex items-center justify-between border-b border-[#E5E2DC] pb-3">
-              <h3 id="legal-modal-title" className="font-display text-lg font-semibold text-[#0F233C]">
-                {legalModal === 'privacy' ? 'Privacy Policy' : 'Terms & Conditions'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setLegalModal(null)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-[#E5E2DC] bg-white text-[#181A1F] hover:border-[#C89D3C]"
-                aria-label="Close dialog"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="mt-4 space-y-3 text-sm leading-relaxed text-[#3A3F4B]">
-              {legalModal === 'privacy' ? (
-                <>
-                  <p>
-                    {COMPANY.name} respects the confidentiality of corporate procurement inquiries,
-                    technical documentation, and partner communications shared via this portal.
-                  </p>
-                  <p>
-                    Contact information submitted through the inquiry form is used solely to
-                    coordinate engineering, HSE consulting, technology representation, or partnership
-                    discussions.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p>
-                    All technical descriptions, service outlines, and partnership capabilities
-                    presented on this site are provided for corporate informational purposes by{' '}
-                    {COMPANY.name}.
-                  </p>
-                  <p>
-                    Specific project engagements, engineering scopes, and OEM product supplies are
-                    governed by formal commercial agreements and technical specifications executed
-                    between parties.
-                  </p>
-                </>
-              )}
-            </div>
-            <div className="mt-6 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setLegalModal(null)}
-                className="btn-gold-sheen rounded-sm px-4 py-2 text-xs font-semibold text-[#0F233C]"
-              >
-                Close
-              </button>
-            </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </>
   );
 }

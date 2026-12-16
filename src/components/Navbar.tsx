@@ -1,18 +1,19 @@
 "use client";
 
 import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { COMPANY } from '../data/abracoreContent';
 import { PerimeterFillButton } from './PerimeterFillButton';
 
 const NAV_LINKS = [
-  { label: 'About', href: '#about' },
-  { label: 'Solutions', href: '#solutions' },
-  { label: 'Industries', href: '#industries' },
-  { label: 'Approach', href: '#approach' },
-  { label: 'Partnerships', href: '#partnerships' },
-  { label: 'Contact Us', href: '#contact' },
+  { label: 'About', href: '/about', homeAnchor: '#about' },
+  { label: 'Solutions', href: '/solutions', homeAnchor: '#solutions' },
+  { label: 'Industries', href: '/industries', homeAnchor: '#industries' },
+  { label: 'Technology', href: '/technology', homeAnchor: '#facility-blueprint' },
+  { label: 'Partnerships', href: '/partnerships', homeAnchor: '#partnerships' },
+  { label: 'Contact Us', href: '/contact', homeAnchor: '#contact' },
 ];
 
 const DESKTOP_NAV_ITEM_SIZE =
@@ -27,16 +28,28 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { scrollY } = useScroll();
+  const { pathname } = useLocation();
+  const isHome = pathname === '/';
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
     const next = latest > 24;
     if (next !== scrolled) setScrolled(next);
   });
 
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+  const handleLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    item: { href: string; homeAnchor: string },
+  ) => {
     e.preventDefault();
     setMobileOpen(false);
-    onNavigate(href);
+    onNavigate(isHome ? item.homeAnchor : item.href);
+  };
+
+  const isItemActive = (item: { href: string; homeAnchor: string }) => {
+    if (isHome) {
+      return activeSection === item.homeAnchor || activeSection === item.href;
+    }
+    return pathname === item.href || activeSection === item.href;
   };
 
   return (
@@ -51,8 +64,8 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
       <div className="flex w-full items-center justify-between px-6 py-3 lg:px-10">
         {/* Left-Edge Brand Mark */}
         <a
-          href="#home"
-          onClick={(e) => handleLinkClick(e, '#home')}
+          href="/"
+          onClick={(e) => handleLinkClick(e, { href: '/', homeAnchor: '#home' })}
           className="flex h-10 shrink-0 items-center gap-2.5 rounded-sm bg-[#0F233C] px-3.5 text-[#FAF8F5] transition-colors hover:bg-[#173152]"
           aria-label={COMPANY.name}
         >
@@ -82,29 +95,32 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           className="ml-auto hidden items-center gap-2 lg:flex xl:gap-3.5"
           aria-label="Primary navigation"
         >
-          {NAV_LINKS.map((item) => (
-            <PerimeterFillButton
-              key={item.href}
-              as="a"
-              href={item.href}
-              active={activeSection === item.href}
-              ariaCurrent={activeSection === item.href ? 'location' : undefined}
-              onClick={(e) => handleLinkClick(e as React.MouseEvent<HTMLAnchorElement>, item.href)}
-              radius={4}
-              inactiveUnderline
-              className={`${DESKTOP_NAV_ITEM_SIZE} justify-center`}
-              inactiveClassName="text-[#181A1F] hover:text-[#0F233C]"
-            >
-              <span className="flex w-full items-center justify-center">{item.label}</span>
-            </PerimeterFillButton>
-          ))}
+          {NAV_LINKS.map((item) => {
+            const active = isItemActive(item);
+            return (
+              <PerimeterFillButton
+                key={item.href}
+                as="a"
+                href={item.href}
+                active={active}
+                ariaCurrent={active ? 'location' : undefined}
+                onClick={(e) => handleLinkClick(e as React.MouseEvent<HTMLAnchorElement>, item)}
+                radius={4}
+                inactiveUnderline
+                className={`${DESKTOP_NAV_ITEM_SIZE} justify-center`}
+                inactiveClassName="text-[#181A1F] hover:text-[#0F233C]"
+              >
+                <span className="flex w-full items-center justify-center">{item.label}</span>
+              </PerimeterFillButton>
+            );
+          })}
         </nav>
 
         {/* Mobile Menu Trigger */}
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-[#E5E2DC] bg-white text-[#0F233C] transition-colors hover:border-[#C89D3C] lg:hidden"
+          className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm border border-[#E5E2DC] bg-white text-[#0F233C] transition-colors hover:border-[#C89D3C] lg:hidden"
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
         >
@@ -124,12 +140,12 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           >
             <nav className="flex flex-col gap-2 px-6 py-4" aria-label="Mobile navigation">
               {NAV_LINKS.map((item, idx) => {
-                const isActive = activeSection === item.href;
+                const isActive = isItemActive(item);
                 return (
                   <motion.a
                     key={item.href}
                     href={item.href}
-                    onClick={(e) => handleLinkClick(e, item.href)}
+                    onClick={(e) => handleLinkClick(e, item)}
                     aria-current={isActive ? 'location' : undefined}
                     initial={{ x: -12, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
