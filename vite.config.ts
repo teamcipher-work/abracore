@@ -10,8 +10,17 @@ export default defineConfig({
     target: 'es2020',
     rollupOptions: {
       output: {
-        manualChunks: {
-          motion: ['gsap', 'lenis', 'motion'],
+        manualChunks(id) {
+          if (
+            id.includes('/node_modules/gsap/') ||
+            id.includes('/node_modules/lenis/') ||
+            id.includes('/node_modules/motion/') ||
+            id.includes('\\node_modules\\gsap\\') ||
+            id.includes('\\node_modules\\lenis\\') ||
+            id.includes('\\node_modules\\motion\\')
+          ) {
+            return 'motion';
+          }
         },
       },
     },
