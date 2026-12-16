@@ -211,7 +211,7 @@ export function ContactAndFooter({
                   splitBy="words"
                   className="font-display text-3xl font-semibold text-[#181A1F] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
                 />
-                <div className="reveal-rule mt-4 h-[2px] w-14 bg-[#C89D3C]" />
+                <div className="reveal-rule mt-4 h-[2px] w-16 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9]" />
 
                 <p className="mt-5 text-base leading-relaxed text-[#3A3F4B]">
                   Whether you are looking for industrial safety solutions, engineering support,
@@ -223,8 +223,8 @@ export function ContactAndFooter({
                   project opportunities, please get in touch with our team.
                 </p>
 
-                {/* Official Corporate Details Card in Navy */}
-                <div className="mt-8 rounded-sm border border-[#0F233C]/15 bg-[#0F233C] p-6 text-[#FAF8F5]">
+                {/* Official Corporate Details Card in Luminous Deep Navy */}
+                <div className="mt-8 rounded-sm border border-[#0F233C]/20 border-t-2 border-t-[#E5A93B] bg-gradient-to-br from-[#0A192F] via-[#0F233C] to-[#173152] p-6 text-[#FAF8F5] shadow-[0_20px_50px_-20px_rgba(10,25,47,0.45)]">
                   <div className="flex items-center gap-2.5 border-b border-white/10 pb-3.5">
                     <Building className="h-4 w-4 text-[#C89D3C]" aria-hidden="true" />
                     <span className="font-display text-sm font-semibold text-[#FAF8F5]">
@@ -297,7 +297,7 @@ export function ContactAndFooter({
 
               {/* Right Column: Enterprise Inquiry Form Card */}
               <div className="reveal-item lg:col-span-7">
-                <div className="rounded-sm border border-[#E5E2DC] bg-white p-6 sm:p-8">
+                <div className="card-elevated-light rounded-sm border border-[#E5E2DC] bg-white p-6 sm:p-8">
                   <AnimatePresence mode="wait">
                     {submittedRef ? (
                       <motion.div
@@ -559,8 +559,8 @@ export function ContactAndFooter({
       )}
 
       {/* Compact Executive Footer */}
-      <footer className="bg-[#0F233C] px-4 py-8 text-[#FAF8F5] sm:px-6 lg:px-10 lg:py-10">
-        <div className="mx-auto max-w-[1440px] rounded-sm border border-white/15 bg-[#173152] px-6 py-6 sm:px-8 sm:py-7 lg:px-10">
+      <footer className="bg-[#0A192F] px-4 py-8 text-[#FAF8F5] sm:px-6 lg:px-10 lg:py-10">
+        <div className="mx-auto max-w-[1440px] rounded-sm border border-white/15 bg-white/[0.04] px-6 py-6 backdrop-blur-md sm:px-8 sm:py-7 lg:px-10">
           <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-6 lg:flex-row lg:items-center">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
               <Link to="/" className="flex shrink-0 items-center gap-3">

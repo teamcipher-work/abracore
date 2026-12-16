@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { type PartnershipCorridor } from '../data/abracoreContent';
+import { prefersReducedMotion } from '../utils/motion';
 
 interface GlobalCorridorMapProps {
   corridors: PartnershipCorridor[];
@@ -14,33 +15,21 @@ interface GlobalCorridorMapProps {
 
 const INDIA_HUB = { x: 642, y: 214 };
 
-/**
- * Deterministic continent coordinate boxes in 960x440 projection space
- * used to generate an ultra-lightweight dot-matrix world backdrop with zero external GeoJSON.
- */
 const LAND_BOXES: Array<[number, number, number, number]> = [
-  // North America
   [110, 90, 275, 165],
   [145, 165, 255, 215],
   [185, 215, 235, 245],
-  // South America
   [250, 250, 325, 315],
   [265, 315, 305, 385],
-  // Europe
   [445, 85, 535, 148],
   [455, 148, 520, 165],
-  // Africa
   [448, 175, 545, 245],
   [475, 245, 540, 330],
-  // Middle East & Central Asia
   [538, 158, 610, 215],
   [550, 98, 725, 160],
-  // India & South Asia
   [615, 175, 675, 245],
-  // East & Southeast Asia
   [685, 130, 810, 215],
   [705, 215, 785, 265],
-  // Australia
   [745, 295, 845, 358],
 ];
 
@@ -51,6 +40,8 @@ export function GlobalCorridorMap({
   backdropImage,
   backdropAlt,
 }: GlobalCorridorMapProps) {
+  const reducedMotion = prefersReducedMotion();
+
   const dotMatrix = useMemo(() => {
     const pts: Array<{ x: number; y: number }> = [];
     const step = 14;
@@ -71,18 +62,18 @@ export function GlobalCorridorMap({
     corridors.find((c) => c.id === activeCorridorId) ?? corridors[0];
 
   return (
-    <div className="overflow-hidden rounded-sm border border-white/10 bg-[#173152]">
-      <div className="relative overflow-hidden bg-[#0F233C] p-4 sm:p-6">
+    <div className="overflow-hidden rounded-sm border border-white/15 bg-white/[0.05] shadow-[0_24px_60px_-24px_rgba(6,182,212,0.22)] backdrop-blur-md">
+      <div className="relative overflow-hidden bg-[#0A192F] p-4 sm:p-6">
         <img
           src={backdropImage}
           alt={backdropAlt}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-25"
+          className="img-vibrant pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-35"
         />
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(15, 35, 60, 0.82) 0%, rgba(15, 35, 60, 0.68) 50%, rgba(15, 35, 60, 0.88) 100%)',
+              'linear-gradient(180deg, rgba(10, 25, 47, 0.78) 0%, rgba(15, 35, 60, 0.62) 50%, rgba(10, 25, 47, 0.88) 100%)',
           }}
         />
         <svg
@@ -91,8 +82,13 @@ export function GlobalCorridorMap({
           role="img"
           aria-label="Global Technology Corridors vector map linking Europe, North America, East Asia, and the Middle East into India"
         >
+          <defs>
+            <linearGradient id="corridor-arc-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#06B6D4" />
+              <stop offset="100%" stopColor="#F5C451" />
+            </linearGradient>
+          </defs>
 
-          {/* Latitude reference lines */}
           {[120, 215, 310].map((y) => (
             <line
               key={y}
@@ -106,19 +102,18 @@ export function GlobalCorridorMap({
             />
           ))}
 
-          {/* Dot-matrix continental silhouette */}
           {dotMatrix.map((pt) => (
             <circle
               key={`${pt.x}-${pt.y}`}
               cx={pt.x}
               cy={pt.y}
               r="2.1"
-              fill="#2B4C78"
+              fill="#335C8E"
             />
           ))}
 
-          {/* Curved Quadratic Bezier Transfer Arcs into India */}
-          {corridors.map((corridor) => {
+          {/* Curved Quadratic Bezier Transfer Arcs with Animated Traveling Light Particles */}
+          {corridors.map((corridor, idx) => {
             const isSelected = corridor.id === activeCorridorId;
             const midX = (corridor.coords.x + INDIA_HUB.x) / 2;
             const dist = Math.hypot(
@@ -134,9 +129,9 @@ export function GlobalCorridorMap({
                 <path
                   d={d}
                   fill="none"
-                  stroke="#C89D3C"
-                  strokeWidth={isSelected ? 2.4 : 1.3}
-                  strokeOpacity={isSelected ? 0.95 : 0.38}
+                  stroke={isSelected ? 'url(#corridor-arc-grad)' : '#38BDF8'}
+                  strokeWidth={isSelected ? 2.6 : 1.3}
+                  strokeOpacity={isSelected ? 0.95 : 0.32}
                 />
                 {isSelected && (
                   <path
@@ -144,8 +139,21 @@ export function GlobalCorridorMap({
                     fill="none"
                     stroke="#FAF8F5"
                     strokeWidth="2"
-                    className="svg-signal-flow"
+                    className={reducedMotion ? undefined : 'svg-signal-flow'}
                   />
+                )}
+                {!reducedMotion && (
+                  <circle
+                    r={isSelected ? 4 : 2.5}
+                    fill={isSelected ? '#F5C451' : '#38BDF8'}
+                    fillOpacity={isSelected ? 1 : 0.7}
+                  >
+                    <animateMotion
+                      dur={`${2.6 + idx * 0.35}s`}
+                      repeatCount="indefinite"
+                      path={d}
+                    />
+                  </circle>
                 )}
               </g>
             );
@@ -153,18 +161,25 @@ export function GlobalCorridorMap({
 
           {/* India Primary Hub Marker */}
           <g>
-            <circle cx={INDIA_HUB.x} cy={INDIA_HUB.y} r="14" fill="#C89D3C" fillOpacity="0.22" />
             <circle
               cx={INDIA_HUB.x}
               cy={INDIA_HUB.y}
-              r="6"
-              fill="#C89D3C"
+              r="14"
+              fill="#F5C451"
+              fillOpacity="0.28"
+              className={reducedMotion ? undefined : 'svg-pulse-ring'}
+            />
+            <circle
+              cx={INDIA_HUB.x}
+              cy={INDIA_HUB.y}
+              r="6.5"
+              fill="#F5C451"
               stroke="#FAF8F5"
               strokeWidth="1.5"
             />
             <text
               x={INDIA_HUB.x}
-              y={INDIA_HUB.y + 24}
+              y={INDIA_HUB.y + 25}
               textAnchor="middle"
               fill="#FAF8F5"
               fontSize="12"
@@ -187,16 +202,17 @@ export function GlobalCorridorMap({
                 <circle
                   cx={corridor.coords.x}
                   cy={corridor.coords.y}
-                  r={isSelected ? 15 : 10}
-                  fill="#C89D3C"
-                  fillOpacity={isSelected ? 0.25 : 0.12}
+                  r={isSelected ? 14 : 9}
+                  fill={isSelected ? '#06B6D4' : '#38BDF8'}
+                  fillOpacity={isSelected ? 0.32 : 0.14}
+                  className={isSelected && !reducedMotion ? 'svg-pulse-ring' : undefined}
                 />
                 <circle
                   cx={corridor.coords.x}
                   cy={corridor.coords.y}
                   r={isSelected ? 6 : 4.5}
-                  fill={isSelected ? '#C89D3C' : '#FAF8F5'}
-                  stroke="#0F233C"
+                  fill={isSelected ? '#06B6D4' : '#FAF8F5'}
+                  stroke="#0A192F"
                   strokeWidth="1.5"
                 />
                 <text
@@ -216,7 +232,7 @@ export function GlobalCorridorMap({
       </div>
 
       {/* Active Hub Transfer Detail Strip */}
-      <div className="border-t border-white/10 bg-[#0F233C] px-6 py-5">
+      <div className="border-t border-white/15 bg-[#0A192F]/90 px-6 py-5 backdrop-blur-md">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeCorridor.id}
@@ -229,7 +245,9 @@ export function GlobalCorridorMap({
               <div className="font-display text-base font-semibold text-[#FAF8F5]">
                 {activeCorridor.region} ({activeCorridor.hubCity})
               </div>
-              <span className="text-xs font-medium text-[#D1D9E6]">{activeCorridor.focus}</span>
+              <span className="rounded-full border border-[#06B6D4]/35 bg-[#06B6D4]/15 px-2.5 py-0.5 text-xs font-medium text-[#38BDF8]">
+                {activeCorridor.focus}
+              </span>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-[#D1D9E6]">
               {activeCorridor.transferDetail}

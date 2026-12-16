@@ -15,6 +15,8 @@ interface FacilityZone {
   name: string;
   verticalTitle: string;
   inquiryType: InquiryType;
+  accentHex: string;
+  accentLabel: string;
   summary: string;
   deliverables: string[];
   standards: string;
@@ -27,6 +29,8 @@ const FACILITY_ZONES: FacilityZone[] = [
     name: 'Process & Containment Perimeter',
     verticalTitle: 'A. HSE & Safety Consulting',
     inquiryType: 'HSE & Safety Consulting',
+    accentHex: '#10B981',
+    accentLabel: 'Safety & Containment',
     summary:
       'Plant-wide hazard identification, process safety management, fire protection engineering, and structured safety culture diagnostics.',
     deliverables: [
@@ -43,6 +47,8 @@ const FACILITY_ZONES: FacilityZone[] = [
     name: 'Structural & Piping Infrastructure',
     verticalTitle: 'B. Engineering & EPC Solutions',
     inquiryType: 'Engineering & EPC',
+    accentHex: '#F59E0B',
+    accentLabel: 'EPC Engineering',
     summary:
       'Multidisciplinary engineering consultancy, structural piping coordination, procurement support, and EPC execution alignment.',
     deliverables: [
@@ -59,6 +65,8 @@ const FACILITY_ZONES: FacilityZone[] = [
     name: 'Aerial & Control Telemetry Network',
     verticalTitle: 'C. Safety Technology & Digitalisation',
     inquiryType: 'Safety Tech / Digitalisation',
+    accentHex: '#06B6D4',
+    accentLabel: 'AI & Telemetry',
     summary:
       'Continuous real-time risk monitoring combining AI-enabled surveillance, IoT telemetry nodes, and drone-based asset inspection.',
     deliverables: [
@@ -75,6 +83,8 @@ const FACILITY_ZONES: FacilityZone[] = [
     name: 'Gas & Fire Detection Manifold',
     verticalTitle: 'D. Industrial Products & Technology Representation',
     inquiryType: 'Product Sourcing & OEM Partnership',
+    accentHex: '#3B82F6',
+    accentLabel: 'OEM Hardware',
     summary:
       'Certified industrial safety hardware, fire detection systems, gas monitoring arrays, and global OEM technical representation.',
     deliverables: [
@@ -98,8 +108,16 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
 
   useSectionReveal(sectionRef);
 
-  const strokeFor = (id: FacilityZone['id']) => (activeZoneId === id ? '#C89D3C' : '#0F233C');
-  const fillOpacityFor = (id: FacilityZone['id']) => (activeZoneId === id ? 0.12 : 0.03);
+  const colorMap: Record<FacilityZone['id'], string> = {
+    hse: '#10B981',
+    epc: '#F59E0B',
+    digital: '#06B6D4',
+    products: '#3B82F6',
+  };
+
+  const strokeFor = (id: FacilityZone['id']) =>
+    activeZoneId === id ? colorMap[id] : '#0F233C';
+  const fillOpacityFor = (id: FacilityZone['id']) => (activeZoneId === id ? 0.14 : 0.03);
 
   return (
     <section
@@ -117,7 +135,7 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
               splitBy="words"
               className="font-display text-3xl font-semibold tracking-[-0.025em] text-[#181A1F] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
             />
-            <div className="reveal-rule mt-4 h-[2px] w-14 bg-[#C89D3C]" />
+            <div className="reveal-rule mt-4 h-[2px] w-16 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9]" />
           </div>
 
           <p className="reveal-heading max-w-md text-sm leading-relaxed text-[#3A3F4B] sm:text-base">
@@ -128,7 +146,7 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
         </div>
 
         {/* Zone Quick-Selector Tabs */}
-        <div className="mt-8 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           {FACILITY_ZONES.map((zone) => {
             const isSelected = zone.id === activeZoneId;
             return (
@@ -139,21 +157,23 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                 ariaPressed={isSelected}
                 radius={4}
                 className="reveal-item w-full px-4 py-3 text-left"
-                inactiveClassName="border border-[#E5E2DC] bg-white hover:border-[#0F233C]/40"
+                inactiveClassName="card-elevated-light border border-[#E5E2DC] bg-white hover:border-[#0F233C]/35"
               >
                 <span className="flex w-full items-center justify-between gap-3">
                   <span>
                     <span className="perimeter-subtext block text-xs font-semibold tabular-nums">
-                      Zone {zone.number}
+                      Zone {zone.number} • {zone.accentLabel}
                     </span>
                     <span className="mt-0.5 block font-display text-sm font-semibold">
                       {zone.name}
                     </span>
                   </span>
                   <span
-                    className={`h-2.5 w-2.5 shrink-0 rounded-full transition-colors ${
-                      isSelected ? 'bg-[#C89D3C]' : 'bg-[#E5E2DC]'
-                    }`}
+                    className="h-2.5 w-2.5 shrink-0 rounded-full transition-transform duration-200"
+                    style={{
+                      backgroundColor: isSelected ? zone.accentHex : '#E5E2DC',
+                      boxShadow: isSelected ? `0 0 10px ${zone.accentHex}` : 'none',
+                    }}
                   />
                 </span>
               </PerimeterFillButton>
@@ -163,15 +183,26 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
 
         {/* Blueprint Schematic + Live Specification Panel */}
         <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Left: Custom 100% Vector Orthographic Facility Cross-Section */}
-          <div className="rounded-sm border border-[#E5E2DC] bg-white p-4 sm:p-6 lg:col-span-7">
+          {/* Left: Multi-Tone Vector Orthographic Facility Cross-Section */}
+          <div className="card-elevated-light rounded-sm border border-[#E5E2DC] bg-white p-4 sm:p-6 lg:col-span-7">
             <svg
               viewBox="0 0 760 440"
               className="h-auto w-full select-none"
               role="img"
               aria-label="Interactive orthographic cross-section of an industrial plant showing four engineering and safety zones"
             >
-              {/* Subtle Architectural Drafting Border & Datum Baseline */}
+              {/* Subtle Architectural Drafting Border & Grid */}
+              <defs>
+                <pattern id="blueprint-subgrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <path
+                    d="M 24 0 L 0 0 0 24"
+                    fill="none"
+                    stroke="#0F233C"
+                    strokeOpacity="0.045"
+                    strokeWidth="0.7"
+                  />
+                </pattern>
+              </defs>
               <rect
                 x="14"
                 y="14"
@@ -181,6 +212,7 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                 stroke="#E5E2DC"
                 strokeWidth="1.2"
               />
+              <rect x="14" y="14" width="732" height="412" fill="url(#blueprint-subgrid)" />
               <line x1="36" y1="366" x2="724" y2="366" stroke="#0F233C" strokeWidth="1.5" />
               <line
                 x1="36"
@@ -192,7 +224,7 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                 strokeDasharray="4 4"
               />
 
-              {/* ZONE 01: Process & Containment Perimeter (Left Containment Dyke & Fire Water Tank) */}
+              {/* ZONE 01: Process & Containment Perimeter (Emerald) */}
               <g
                 className="cursor-pointer"
                 onClick={() => setActiveZoneId('hse')}
@@ -203,12 +235,11 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                   y="214"
                   width="176"
                   height="152"
-                  fill={strokeFor('hse')}
+                  fill={colorMap.hse}
                   fillOpacity={fillOpacityFor('hse')}
                   stroke={strokeFor('hse')}
-                  strokeWidth={activeZoneId === 'hse' ? 2 : 1.5}
+                  strokeWidth={activeZoneId === 'hse' ? 2.2 : 1.4}
                 />
-                {/* Fire Protection Storage Tank & Deluge Header */}
                 <rect
                   x="68"
                   y="246"
@@ -226,26 +257,22 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                 />
                 <line x1="68" y1="286" x2="142" y2="286" stroke={strokeFor('hse')} strokeWidth="1.2" />
                 <line x1="68" y1="326" x2="142" y2="326" stroke={strokeFor('hse')} strokeWidth="1.2" />
-                {/* Deluge Spray Riser */}
                 <path
                   d="M142 270 H196 V366 M174 270 V252 H208"
                   fill="none"
-                  stroke={strokeFor('hse')}
-                  strokeWidth="1.5"
-                  className={activeZoneId === 'hse' ? 'svg-signal-flow' : undefined}
+                  stroke={colorMap.hse}
+                  strokeWidth={activeZoneId === 'hse' ? 2 : 1.3}
+                  strokeOpacity={activeZoneId === 'hse' ? 1 : 0.45}
+                  className="svg-signal-flow"
                 />
-                <circle
-                  cx="196"
-                  cy="270"
-                  r="5"
-                  fill={activeZoneId === 'hse' ? '#C89D3C' : '#0F233C'}
-                />
+                <circle cx="196" cy="270" r="8" fill={colorMap.hse} fillOpacity="0.25" className="svg-pulse-ring" />
+                <circle cx="196" cy="270" r="5" fill={colorMap.hse} stroke="#FFFFFF" strokeWidth="1.5" />
                 <text x="58" y="202" fill="#181A1F" fontSize="12" fontWeight="600">
                   01 Process &amp; Containment
                 </text>
               </g>
 
-              {/* ZONE 02: Structural & Piping Infrastructure (Central Distillation Column & Pipe Rack) */}
+              {/* ZONE 02: Structural & Piping Infrastructure (Amber-Gold) */}
               <g
                 className="cursor-pointer"
                 onClick={() => setActiveZoneId('epc')}
@@ -256,12 +283,11 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                   y="114"
                   width="242"
                   height="252"
-                  fill={strokeFor('epc')}
+                  fill={colorMap.epc}
                   fillOpacity={fillOpacityFor('epc')}
                   stroke={strokeFor('epc')}
-                  strokeWidth={activeZoneId === 'epc' ? 2 : 1.5}
+                  strokeWidth={activeZoneId === 'epc' ? 2.2 : 1.4}
                 />
-                {/* Structural Steel Truss Frame */}
                 <rect
                   x="276"
                   y="144"
@@ -275,7 +301,6 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                 <line x1="276" y1="278" x2="400" y2="278" stroke={strokeFor('epc')} strokeWidth="1.2" />
                 <line x1="276" y1="144" x2="400" y2="208" stroke={strokeFor('epc')} strokeWidth="1" />
                 <line x1="400" y1="144" x2="276" y2="208" stroke={strokeFor('epc')} strokeWidth="1" />
-                {/* Main Process Fractionation Column */}
                 <rect
                   x="318"
                   y="128"
@@ -286,13 +311,13 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                   stroke={strokeFor('epc')}
                   strokeWidth="1.5"
                 />
-                {/* Overhead Process Piping Manifold */}
                 <path
                   d="M360 176 H468 V302 H524"
                   fill="none"
-                  stroke={strokeFor('epc')}
-                  strokeWidth="1.8"
-                  className={activeZoneId === 'epc' ? 'svg-signal-flow' : undefined}
+                  stroke={colorMap.epc}
+                  strokeWidth={activeZoneId === 'epc' ? 2.2 : 1.4}
+                  strokeOpacity={activeZoneId === 'epc' ? 1 : 0.45}
+                  className="svg-signal-flow"
                 />
                 <path
                   d="M360 242 H446 V324 H524"
@@ -300,7 +325,6 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                   stroke={strokeFor('epc')}
                   strokeWidth="1.5"
                 />
-                {/* Horizontal Heat Exchanger */}
                 <rect
                   x="412"
                   y="314"
@@ -311,18 +335,14 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                   stroke={strokeFor('epc')}
                   strokeWidth="1.5"
                 />
-                <circle
-                  cx="339"
-                  cy="176"
-                  r="5"
-                  fill={activeZoneId === 'epc' ? '#C89D3C' : '#0F233C'}
-                />
+                <circle cx="339" cy="176" r="8" fill={colorMap.epc} fillOpacity="0.28" className="svg-pulse-ring" />
+                <circle cx="339" cy="176" r="5" fill={colorMap.epc} stroke="#FFFFFF" strokeWidth="1.5" />
                 <text x="248" y="106" fill="#181A1F" fontSize="12" fontWeight="600">
                   02 Structural &amp; Piping EPC
                 </text>
               </g>
 
-              {/* ZONE 03: Aerial & Control Telemetry Network (Top Drone Corridor & Sensor Mast) */}
+              {/* ZONE 03: Aerial & Control Telemetry Network (Electric Cyan) */}
               <g
                 className="cursor-pointer"
                 onClick={() => setActiveZoneId('digital')}
@@ -333,16 +353,15 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                   y="28"
                   width="460"
                   height="58"
-                  fill={strokeFor('digital')}
+                  fill={colorMap.digital}
                   fillOpacity={fillOpacityFor('digital')}
                   stroke={strokeFor('digital')}
-                  strokeWidth={activeZoneId === 'digital' ? 2 : 1.5}
+                  strokeWidth={activeZoneId === 'digital' ? 2.2 : 1.4}
                   strokeDasharray="6 4"
                 />
-                {/* Telemetry Mast */}
                 <line x1="339" y1="58" x2="339" y2="128" stroke={strokeFor('digital')} strokeWidth="1.5" />
-                <circle cx="339" cy="54" r="5" fill={activeZoneId === 'digital' ? '#C89D3C' : '#0F233C'} />
-                {/* Inspection Drone Silhouette */}
+                <circle cx="339" cy="54" r="8" fill={colorMap.digital} fillOpacity="0.28" className="svg-pulse-ring" />
+                <circle cx="339" cy="54" r="5" fill={colorMap.digital} stroke="#FFFFFF" strokeWidth="1.5" />
                 <g transform="translate(494, 54)">
                   <line x1="-22" y1="0" x2="22" y2="0" stroke={strokeFor('digital')} strokeWidth="1.5" />
                   <line x1="-28" y1="-6" x2="-14" y2="-6" stroke={strokeFor('digital')} strokeWidth="1.5" />
@@ -356,30 +375,30 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                     stroke={strokeFor('digital')}
                     strokeWidth="1.5"
                   />
-                  <circle cx="0" cy="10" r="3.5" fill={activeZoneId === 'digital' ? '#C89D3C' : '#0F233C'} />
+                  <circle cx="0" cy="10" r="3.5" fill={colorMap.digital} />
                 </g>
-                {/* Wireless Telemetry Link Line */}
                 <path
                   d="M346 54 Q408 38 468 54"
                   fill="none"
-                  stroke={strokeFor('digital')}
-                  strokeWidth="1.5"
-                  className={activeZoneId === 'digital' ? 'svg-signal-flow' : undefined}
+                  stroke={colorMap.digital}
+                  strokeWidth={activeZoneId === 'digital' ? 2.2 : 1.4}
+                  strokeOpacity={activeZoneId === 'digital' ? 1 : 0.5}
+                  className="svg-signal-flow"
                 />
-                {/* Downlink to Control & Instrumentation */}
                 <path
                   d="M494 68 V146 H616"
                   fill="none"
-                  stroke={strokeFor('digital')}
-                  strokeWidth="1.4"
-                  className={activeZoneId === 'digital' ? 'svg-signal-flow' : undefined}
+                  stroke={colorMap.digital}
+                  strokeWidth={activeZoneId === 'digital' ? 2 : 1.3}
+                  strokeOpacity={activeZoneId === 'digital' ? 1 : 0.45}
+                  className="svg-signal-flow"
                 />
                 <text x="538" y="61" fill="#181A1F" fontSize="12" fontWeight="600">
                   03 Aerial &amp; IoT Telemetry
                 </text>
               </g>
 
-              {/* ZONE 04: Gas & Fire Detection Manifold (Right Metering & Safety Instrumentation Skid) */}
+              {/* ZONE 04: Gas & Fire Detection Manifold (Royal Indigo) */}
               <g
                 className="cursor-pointer"
                 onClick={() => setActiveZoneId('products')}
@@ -390,12 +409,11 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                   y="174"
                   width="184"
                   height="192"
-                  fill={strokeFor('products')}
+                  fill={colorMap.products}
                   fillOpacity={fillOpacityFor('products')}
                   stroke={strokeFor('products')}
-                  strokeWidth={activeZoneId === 'products' ? 2 : 1.5}
+                  strokeWidth={activeZoneId === 'products' ? 2.2 : 1.4}
                 />
-                {/* Skid Platform */}
                 <rect
                   x="546"
                   y="334"
@@ -405,7 +423,6 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                   stroke={strokeFor('products')}
                   strokeWidth="1.5"
                 />
-                {/* Twin Gas Analyser Columns & Valve Manifold */}
                 <rect
                   x="564"
                   y="236"
@@ -433,7 +450,6 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                   stroke={strokeFor('products')}
                   strokeWidth="1.5"
                 />
-                {/* Pressure Transmitter Dial */}
                 <circle
                   cx="577"
                   cy="214"
@@ -443,52 +459,70 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                   strokeWidth="1.5"
                 />
                 <line x1="577" y1="214" x2="583" y2="208" stroke={strokeFor('products')} strokeWidth="1.5" />
-                {/* Signal Routing Path */}
                 <path
                   d="M577 225 V236 M590 278 H612 M638 278 H654"
                   fill="none"
-                  stroke={strokeFor('products')}
-                  strokeWidth="1.5"
-                  className={activeZoneId === 'products' ? 'svg-signal-flow' : undefined}
+                  stroke={colorMap.products}
+                  strokeWidth={activeZoneId === 'products' ? 2 : 1.4}
+                  strokeOpacity={activeZoneId === 'products' ? 1 : 0.45}
+                  className="svg-signal-flow"
                 />
-                <circle
-                  cx="625"
-                  cy="242"
-                  r="5"
-                  fill={activeZoneId === 'products' ? '#C89D3C' : '#0F233C'}
-                />
+                <circle cx="625" cy="242" r="8" fill={colorMap.products} fillOpacity="0.28" className="svg-pulse-ring" />
+                <circle cx="625" cy="242" r="5" fill={colorMap.products} stroke="#FFFFFF" strokeWidth="1.5" />
                 <text x="534" y="162" fill="#181A1F" fontSize="12" fontWeight="600">
                   04 Gas &amp; Fire Skid
                 </text>
               </g>
 
-              {/* Footer Legend inside SVG */}
-              <circle cx="48" cy="402" r="4" fill="#C89D3C" />
-              <text x="60" y="406" fill="#3A3F4B" fontSize="11">
-                Active Zone Circuit
+              {/* Multi-Tone Semantic Legend inside SVG */}
+              <circle cx="48" cy="402" r="4" fill={colorMap.hse} />
+              <text x="58" y="406" fill="#3A3F4B" fontSize="10.5">
+                HSE Safety
               </text>
-              <circle cx="204" cy="402" r="4" fill="#0F233C" />
-              <text x="216" y="406" fill="#3A3F4B" fontSize="11">
-                Click or hover any zone to inspect deliverables
+              <circle cx="136" cy="402" r="4" fill={colorMap.epc} />
+              <text x="146" y="406" fill="#3A3F4B" fontSize="10.5">
+                EPC Piping
+              </text>
+              <circle cx="226" cy="402" r="4" fill={colorMap.digital} />
+              <text x="236" y="406" fill="#3A3F4B" fontSize="10.5">
+                AI Telemetry
+              </text>
+              <circle cx="326" cy="402" r="4" fill={colorMap.products} />
+              <text x="336" y="406" fill="#3A3F4B" fontSize="10.5">
+                OEM Hardware
+              </text>
+              <text x="458" y="406" fill="#3A3F4B" fontSize="10.5">
+                Click or hover any zone to inspect
               </text>
             </svg>
           </div>
 
           {/* Right: Live Zone Architectural Specification Panel */}
-          <div className="flex flex-col justify-between rounded-sm border border-[#E5E2DC] bg-white p-6 sm:p-8 lg:col-span-5">
+          <div
+            className="card-elevated-light flex flex-col justify-between rounded-sm border border-[#E5E2DC] bg-white p-6 sm:p-8 lg:col-span-5"
+            style={{ borderTopWidth: '3px', borderTopColor: activeZone.accentHex }}
+          >
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeZone.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, x: 10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -10 }}
+                transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
               >
                 <div className="flex items-center justify-between border-b border-[#E5E2DC] pb-4">
                   <span className="font-display text-sm font-semibold tabular-nums text-[#0F233C]">
                     Zone {activeZone.number} Specification
                   </span>
-                  <span className="h-[2px] w-10 bg-[#C89D3C]" />
+                  <span
+                    className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                    style={{
+                      backgroundColor: `${activeZone.accentHex}18`,
+                      color: activeZone.accentHex,
+                    }}
+                  >
+                    {activeZone.accentLabel}
+                  </span>
                 </div>
 
                 <h3 className="mt-5 font-display text-2xl font-semibold text-[#181A1F]">
@@ -522,7 +556,11 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                         transition={{ duration: 0.24, delay: idx * 0.045, ease: [0.22, 1, 0.36, 1] }}
                         className="flex items-start gap-2.5 text-sm text-[#3A3F4B]"
                       >
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C89D3C]" aria-hidden="true" />
+                        <Check
+                          className="mt-0.5 h-4 w-4 shrink-0"
+                          style={{ color: activeZone.accentHex }}
+                          aria-hidden="true"
+                        />
                         <span>{item}</span>
                       </motion.li>
                     ))}

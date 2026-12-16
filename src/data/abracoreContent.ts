@@ -1,5 +1,11 @@
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
 
+export interface VerticalGalleryItem {
+  label: string;
+  image: string;
+  alt: string;
+}
+
 export interface BusinessVertical {
   id: string;
   index: string;
@@ -11,6 +17,9 @@ export interface BusinessVertical {
   services: string[];
   image: string;
   imageAlt: string;
+  accentHex: string;
+  accentName: 'emerald' | 'amber' | 'cyan' | 'indigo';
+  gallery: VerticalGalleryItem[];
 }
 
 export interface IndustrySector {
@@ -62,14 +71,22 @@ export const COMPANY = {
 
 export const HERO_CONTENT = {
   headline: 'Integrated Safety, Engineering & Industrial Solutions',
+  headlinePrefix: 'Integrated Safety,',
+  headlineHighlight: 'Engineering & Industrial Solutions',
   headlineLines: ['Integrated Safety,', 'Engineering &', 'Industrial Solutions'],
   description:
     'ABRACORE GLOBAL PRIVATE LIMITED is an emerging Indian industrial-solutions company supporting heavy industries through integrated Health, Safety & Environment (HSE), engineering, industrial technology, and project support.',
   subDescription:
     'We bridge the gap between industrial challenges and engineered solutions by combining technical expertise, technology partnerships, and a practical understanding of industrial operations to elevate safety, efficiency, and sustainable value.',
   video: asset('videos/hero-refinery-loop.mp4'),
-  image: asset('images/curated/hero-refinery.webp'),
-  imageAlt: 'Illuminated petrochemical refinery tank yard and industrial complex at twilight',
+  image: asset('images/client-showcase/01-petrochemical-refinery-aerial.webp'),
+  imageAlt: 'Aerial view of an illuminated integrated petrochemical refinery and industrial complex',
+  commandMetrics: [
+    { value: 40, suffix: '+', label: 'Years Petroleum & OISD Leadership' },
+    { value: 4, suffix: '', label: 'Integrated Engineering Verticals' },
+    { value: 9, suffix: '', label: 'Heavy Industry & PSU Sectors' },
+    { value: 24, suffix: '/7', label: 'AI & Telemetry Risk Readiness' },
+  ],
   commitments: [
     'Safety-driven solutions',
     'Engineering excellence',
@@ -90,8 +107,10 @@ export const ABOUT_CONTENT = {
     'Through strategic collaborations with technology providers, engineering organisations, and industry specialists, we bring globally relevant solutions to Indian industries, creating long-term value through professionalism, transparency, and dependable service delivery.',
   ],
   video: asset('videos/about-engineering-loop.mp4'),
-  image: asset('images/curated/about-engineering.webp'),
-  imageAlt: 'Stainless-steel petrochemical distillation column and flanged process piping',
+  image: asset('images/client-showcase/09-diverse-engineers-blueprints-laptop.webp'),
+  imageAlt: 'Multidisciplinary engineering team reviewing plant blueprints and CAD diagnostics',
+  secondaryImage: asset('images/client-showcase/10-south-asian-engineers-technical-drawings.webp'),
+  secondaryAlt: 'Engineering specialists examining structural and process technical drawings on site',
 };
 
 export const LEADERSHIP_CONTENT = {
@@ -130,8 +149,8 @@ export const PHILOSOPHY_BANNER = {
   headline: 'Safety. Innovation. Excellence.',
   subCopy:
     'Three fundamental principles guiding every audit, engineering coordination mandate, technology integration, and partner engagement.',
-  image: asset('images/curated/banner-infrastructure.webp'),
-  imageAlt: 'Illuminated high-voltage transmission arch and substation infrastructure at night',
+  image: asset('images/client-showcase/08-oilfield-technician-drilling-rigs-dusk.webp'),
+  imageAlt: 'Oilfield safety specialist overlooking industrial drilling rigs at dusk',
 };
 
 export const BUSINESS_VERTICALS: BusinessVertical[] = [
@@ -154,8 +173,27 @@ export const BUSINESS_VERTICALS: BusinessVertical[] = [
       'Risk assessment and hazard identification',
       'Compliance and safety performance evaluation',
     ],
-    image: asset('images/curated/vertical-hse.webp'),
-    imageAlt: 'Industrial fire-protection manifold piping, alarm pressure switch, and lockout tags',
+    image: asset('images/client-showcase/05-safety-engineer-gas-flange-inspection.webp'),
+    imageAlt: 'Safety engineer conducting handheld gas leak detection on a high-pressure flange',
+    accentHex: '#10B981',
+    accentName: 'emerald',
+    gallery: [
+      {
+        label: 'Flange & Gas Integrity Audit',
+        image: asset('images/client-showcase/05-safety-engineer-gas-flange-inspection.webp'),
+        alt: 'Safety engineer conducting handheld gas leak detection on a high-pressure flange',
+      },
+      {
+        label: 'Field HSE Coordination',
+        image: asset('images/client-showcase/07-field-engineers-tablet-radio.webp'),
+        alt: 'Field safety engineers coordinating digital audit checklists via rugged tablet and radio',
+      },
+      {
+        label: 'Night-Shift Safety Inspection',
+        image: asset('images/client-showcase/18-night-shift-safety-inspector-walkway.webp'),
+        alt: 'Night-shift safety inspector conducting plant walkway compliance patrol',
+      },
+    ],
   },
   {
     id: 'vertical-epc',
@@ -174,8 +212,27 @@ export const BUSINESS_VERTICALS: BusinessVertical[] = [
       'EPC partnerships and execution support',
       'Industrial project development',
     ],
-    image: asset('images/curated/vertical-epc.webp'),
-    imageAlt: 'Large-scale EPC structural rebar erection and industrial crane works under floodlights',
+    image: asset('images/client-showcase/06-engineers-inspecting-pipeline-valve.webp'),
+    imageAlt: 'Process engineers inspecting mainline industrial pipeline valve assemblies',
+    accentHex: '#F59E0B',
+    accentName: 'amber',
+    gallery: [
+      {
+        label: 'Pipeline & Valve Engineering',
+        image: asset('images/client-showcase/06-engineers-inspecting-pipeline-valve.webp'),
+        alt: 'Process engineers inspecting mainline industrial pipeline valve assemblies',
+      },
+      {
+        label: 'Blueprint & CAD Review',
+        image: asset('images/client-showcase/09-diverse-engineers-blueprints-laptop.webp'),
+        alt: 'Multidisciplinary engineering team reviewing plant blueprints and CAD diagnostics',
+      },
+      {
+        label: 'Technical Drawings & Control',
+        image: asset('images/client-showcase/10-south-asian-engineers-technical-drawings.webp'),
+        alt: 'Engineering specialists examining structural and process technical drawings on site',
+      },
+    ],
   },
   {
     id: 'vertical-digital',
@@ -195,8 +252,27 @@ export const BUSINESS_VERTICALS: BusinessVertical[] = [
       'Real-time risk monitoring technologies',
       'Advanced industrial safety solutions',
     ],
-    image: asset('images/curated/vertical-tech.webp'),
-    imageAlt: 'Automated robotic precision plasma jet inspecting and treating an industrial turbine assembly',
+    image: asset('images/client-showcase/21-ai-ppe-compliance-monitoring.webp'),
+    imageAlt: 'AI computer-vision PPE compliance monitoring dashboard over industrial plant floor',
+    accentHex: '#06B6D4',
+    accentName: 'cyan',
+    gallery: [
+      {
+        label: 'AI PPE Compliance Vision',
+        image: asset('images/client-showcase/21-ai-ppe-compliance-monitoring.webp'),
+        alt: 'AI computer-vision PPE compliance monitoring dashboard over industrial plant floor',
+      },
+      {
+        label: 'Control Room Telemetry',
+        image: asset('images/client-showcase/16-plant-operators-control-room.webp'),
+        alt: 'Plant operators monitoring live telemetry and distributed control room displays',
+      },
+      {
+        label: 'Overhead Smart Surveillance',
+        image: asset('images/client-showcase/17-technicians-pipework-overhead-cctv.webp'),
+        alt: 'Plant technicians working beneath industrial pipework with overhead AI CCTV monitoring',
+      },
+    ],
   },
   {
     id: 'vertical-products',
@@ -215,8 +291,32 @@ export const BUSINESS_VERTICALS: BusinessVertical[] = [
       'Global technology partnerships',
       'Product sourcing and technical representation',
     ],
-    image: asset('images/curated/vertical-products.webp'),
-    imageAlt: 'Precision stainless-steel industrial pressure gauge calibrated in bar on dark casing',
+    image: asset('images/client-showcase/13-studio-flameproof-gas-detector.webp'),
+    imageAlt: 'ATEX and IECEx flameproof industrial gas detector unit in studio view',
+    accentHex: '#3B82F6',
+    accentName: 'indigo',
+    gallery: [
+      {
+        label: 'Flameproof Gas Detector',
+        image: asset('images/client-showcase/13-studio-flameproof-gas-detector.webp'),
+        alt: 'ATEX and IECEx flameproof industrial gas detector unit in studio view',
+      },
+      {
+        label: 'Gas Transmitter & Beacon',
+        image: asset('images/client-showcase/11-gas-transmitter-red-warning-beacon.webp'),
+        alt: 'Hazardous-area fixed gas transmitter paired with red visual warning beacon',
+      },
+      {
+        label: 'Rugged Digital Gas Monitor',
+        image: asset('images/client-showcase/12-rugged-digital-gas-monitor.webp'),
+        alt: 'Rugged handheld multi-gas digital detector for field plant operations',
+      },
+      {
+        label: 'Sensor Calibration Lab',
+        image: asset('images/client-showcase/14-lab-engineer-calibrating-sensors.webp'),
+        alt: 'Instrumentation engineer calibrating precision industrial gas sensors in laboratory',
+      },
+    ],
   },
 ];
 
@@ -229,72 +329,72 @@ export const INDUSTRIES: IndustrySector[] = [
     name: 'Oil & Gas',
     context: 'Upstream, midstream & terminal integrity',
     focusArea: 'OISD-STD & Offshore Asset Integrity',
-    previewImage: asset('images/curated/sector-extras/offshore-platform.webp'),
-    previewAlt: 'Offshore jack-up platform and marine crane vessel operating at twilight',
+    previewImage: asset('images/client-showcase/04-offshore-oil-gas-platform-dawn.webp'),
+    previewAlt: 'Offshore oil and gas production platform illuminated at dawn',
   },
   {
     id: 'refineries',
     name: 'Petroleum Refineries',
     context: 'Turnaround safety, PSM & hazard containment',
     focusArea: 'HAZOP, SIL & Fire Protection Engineering',
-    previewImage: asset('images/curated/hero-refinery.webp'),
-    previewAlt: 'Illuminated petroleum refinery tank farm and loading corridors at dusk',
+    previewImage: asset('images/client-showcase/02-sunset-oil-refinery-skyline.webp'),
+    previewAlt: 'Petroleum refinery distillation towers and piping skyline at sunset',
   },
   {
     id: 'petrochemicals',
     name: 'Petrochemicals',
     context: 'High-pressure process monitoring & gas detection',
     focusArea: 'Continuous Toxic & Flammable Gas Detection',
-    previewImage: asset('images/curated/sector-extras/chemical-plant.webp'),
-    previewAlt: 'Night view of an illuminated petrochemical fractionation and reactor complex',
+    previewImage: asset('images/client-showcase/01-petrochemical-refinery-aerial.webp'),
+    previewAlt: 'Aerial view of an integrated petrochemical complex and tank farm',
   },
   {
     id: 'fertilisers',
     name: 'Fertilisers and Chemicals',
     context: 'Hazardous material handling & emergency readiness',
     focusArea: 'MSIHC Compliance & Containment Audits',
-    previewImage: asset('images/curated/sector-extras/chemical-plant.webp'),
-    previewAlt: 'Industrial chemical processing towers and storage tanks operating at night',
+    previewImage: asset('images/client-showcase/11-gas-transmitter-red-warning-beacon.webp'),
+    previewAlt: 'Industrial chemical plant gas transmitter and emergency warning beacon',
   },
   {
     id: 'power',
     name: 'Power Generation',
     context: 'Thermal, captive & utility grid infrastructure',
     focusArea: 'NFPA 850 Fire Protection & Grid Instrumentation',
-    previewImage: asset('images/curated/sector-extras/gas-pipeline.webp'),
-    previewAlt: 'High-pressure mainline fuel gas flange assembly supplying power generation units',
+    previewImage: asset('images/client-showcase/03-industrial-plant-turnaround.webp'),
+    previewAlt: 'Large-scale power and industrial plant turnaround maintenance operations',
   },
   {
     id: 'steel',
     name: 'Steel and Metals',
     context: 'High-temperature plant safety & heavy EPC support',
     focusArea: 'Molten Metal Hazard Control & PPE Governance',
-    previewImage: asset('images/curated/sector-extras/steel-manufacturing.webp'),
-    previewAlt: 'Foundry specialist behind guardrails overseeing molten steel pour with amber sparks',
+    previewImage: asset('images/client-showcase/18-night-shift-safety-inspector-walkway.webp'),
+    previewAlt: 'Night-shift safety inspector overseeing heavy steel and plant operations',
   },
   {
     id: 'manufacturing',
     name: 'Industrial Manufacturing',
     context: 'Plant compliance, automation & HSE systems',
     focusArea: 'ISO 45001 SMS & Machine Safety Automation',
-    previewImage: asset('images/curated/sector-extras/steel-manufacturing.webp'),
-    previewAlt: 'Heavy metal manufacturing operations and furnace heat shielding',
+    previewImage: asset('images/client-showcase/15-factory-engineers-robotic-arms.webp'),
+    previewAlt: 'Manufacturing engineers supervising automated industrial robotic assembly lines',
   },
   {
     id: 'infrastructure',
     name: 'Infrastructure and EPC',
     context: 'Project coordination, engineering & site safety',
     focusArea: 'Multidisciplinary EPC Site Safety Controls',
-    previewImage: asset('images/curated/sector-extras/gas-pipeline.webp'),
-    previewAlt: 'Engineered mainline pipeline valve skid and structural piping corridor',
+    previewImage: asset('images/client-showcase/10-south-asian-engineers-technical-drawings.webp'),
+    previewAlt: 'EPC engineering leads reviewing structural schematics on site',
   },
   {
     id: 'psu',
     name: 'Government and Public Sector Undertakings',
     context: 'Compliant procurement, governance & national assets',
     focusArea: 'Statutory Audits & OEM Technical Representation',
-    previewImage: asset('images/curated/sector-extras/offshore-platform.webp'),
-    previewAlt: 'Strategic offshore energy infrastructure under clear twilight monitoring',
+    previewImage: asset('images/client-showcase/16-plant-operators-control-room.webp'),
+    previewAlt: 'Centralized control room engineers monitoring national industrial infrastructure',
   },
 ];
 
@@ -336,8 +436,10 @@ export const APPROACH_STEPS: ApproachStep[] = [
 
 export const PARTNERSHIPS_CONTENT = {
   heading: 'Connecting Global Technologies with Indian Industries',
-  backdropImage: asset('images/curated/partnerships-logistics.webp'),
-  backdropAlt: 'Illuminated maritime container terminal and gantry cranes at night',
+  backdropImage: asset('images/client-showcase/19-corporate-team-boardroom-dubai-skyline.webp'),
+  backdropAlt: 'International executive team collaborating in glass boardroom overlooking skyline',
+  spotlightImage: asset('images/client-showcase/20-executives-handshake-3d-turbine.webp'),
+  spotlightAlt: 'Global technology partners sealing industrial turbine and engineering alliance',
   paragraphs: [
     'The future of industrial development will be shaped by innovation, digitalisation, and advanced technologies.',
     'ABRACORE GLOBAL establishes strategic associations with international technology companies, specialised solution providers, and engineering organisations to facilitate the introduction and deployment of globally relevant technologies in the Indian industrial sector.',

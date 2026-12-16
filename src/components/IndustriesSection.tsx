@@ -47,7 +47,7 @@ export function IndustriesSection() {
               splitBy="words"
               className="font-display text-3xl font-semibold tracking-[-0.025em] text-[#181A1F] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
             />
-            <div className="reveal-rule mt-4 h-[2px] w-14 bg-[#C89D3C]" />
+            <div className="reveal-rule mt-4 h-[2px] w-16 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9]" />
           </div>
           <div className="reveal-heading lg:col-span-5">
             <p className="text-base leading-relaxed text-[#3A3F4B]">{INDUSTRIES_INTRO}</p>
@@ -70,10 +70,17 @@ export function IndustriesSection() {
                   roundedClass="rounded-none"
                   className="group p-5 text-left"
                   inactiveClassName="border border-transparent bg-white hover:bg-[#FAF8F5]"
+                  fillClassName="bg-gradient-to-br from-[#0A192F] via-[#0F233C] to-[#0E4D6E]"
                 >
                   <div className="flex h-full w-full flex-col justify-between">
                     <div>
-                      <div className="perimeter-icon-box flex h-10 w-10 items-center justify-center rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] text-[#0F233C]">
+                      <div
+                        className={`flex h-10 w-10 items-center justify-center rounded-sm border transition-all duration-200 ${
+                          isSelected
+                            ? 'border-[#06B6D4]/60 bg-[#0EA5E9]/20 text-[#38BDF8] shadow-[0_0_16px_-4px_rgba(6,182,212,0.55)]'
+                            : 'border-[#E5E2DC] bg-[#FAF8F5] text-[#0F233C] group-hover:border-[#0EA5E9]/50 group-hover:bg-[#0EA5E9]/10 group-hover:text-[#0284C7]'
+                        }`}
+                      >
                         <IndustrySectorIcon sectorId={sector.id} />
                       </div>
 
@@ -93,8 +100,8 @@ export function IndustriesSection() {
 
           {/* Sticky / Aligned Sector Visual Preview Panel */}
           <div className="reveal-media lg:col-span-5">
-            <div className="flex h-full flex-col justify-between overflow-hidden rounded-sm border border-[#0F233C]/15 bg-[#0F233C] text-[#FAF8F5]">
-              <div className="relative aspect-[16/11] min-h-[260px] w-full overflow-hidden bg-[#0F233C] sm:min-h-[320px] lg:flex-1">
+            <div className="group flex h-full flex-col justify-between overflow-hidden rounded-sm border border-[#0F233C]/15 bg-[#0A192F] text-[#FAF8F5] shadow-[0_24px_60px_-24px_rgba(10,25,47,0.4)]">
+              <div className="relative aspect-[16/11] min-h-[260px] w-full overflow-hidden bg-[#0A192F] sm:min-h-[320px] lg:flex-1">
                 {uniqueImages.map((img) => {
                   const isCurrent = img.src === activeSector.previewImage;
                   return (
@@ -102,8 +109,8 @@ export function IndustriesSection() {
                       key={img.src}
                       src={img.src}
                       alt={isCurrent ? activeSector.previewAlt : img.alt}
-                      className={`absolute inset-0 h-full w-full object-cover object-center transition-[opacity,transform] duration-700 ease-out ${
-                        isCurrent ? 'scale-100 opacity-100' : 'scale-105 opacity-0'
+                      className={`img-vibrant absolute inset-0 h-full w-full object-cover object-center transition-[opacity,transform] duration-700 ease-out ${
+                        isCurrent ? 'scale-100 opacity-100 group-hover:scale-[1.03]' : 'scale-105 opacity-0'
                       }`}
                     />
                   );
@@ -112,7 +119,7 @@ export function IndustriesSection() {
                   className="pointer-events-none absolute inset-0"
                   style={{
                     background:
-                      'linear-gradient(to top, rgba(15, 35, 60, 0.94) 0%, rgba(15, 35, 60, 0.35) 55%, rgba(15, 35, 60, 0.25) 100%)',
+                      'linear-gradient(to top, rgba(10, 25, 47, 0.9) 0%, rgba(10, 25, 47, 0.22) 55%, rgba(10, 25, 47, 0.12) 100%)',
                   }}
                 />
                 <AnimatePresence mode="wait">
@@ -124,7 +131,7 @@ export function IndustriesSection() {
                     transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                     className="absolute inset-x-5 bottom-5 flex items-center gap-3"
                   >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-[#C89D3C]/60 bg-[#0F233C] text-[#C89D3C]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-[#06B6D4]/50 bg-[#0A192F]/85 text-[#38BDF8] backdrop-blur-md">
                       <IndustrySectorIcon sectorId={activeSector.id} />
                     </div>
                     <div>

@@ -44,6 +44,7 @@ interface PerimeterFillButtonProps {
   roundedClass?: string;
   className?: string;
   inactiveClassName?: string;
+  fillClassName?: string;
   ariaLabel?: string;
   ariaPressed?: boolean;
   ariaCurrent?: 'location' | 'page' | undefined;
@@ -62,6 +63,7 @@ export function PerimeterFillButton({
   roundedClass = 'rounded-[4px]',
   className = '',
   inactiveClassName = 'border border-[#E5E2DC] bg-white hover:border-[#0F233C]/40',
+  fillClassName = 'bg-[#0F233C]',
   ariaLabel,
   ariaPressed,
   ariaCurrent,
@@ -102,7 +104,7 @@ export function PerimeterFillButton({
       {active && (
         <span
           aria-hidden="true"
-          className={`perimeter-fill-bg pointer-events-none absolute inset-0 ${roundedClass} bg-[#0F233C]`}
+          className={`perimeter-fill-bg pointer-events-none absolute inset-0 ${roundedClass} ${fillClassName}`}
         />
       )}
 

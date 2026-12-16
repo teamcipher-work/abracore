@@ -141,7 +141,7 @@ export function SolutionConfigurator({ onApplyBlueprint }: SolutionConfiguratorP
             splitBy="words"
             className="font-display text-3xl font-semibold tracking-[-0.025em] text-[#181A1F] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
           />
-          <div className="reveal-rule mt-4 h-[2px] w-14 bg-[#C89D3C]" />
+          <div className="reveal-rule mt-4 h-[2px] w-16 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9]" />
           <p className="reveal-heading mt-4 text-base leading-relaxed text-[#3A3F4B]">
             Select your industry sector, operational priorities, and facility scale to generate a
             tailored Abracore engagement blueprint ready for procurement or engineering review.
@@ -150,7 +150,7 @@ export function SolutionConfigurator({ onApplyBlueprint }: SolutionConfiguratorP
 
         <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left 7 Cols: 3-Step Interactive Diagnostic Controls */}
-          <div className="reveal-item space-y-8 rounded-sm border border-[#E5E2DC] bg-white p-6 sm:p-8 lg:col-span-7">
+          <div className="reveal-item card-elevated-light space-y-8 rounded-sm border border-[#E5E2DC] bg-white p-6 sm:p-8 lg:col-span-7">
             {/* Step 1: Sector */}
             <div>
               <div className="flex items-center justify-between">
@@ -167,10 +167,10 @@ export function SolutionConfigurator({ onApplyBlueprint }: SolutionConfiguratorP
                       key={sector.id}
                       type="button"
                       onClick={() => setSelectedSectorId(sector.id)}
-                      className={`min-h-[44px] rounded-sm border px-3 py-2 text-left text-xs font-medium transition-colors sm:text-[13px] ${
+                      className={`min-h-[44px] cursor-pointer rounded-sm border px-3 py-2 text-left text-xs font-medium transition-all duration-200 sm:text-[13px] ${
                         selected
-                          ? 'border-[#C89D3C] bg-[#0F233C] text-[#FAF8F5]'
-                          : 'border-[#E5E2DC] bg-[#FAF8F5] text-[#3A3F4B] hover:border-[#0F233C]/40 hover:text-[#181A1F]'
+                          ? 'border-[#06B6D4]/70 bg-gradient-to-r from-[#0A192F] to-[#123557] text-[#FAF8F5] shadow-[0_8px_20px_-8px_rgba(6,182,212,0.45)]'
+                          : 'border-[#E5E2DC] bg-[#FAF8F5] text-[#3A3F4B] hover:border-[#0F233C]/40 hover:bg-white hover:text-[#181A1F]'
                       }`}
                     >
                       {sector.name}
@@ -197,21 +197,33 @@ export function SolutionConfigurator({ onApplyBlueprint }: SolutionConfiguratorP
                       type="button"
                       onClick={() => togglePriority(opt.id)}
                       aria-pressed={active}
-                      className={`flex min-h-[48px] items-center justify-between gap-3 rounded-sm border px-4 py-3 text-left text-xs font-medium transition-colors sm:text-sm ${
+                      className={`flex min-h-[48px] cursor-pointer items-center justify-between gap-3 rounded-sm border px-4 py-3 text-left text-xs font-medium transition-all duration-200 sm:text-sm ${
                         active
-                          ? 'border-[#C89D3C] bg-[#0F233C] text-[#FAF8F5]'
-                          : 'border-[#E5E2DC] bg-[#FAF8F5] text-[#3A3F4B] hover:border-[#0F233C]/40 hover:text-[#181A1F]'
+                          ? 'border-[#E5A93B] bg-gradient-to-r from-[#0A192F] to-[#173152] text-[#FAF8F5] shadow-[0_10px_24px_-10px_rgba(229,169,59,0.45)]'
+                          : 'border-[#E5E2DC] bg-[#FAF8F5] text-[#3A3F4B] hover:border-[#0F233C]/40 hover:bg-white hover:text-[#181A1F]'
                       }`}
                     >
                       <span>{opt.label}</span>
                       <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border ${
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border transition-colors ${
                           active
-                            ? 'border-[#C89D3C] bg-[#C89D3C] text-[#0F233C]'
+                            ? 'border-[#F5C451] bg-gradient-to-br from-[#F5C451] to-[#D4942A] text-[#0A192F]'
                             : 'border-[#E5E2DC] bg-white'
                         }`}
                       >
-                        {active && <Check className="h-3.5 w-3.5" strokeWidth={2.5} />}
+                        <AnimatePresence mode="wait">
+                          {active && (
+                            <motion.span
+                              key="check"
+                              initial={{ scale: 0.5, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              exit={{ scale: 0.5, opacity: 0 }}
+                              transition={{ type: 'spring', stiffness: 450, damping: 24 }}
+                            >
+                              <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                            </motion.span>
+                          )}
+                        </AnimatePresence>
                       </span>
                     </button>
                   );
@@ -232,10 +244,10 @@ export function SolutionConfigurator({ onApplyBlueprint }: SolutionConfiguratorP
                       key={scale}
                       type="button"
                       onClick={() => setFacilityScale(scale)}
-                      className={`min-h-[44px] rounded-sm border px-3.5 py-2.5 text-left text-xs font-medium transition-colors sm:text-sm ${
+                      className={`min-h-[44px] cursor-pointer rounded-sm border px-3.5 py-2.5 text-left text-xs font-medium transition-all duration-200 sm:text-sm ${
                         selected
-                          ? 'border-[#C89D3C] bg-[#0F233C] text-[#FAF8F5]'
-                          : 'border-[#E5E2DC] bg-[#FAF8F5] text-[#3A3F4B] hover:border-[#0F233C]/40 hover:text-[#181A1F]'
+                          ? 'border-[#06B6D4]/70 bg-gradient-to-r from-[#0A192F] to-[#123557] text-[#FAF8F5] shadow-[0_8px_20px_-8px_rgba(6,182,212,0.45)]'
+                          : 'border-[#E5E2DC] bg-[#FAF8F5] text-[#3A3F4B] hover:border-[#0F233C]/40 hover:bg-white hover:text-[#181A1F]'
                       }`}
                     >
                       {scale}
@@ -246,79 +258,81 @@ export function SolutionConfigurator({ onApplyBlueprint }: SolutionConfiguratorP
             </div>
           </div>
 
-          {/* Right 5 Cols: Real-Time Recommended Engagement Blueprint */}
-          <div className="flex flex-col justify-between rounded-sm border border-[#0F233C]/15 bg-[#0F233C] p-6 text-[#FAF8F5] sm:p-8 lg:col-span-5">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={`${blueprint.sector.id}-${facilityScale}-${selectedPriorities.join(',')}`}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                  <span className="font-display text-sm font-semibold text-[#FAF8F5]">
-                    Recommended Engagement Blueprint
-                  </span>
-                  <span className="h-[2px] w-10 bg-[#C89D3C]" />
-                </div>
-
-                <div className="mt-5">
-                  <div className="text-xs font-medium text-[#D1D9E6]">Configured Profile</div>
-                  <div className="mt-1 font-display text-xl font-semibold text-[#FAF8F5]">
-                    {blueprint.sector.name}
+          {/* Right 5 Cols: Real-Time Recommended Engagement Blueprint with Gradient Border Frame */}
+          <div className="rounded-sm bg-gradient-to-br from-[#F5C451] via-[#06B6D4]/60 to-[#0F233C] p-[1.5px] shadow-[0_24px_60px_-20px_rgba(10,25,47,0.45)] lg:col-span-5">
+            <div className="flex h-full flex-col justify-between rounded-[3px] bg-gradient-to-b from-[#0A192F] to-[#0F233C] p-6 text-[#FAF8F5] sm:p-8">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`${blueprint.sector.id}-${facilityScale}-${selectedPriorities.join(',')}`}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <div className="flex items-center justify-between border-b border-white/15 pb-4">
+                    <span className="font-display text-sm font-semibold text-[#FAF8F5]">
+                      Recommended Engagement Blueprint
+                    </span>
+                    <span className="h-[2px] w-12 bg-gradient-to-r from-[#F5C451] to-[#06B6D4]" />
                   </div>
-                  <div className="mt-1 text-sm text-[#D1D9E6]">{facilityScale}</div>
-                </div>
 
-                <div className="mt-6 rounded-sm border border-white/10 bg-[#173152] p-4">
-                  <div className="text-xs font-semibold text-[#FAF8F5]">
-                    Matched Abracore Verticals
+                  <div className="mt-5">
+                    <div className="text-xs font-medium text-[#38BDF8]">Configured Profile</div>
+                    <div className="mt-1 font-display text-xl font-semibold text-[#FAF8F5]">
+                      {blueprint.sector.name}
+                    </div>
+                    <div className="mt-1 text-sm text-[#D1D9E6]">{facilityScale}</div>
                   </div>
-                  <ul className="mt-2.5 space-y-2">
-                    {blueprint.matchedVerticals.map((v) => (
-                      <li key={v} className="flex items-center gap-2 text-sm text-[#FAF8F5]">
-                        <Check className="h-4 w-4 shrink-0 text-[#C89D3C]" aria-hidden="true" />
-                        <span>{v}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
 
-                <div className="mt-5">
-                  <div className="text-xs font-semibold text-[#FAF8F5]">
-                    Applicable Industrial Frameworks &amp; Standards
+                  <div className="mt-6 rounded-sm border border-white/15 bg-white/[0.05] p-4 backdrop-blur-md">
+                    <div className="text-xs font-semibold text-[#FAF8F5]">
+                      Matched Abracore Verticals
+                    </div>
+                    <ul className="mt-2.5 space-y-2">
+                      {blueprint.matchedVerticals.map((v) => (
+                        <li key={v} className="flex items-center gap-2 text-sm text-[#FAF8F5]">
+                          <Check className="h-4 w-4 shrink-0 text-[#F5C451]" aria-hidden="true" />
+                          <span>{v}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
-                    {blueprint.frameworks.slice(0, 6).map((fw) => (
-                      <span
-                        key={fw}
-                        className="rounded-sm border border-white/15 bg-[#173152] px-2.5 py-1 text-xs text-[#D1D9E6]"
-                      >
-                        {fw}
-                      </span>
-                    ))}
+
+                  <div className="mt-5">
+                    <div className="text-xs font-semibold text-[#FAF8F5]">
+                      Applicable Industrial Frameworks &amp; Standards
+                    </div>
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      {blueprint.frameworks.slice(0, 6).map((fw) => (
+                        <span
+                          key={fw}
+                          className="rounded-sm border border-white/15 bg-white/[0.05] px-2.5 py-1 text-xs text-[#D1D9E6]"
+                        >
+                          {fw}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
 
-                <p className="mt-5 border-l-2 border-[#C89D3C] pl-3.5 text-sm leading-relaxed text-[#D1D9E6]">
-                  {blueprint.engagementCadence}
-                </p>
-              </motion.div>
-            </AnimatePresence>
+                  <p className="mt-5 border-l-2 border-[#06B6D4] pl-3.5 text-sm leading-relaxed text-[#D1D9E6]">
+                    {blueprint.engagementCadence}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
 
-            <div className="mt-8 border-t border-white/10 pt-6">
-              <MagneticButton
-                type="button"
-                variant="gold"
-                className="w-full"
-                onClick={() =>
-                  onApplyBlueprint(blueprint.primaryInquiryType, blueprint.prefillMessage)
-                }
-              >
-                <span>Pre-Fill Inquiry With This Scope</span>
-                <ArrowRight className="h-4 w-4" />
-              </MagneticButton>
+              <div className="mt-8 border-t border-white/15 pt-6">
+                <MagneticButton
+                  type="button"
+                  variant="gold"
+                  className="w-full"
+                  onClick={() =>
+                    onApplyBlueprint(blueprint.primaryInquiryType, blueprint.prefillMessage)
+                  }
+                >
+                  <span>Pre-Fill Inquiry With This Scope</span>
+                  <ArrowRight className="h-4 w-4" />
+                </MagneticButton>
+              </div>
             </div>
           </div>
         </div>

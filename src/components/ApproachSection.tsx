@@ -125,18 +125,18 @@ export function ApproachSection() {
             splitBy="words"
             className="font-display text-3xl font-semibold tracking-[-0.025em] text-[#181A1F] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
           />
-          <div className="reveal-rule mt-4 h-[2px] w-14 bg-[#C89D3C]" />
+          <div className="reveal-rule mt-4 h-[2px] w-16 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9]" />
           <p className="reveal-heading mt-5 text-base leading-relaxed text-[#3A3F4B]">
             {APPROACH_INTRO}
           </p>
         </div>
 
-        {/* Desktop Horizontal Progress Rail */}
+        {/* Desktop Horizontal Progress Rail (Gold -> Cyan Gradient) */}
         <div className="relative mt-14 hidden lg:block">
-          <div className="h-[2px] w-full bg-[#E5E2DC]">
+          <div className="h-[3px] w-full overflow-hidden rounded-full bg-[#E5E2DC]">
             <div
               ref={progressBarRef}
-              className="h-full origin-left bg-[#C89D3C]"
+              className="h-full origin-left bg-gradient-to-r from-[#F5C451] via-[#E5A93B] to-[#06B6D4]"
               style={{ transform: 'scaleX(0)' }}
             />
           </div>
@@ -151,16 +151,24 @@ export function ApproachSection() {
                   onClick={() => setActiveStep(idx)}
                   ariaPressed={isReached}
                   radius={4}
-                  className="reveal-item flex flex-col p-6 text-left"
-                  inactiveClassName="border border-[#E5E2DC] bg-white/90 hover:border-[#0F233C]/35"
+                  className="reveal-item card-elevated-light flex flex-col p-6 text-left"
+                  inactiveClassName="border border-[#E5E2DC] bg-white/95 hover:border-[#0F233C]/35"
                 >
                   <div className="flex h-full w-full flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between">
-                        <span className="font-display text-sm font-semibold">{item.step}</span>
                         <span
-                          className={`h-2 w-2 rounded-full transition-colors ${
-                            isReached ? 'bg-[#C89D3C]' : 'bg-[#E5E2DC]'
+                          className={`font-display text-sm font-bold tabular-nums ${
+                            isReached ? 'text-[#F5C451]' : 'text-[#0F233C]'
+                          }`}
+                        >
+                          {item.step}
+                        </span>
+                        <span
+                          className={`h-2.5 w-2.5 rounded-full transition-all ${
+                            isReached
+                              ? 'bg-[#06B6D4] shadow-[0_0_10px_#06B6D4]'
+                              : 'bg-[#E5E2DC]'
                           }`}
                         />
                       </div>
@@ -185,10 +193,10 @@ export function ApproachSection() {
 
         {/* Mobile / Tablet Vertical Timeline */}
         <div className="relative mt-10 pl-7 lg:hidden">
-          <div className="absolute bottom-2 left-2 top-2 w-[2px] bg-[#E5E2DC]">
+          <div className="absolute bottom-2 left-2 top-2 w-[3px] overflow-hidden rounded-full bg-[#E5E2DC]">
             <div
               ref={verticalBarRef}
-              className="h-full w-full origin-top bg-[#C89D3C]"
+              className="h-full w-full origin-top bg-gradient-to-b from-[#F5C451] to-[#06B6D4]"
               style={{ transform: 'scaleY(0)' }}
             />
           </div>

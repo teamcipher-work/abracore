@@ -55,18 +55,18 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
   return (
     <header
       data-intro-nav
-      className={`fixed left-0 right-0 top-0 z-50 border-b transition-[background-color,box-shadow,border-color] duration-300 ${
+      className={`fixed left-0 right-0 top-0 z-50 h-[65px] border-b transition-[background-color,box-shadow,border-color] duration-300 ${
         scrolled
-          ? 'border-[#E5E2DC]/90 bg-[#FAF8F5]/95 shadow-[0_6px_24px_-12px_rgba(15,35,60,0.14)] backdrop-blur-md'
-          : 'border-[#E5E2DC] bg-[#FAF8F5]'
+          ? 'border-[#0F233C]/10 bg-[#FAF8F5]/85 shadow-[0_8px_30px_-12px_rgba(10,25,47,0.18)] backdrop-blur-md'
+          : 'border-[#E5E2DC] bg-[#FAF8F5]/95 backdrop-blur-sm'
       }`}
     >
-      <div className="flex w-full items-center justify-between px-6 py-3 lg:px-10">
+      <div className="flex h-full w-full items-center justify-between px-6 lg:px-10">
         {/* Left-Edge Brand Mark */}
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, { href: '/', homeAnchor: '#home' })}
-          className="flex h-10 shrink-0 items-center gap-2.5 rounded-sm bg-[#0F233C] px-3.5 text-[#FAF8F5] transition-colors hover:bg-[#173152]"
+          className="flex h-10 shrink-0 items-center gap-2.5 rounded-sm border border-[#E5A93B]/30 bg-gradient-to-r from-[#0A192F] to-[#0F233C] px-3.5 text-[#FAF8F5] shadow-[0_4px_14px_-4px_rgba(15,35,60,0.45)] transition-all duration-200 hover:border-[#F5C451]/60"
           aria-label={COMPANY.name}
         >
           <svg
