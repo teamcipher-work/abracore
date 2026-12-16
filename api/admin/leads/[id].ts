@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { ApiRequest, ApiResponse } from '../../../lib/http.js';
 import { z } from 'zod';
 import { requireAdmin, writeAuditLog } from '../../../lib/auth/verifyAdmin.js';
 import {
@@ -22,7 +22,7 @@ const PatchLeadSchema = z
     'At least one field (status, priority, or business_vertical) is required.',
   );
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: ApiRequest, res: ApiResponse) {
   const id = parseSingleParam(req.query.id);
   if (!isValidUuid(id)) {
     return res.status(400).json({ error: 'Invalid lead ID format.' });

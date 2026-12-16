@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { ApiRequest, ApiResponse } from '../../../lib/http.js';
 import {
   ADMIN_SESSION_COOKIE,
   requireAdmin,
@@ -10,7 +10,7 @@ import { getAdminAuth } from '../../../lib/firebase/admin.js';
 const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
 
 function buildSessionCookieHeader(value: string, maxAgeSeconds: number): string {
-  const isProd = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+  const isProd = process.env.NODE_ENV === 'production';
   const parts = [
     `${ADMIN_SESSION_COOKIE}=${encodeURIComponent(value)}`,
     'Path=/',
@@ -24,7 +24,7 @@ function buildSessionCookieHeader(value: string, maxAgeSeconds: number): string 
   return parts.join('; ');
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method === 'GET') {
     const admin = await requireAdmin(req, res);
     if (!admin) return;

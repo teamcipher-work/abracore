@@ -2,7 +2,7 @@ import { escapeHtml } from '../security/spam.js';
 import type { LeadRecord } from '../types.js';
 
 function getSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://abracore.vercel.app').replace(/\/+$/, '');
+  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://abracoreglobal.com').replace(/\/+$/, '');
 }
 
 function getContactDirectory() {

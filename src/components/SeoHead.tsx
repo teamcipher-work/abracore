@@ -8,7 +8,7 @@ interface SeoHeadProps {
 }
 
 const SITE_URL = (
-  import.meta.env.NEXT_PUBLIC_SITE_URL || 'https://abracore.vercel.app'
+  import.meta.env.NEXT_PUBLIC_SITE_URL || 'https://abracoreglobal.com'
 ).replace(/\/+$/, '');
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {

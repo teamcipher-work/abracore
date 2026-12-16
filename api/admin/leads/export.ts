@@ -1,11 +1,11 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { ApiRequest, ApiResponse } from '../../../lib/http.js';
 import { requireAdmin, writeAuditLog } from '../../../lib/auth/verifyAdmin.js';
 import { applyLeadFilters, parseSingleParam } from '../../../lib/leads/helpers.js';
 import { sanitizeCsvCell } from '../../../lib/security/spam.js';
 import { getSupabaseAdmin } from '../../../lib/supabase/admin.js';
 import type { LeadRecord } from '../../../lib/types.js';
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ error: 'Method not allowed.' });

@@ -15,5 +15,5 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["node"]
   },
-  "include": ["api", "lib"]
+  "include": ["api", "lib", "server.ts"]
 }

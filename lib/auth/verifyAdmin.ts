@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { ApiRequest, ApiResponse } from '../http.js';
 import { getAdminAuth } from '../firebase/admin.js';
 import { getSupabaseAdmin } from '../supabase/admin.js';
 import { extractClientIp, hashIpAddress } from '../security/spam.js';
@@ -46,7 +46,7 @@ function getAllowedEmailsEnv(): Set<string> {
 }
 
 export async function verifyAdminRequest(
-  req: VercelRequest,
+  req: ApiRequest,
   options?: { allowedRoles?: AdminRole[]; updateLastLogin?: boolean },
 ): Promise<VerifyAdminResult> {
   const authHeader = req.headers.authorization;
@@ -189,8 +189,8 @@ export async function verifyAdminRequest(
 }
 
 export async function requireAdmin(
-  req: VercelRequest,
-  res: VercelResponse,
+  req: ApiRequest,
+  res: ApiResponse,
   options?: { allowedRoles?: AdminRole[]; updateLastLogin?: boolean },
 ): Promise<VerifiedAdmin | null> {
   try {
@@ -208,7 +208,7 @@ export async function requireAdmin(
 }
 
 export async function writeAuditLog(params: {
-  req?: VercelRequest;
+  req?: ApiRequest;
   actorUid?: string | null;
   actorEmail?: string | null;
   action: string;

@@ -1,52 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://abracore.vercel.app/</loc>
+    <loc>https://abracoreglobal.com/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://abracore.vercel.app/about</loc>
+    <loc>https://abracoreglobal.com/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://abracore.vercel.app/solutions</loc>
+    <loc>https://abracoreglobal.com/solutions</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://abracore.vercel.app/industries</loc>
+    <loc>https://abracoreglobal.com/industries</loc>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://abracore.vercel.app/technology</loc>
+    <loc>https://abracoreglobal.com/technology</loc>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://abracore.vercel.app/partnerships</loc>
+    <loc>https://abracoreglobal.com/partnerships</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://abracore.vercel.app/contact</loc>
+    <loc>https://abracoreglobal.com/contact</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://abracore.vercel.app/privacy-policy</loc>
+    <loc>https://abracoreglobal.com/privacy-policy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://abracore.vercel.app/terms-and-conditions</loc>
+    <loc>https://abracoreglobal.com/terms-and-conditions</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://abracore.vercel.app/cookie-policy</loc>
+    <loc>https://abracoreglobal.com/cookie-policy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>

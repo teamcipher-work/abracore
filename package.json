@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "lint": "tsc -b --noEmit",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && tsc -p tsconfig.server.json && vite build",
+    "start": "node dist-server/server.js",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -33,7 +34,6 @@
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
-    "@vercel/node": "^41.0.0",
     "@vitejs/plugin-react": "^4.5.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.8.3",

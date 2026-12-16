@@ -17,7 +17,7 @@ function normalizePrivateKey(rawKey: string | undefined): string {
 
 /**
  * Server-only Firebase Admin SDK singleton.
- * Properly normalizes escaped newlines (\n) for Vercel environment variables.
+ * Properly normalizes escaped newlines (\n) for single-line environment variables.
  */
 export function getFirebaseAdminApp(): App {
   if ('window' in globalThis) {

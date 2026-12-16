@@ -44,7 +44,7 @@ export interface PartnershipCorridor {
 }
 
 const SITE_URL = (
-  import.meta.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://abracore.vercel.app'
+  import.meta.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://abracoreglobal.com'
 ).replace(/\/+$/, '');
 
 export const COMPANY = {

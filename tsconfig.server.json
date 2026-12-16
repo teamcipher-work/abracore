@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.api.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": false,
+    "noEmit": false,
+    "outDir": "dist-server",
+    "rootDir": "."
+  },
+  "include": ["api", "lib", "server.ts"]
+}

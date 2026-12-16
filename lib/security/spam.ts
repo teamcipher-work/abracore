@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
-import type { VercelRequest } from '@vercel/node';
+import type { ApiRequest } from '../http.js';
 
-export function extractClientIp(req: VercelRequest): string {
+export function extractClientIp(req: ApiRequest): string {
   const forwarded = req.headers['x-forwarded-for'];
   if (typeof forwarded === 'string' && forwarded.trim().length > 0) {
     return forwarded.split(',')[0].trim();
