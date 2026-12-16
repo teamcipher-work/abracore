@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MotionConfig } from 'motion/react';
 import { SubpageLayout } from '../components/SubpageLayout';
 import { AboutSection } from '../components/AboutSection';
+import { LeadershipSection } from '../components/LeadershipSection';
 import { WhyAndVisionSection } from '../components/WhyAndVisionSection';
 import { ApproachSection } from '../components/ApproachSection';
 
@@ -27,6 +28,7 @@ export function AboutPage() {
         subtitle="Building Safer Industries. Enabling Smarter Operations. Delivering Sustainable Solutions across India's heavy industry and PSU ecosystem."
       >
         <AboutSection />
+        <LeadershipSection />
         <WhyAndVisionSection />
         <ApproachSection />
       </SubpageLayout>

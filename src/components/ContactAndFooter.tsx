@@ -254,7 +254,14 @@ export function ContactAndFooter({
                       />
                       <div>
                         <dt className="text-xs font-medium text-[#D1D9E6]">Phone</dt>
-                        <dd className="text-[#FAF8F5]">{COMPANY.phone}</dd>
+                        <dd>
+                          <a
+                            href={`tel:${COMPANY.phone.replace(/[^\d+]/g, '')}`}
+                            className="text-[#FAF8F5] transition-colors hover:text-[#C89D3C]"
+                          >
+                            {COMPANY.phone}
+                          </a>
+                        </dd>
                       </div>
                     </div>
                     <div className="flex items-start gap-3">
@@ -609,7 +616,26 @@ export function ContactAndFooter({
           </div>
 
           <div className="mt-4 flex flex-col items-start justify-between gap-3 text-xs text-[#D1D9E6] sm:flex-row sm:items-center">
-            <p>{COMPANY.copyright}</p>
+            <div>
+              <p>{COMPANY.copyright}</p>
+              <p className="mt-1 text-[11px] text-[#D1D9E6]/85">
+                <a
+                  href={`mailto:${COMPANY.email}`}
+                  className="transition-colors hover:text-[#C89D3C]"
+                >
+                  {COMPANY.email}
+                </a>
+                <span className="mx-2 text-white/25">|</span>
+                <a
+                  href={`tel:${COMPANY.phone.replace(/[^\d+]/g, '')}`}
+                  className="transition-colors hover:text-[#C89D3C]"
+                >
+                  {COMPANY.phone}
+                </a>
+                <span className="mx-2 text-white/25">|</span>
+                <span>{COMPANY.office}</span>
+              </p>
+            </div>
             <div className="flex flex-wrap items-center gap-4 whitespace-nowrap">
               {LEGAL_LINKS.map((item, idx) => (
                 <span key={item.href} className="inline-flex items-center gap-4">

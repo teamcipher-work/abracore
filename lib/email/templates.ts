@@ -7,9 +7,11 @@ function getSiteUrl(): string {
 
 function getContactDirectory() {
   return {
-    email: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || 'contact@abracoreglobal.com',
-    phone: process.env.NEXT_PUBLIC_CONTACT_PHONE?.trim() || 'Corporate Coordination Desk (Via Web Portal)',
-    office: process.env.NEXT_PUBLIC_CONTACT_OFFICE?.trim() || 'New Delhi, India — Pan-India Industrial Operations',
+    email: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || 'info@abracoreglobal.com',
+    phone: process.env.NEXT_PUBLIC_CONTACT_PHONE?.trim() || '+(91) 9417200924',
+    office:
+      process.env.NEXT_PUBLIC_CONTACT_OFFICE?.trim() ||
+      'Regd. Office: C-301, INDOSAM, Sector-75, Noida-201301',
     website: getSiteUrl(),
   };
 }

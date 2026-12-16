@@ -7,6 +7,7 @@ import { MotionConfig } from 'motion/react';
 import { Navbar } from '../components/Navbar';
 import { HeroSection } from '../components/HeroSection';
 import { AboutSection } from '../components/AboutSection';
+import { LeadershipSection } from '../components/LeadershipSection';
 import { PhilosophyBanner } from '../components/PhilosophyBanner';
 import { VerticalsSection } from '../components/VerticalsSection';
 import { FacilityBlueprint } from '../components/FacilityBlueprint';
@@ -155,6 +156,7 @@ export function HomePage() {
         <main>
           <HeroSection onNavigate={handleNavigate} />
           <AboutSection />
+          <LeadershipSection />
           <VerticalsSection onNavigate={handleNavigate} />
           <FacilityBlueprint onSelectZoneForInquiry={handlePrefillInquiry} />
           <IndustriesSection />

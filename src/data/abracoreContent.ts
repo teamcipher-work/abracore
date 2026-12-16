@@ -51,13 +51,11 @@ export const COMPANY = {
   name: 'ABRACORE GLOBAL PRIVATE LIMITED',
   shortName: 'Abracore Global',
   tagline: 'Building Safer Industries. Enabling Smarter Operations. Delivering Sustainable Solutions.',
-  email: import.meta.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || 'contact@abracoreglobal.com',
-  phone:
-    import.meta.env.NEXT_PUBLIC_CONTACT_PHONE?.trim() ||
-    'Corporate Coordination Desk (Via Web Portal)',
+  email: import.meta.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || 'info@abracoreglobal.com',
+  phone: import.meta.env.NEXT_PUBLIC_CONTACT_PHONE?.trim() || '+(91) 9417200924',
   office:
     import.meta.env.NEXT_PUBLIC_CONTACT_OFFICE?.trim() ||
-    'New Delhi, India — Pan-India Industrial Operations',
+    'Regd. Office: C-301, INDOSAM, Sector-75, Noida-201301',
   website: SITE_URL,
   copyright: '© 2026 ABRACORE GLOBAL PRIVATE LIMITED. All Rights Reserved.',
 };
@@ -94,6 +92,38 @@ export const ABOUT_CONTENT = {
   video: asset('videos/about-engineering-loop.mp4'),
   image: asset('images/curated/about-engineering.webp'),
   imageAlt: 'Stainless-steel petrochemical distillation column and flanged process piping',
+};
+
+export const LEADERSHIP_CONTENT = {
+  heading: 'Leadership & Industry Expertise',
+  name: 'Mr. Ranjan Srivastava',
+  designation: 'Director',
+  roleTitle: 'Director – ABRACORE GLOBAL PRIVATE LIMITED',
+  image: asset('images/ranjan-srivastava.jpg'),
+  imageAlt: 'Mr. Ranjan Srivastava, Director of ABRACORE GLOBAL PRIVATE LIMITED',
+  highlights: [
+    { label: 'Experience', value: 'Nearly 4 Decades in Oil & Gas' },
+    { label: 'Former Role', value: 'Director – Marketing Operations, OISD' },
+    { label: 'Background', value: 'Mechanical Engineering & IOCL Leadership' },
+    { label: 'Certification', value: 'Certified Safety Auditor' },
+  ],
+  keyStrengths: [
+    'Oil & Gas',
+    'Industrial Safety',
+    'Risk Management',
+    'Safety Governance',
+    'Regulatory Compliance',
+    'Strategic Partnerships',
+  ],
+  paragraphs: [
+    "Mr. Ranjan Srivastava is an accomplished Oil & Gas industry leader and Mechanical Engineering graduate with nearly four decades of distinguished experience in India's petroleum sector. He has held senior leadership positions at Indian Oil Corporation Limited (IOCL) and the Oil Industry Safety Directorate (OISD), contributing significantly to operational excellence, industrial safety and industry-wide safety initiatives.",
+    'During his illustrious career, he held key responsibilities, including Director – Marketing Operations at OISD. His professional expertise spans Marketing Operations, Industrial Safety, Risk Management, Safety Governance, Regulatory Compliance and Organisational Excellence.',
+    'He has been closely associated with initiatives aimed at strengthening the safety ecosystem of the Oil & Gas industry, fostering a proactive safety culture, enhancing operational standards and developing institutional capabilities. A Certified Auditor, he brings extensive experience in safety assessments, audits, regulatory frameworks and stakeholder engagement.',
+    'His long-standing association with industry leaders, regulatory institutions and senior management has equipped him with a comprehensive understanding of the strategic, operational and technological challenges facing the energy and industrial sectors.',
+    "At ABRACORE GLOBAL PRIVATE LIMITED, Mr. Srivastava is spearheading the company's strategic vision to emerge as a leading provider of integrated industrial safety solutions, advanced safety technologies and innovative risk-management systems. He is focused on building strategic global partnerships, leveraging emerging technologies and delivering innovative solutions that enable safer, smarter and sustainable industrial operations.",
+  ],
+  philosophy:
+    'His leadership philosophy is anchored in integrity, professional excellence, innovation and an unwavering commitment to safety.',
 };
 
 export const PHILOSOPHY_BANNER = {
