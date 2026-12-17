@@ -1,9 +1,11 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import {
   getAuth,
+  GoogleAuthProvider,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   type Auth,
   type Unsubscribe,
@@ -64,6 +66,13 @@ export function getFirebaseAuth(): Auth {
 export async function loginWithEmail(email: string, password: string) {
   const auth = getFirebaseAuth();
   return signInWithEmailAndPassword(auth, email.trim(), password);
+}
+
+export async function loginWithGoogle() {
+  const auth = getFirebaseAuth();
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  return signInWithPopup(auth, provider);
 }
 
 export async function logoutAdmin() {
