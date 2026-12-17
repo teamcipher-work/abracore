@@ -39,16 +39,11 @@ export function HomePage() {
 
     const lenis = new Lenis({
       autoRaf: false,
-      duration: 1.05,
+      duration: 1.0,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
     lenisRef.current = lenis;
-
-    lenis.stop();
-    const resumeTimer = window.setTimeout(() => {
-      lenis.start();
-    }, 1450);
 
     lenis.on('scroll', ScrollTrigger.update);
 
@@ -62,10 +57,13 @@ export function HomePage() {
     const onFontsOrLoad = () => ScrollTrigger.refresh();
     document.fonts?.ready.then(onFontsOrLoad);
     window.addEventListener('load', onFontsOrLoad);
+    window.addEventListener('resize', onFontsOrLoad);
+    window.addEventListener('orientationchange', onFontsOrLoad);
 
     return () => {
-      window.clearTimeout(resumeTimer);
       window.removeEventListener('load', onFontsOrLoad);
+      window.removeEventListener('resize', onFontsOrLoad);
+      window.removeEventListener('orientationchange', onFontsOrLoad);
       gsap.ticker.remove(update);
       lenis.destroy();
       lenisRef.current = null;
@@ -89,19 +87,19 @@ export function HomePage() {
       const tl = gsap.timeline();
 
       if (navEl) {
-        tl.to(navEl, { yPercent: 0, opacity: 1, duration: 0.75, ease: 'power3.out' }, 0.55);
+        tl.to(navEl, { yPercent: 0, opacity: 1, duration: 0.5, ease: 'power3.out' }, 0.08);
       }
 
       if (leftEls?.length) {
         tl.to(
           leftEls,
-          { x: 0, opacity: 1, duration: 0.85, stagger: 0.1, ease: 'power3.out' },
-          0.7,
+          { x: 0, opacity: 1, duration: 0.65, stagger: 0.07, ease: 'power3.out' },
+          0.16,
         );
       }
 
       if (fadeEls?.length) {
-        tl.to(fadeEls, { opacity: 1, duration: 0.65, ease: 'power2.inOut' }, 1.05);
+        tl.to(fadeEls, { opacity: 1, duration: 0.55, ease: 'power2.inOut' }, 0.35);
       }
     }, rootRef.current);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
@@ -17,7 +17,7 @@ const NAV_LINKS = [
 ];
 
 const DESKTOP_NAV_ITEM_SIZE =
-  'h-10 w-[124px] px-3 text-sm font-semibold whitespace-nowrap';
+  'h-10 px-3 xl:px-4 text-[13px] xl:text-sm font-semibold whitespace-nowrap';
 
 interface NavbarProps {
   activeSection: string | null;
@@ -27,6 +27,7 @@ interface NavbarProps {
 export function Navbar({ activeSection, onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const { scrollY } = useScroll();
   const { pathname } = useLocation();
   const isHome = pathname === '/';
@@ -35,6 +36,29 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
     const next = latest > 24;
     if (next !== scrolled) setScrolled(next);
   });
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
 
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -57,33 +81,32 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
       data-intro-nav
       className={`fixed left-0 right-0 top-0 z-50 h-[65px] border-b transition-[background-color,box-shadow,border-color] duration-300 ${
         scrolled
-          ? 'border-[#0F233C]/10 bg-[#FAF8F5]/85 shadow-[0_8px_30px_-12px_rgba(10,25,47,0.18)] backdrop-blur-md'
+          ? 'border-[#0F233C]/10 bg-[#FAF8F5]/90 shadow-[0_8px_30px_-12px_rgba(10,25,47,0.18)] backdrop-blur-md'
           : 'border-[#E5E2DC] bg-[#FAF8F5]/95 backdrop-blur-sm'
       }`}
     >
-      <div className="flex h-full w-full items-center justify-between px-6 lg:px-10">
+      <div className="container-fluid flex h-full items-center justify-between gap-3 pl-[max(var(--space-container),env(safe-area-inset-left))] pr-[max(var(--space-container),env(safe-area-inset-right))]">
         {/* Left-Edge Brand Mark */}
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, { href: '/', homeAnchor: '#home' })}
-          className="flex h-11 shrink-0 items-center gap-2.5 rounded-sm border border-[#E5A93B]/35 bg-gradient-to-r from-[#0A192F] to-[#0F233C] px-3 text-[#FAF8F5] shadow-[0_4px_14px_-4px_rgba(15,35,60,0.45)] transition-all duration-200 hover:border-[#F5C451]/65"
+          className="flex h-11 shrink-0 items-center gap-2.5 rounded-sm border border-[#E5A93B]/35 bg-gradient-to-r from-[#0A192F] to-[#0F233C] px-2.5 sm:px-3 text-[#FAF8F5] shadow-[0_4px_14px_-4px_rgba(15,35,60,0.45)] transition-colors duration-200 hover:border-[#F5C451]/65"
           aria-label={COMPANY.name}
         >
           <img
             src="/images/logo.jpg"
             alt={COMPANY.name}
+            width={32}
+            height={32}
             className="h-8 w-8 shrink-0 rounded-full bg-white object-cover ring-1 ring-[#F5C451]/60"
           />
-          <span className="font-display text-sm font-bold tracking-tight text-[#FAF8F5]">
+          <span className="font-display text-sm font-bold tracking-tight text-[#FAF8F5] whitespace-nowrap">
             Abracore Global
           </span>
         </a>
 
-        {/* Right-Aligned Editorial Navigation Links with Scroll-Spy Border-Draw & Fill */}
-        <nav
-          className="ml-auto hidden items-center gap-2 lg:flex xl:gap-3.5"
-          aria-label="Primary navigation"
-        >
+        {/* Desktop Nav */}
+        <nav className="hidden items-center gap-1 xl:gap-1.5 lg:flex" aria-label="Primary navigation">
           {NAV_LINKS.map((item) => {
             const active = isItemActive(item);
             return (
@@ -105,52 +128,77 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           })}
         </nav>
 
-        {/* Mobile Menu Trigger */}
+        {/* Mobile Menu Trigger (44x44px touch target) */}
         <button
+          ref={triggerRef}
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm border border-[#E5E2DC] bg-white text-[#0F233C] transition-colors hover:border-[#C89D3C] lg:hidden"
+          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#E5E2DC] bg-white text-[#0F233C] transition-colors hover:border-[#C89D3C] lg:hidden"
           aria-expanded={mobileOpen}
+          aria-controls="mobile-nav-drawer"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Backdrop Tap-to-Close Overlay + Scrollable Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-[#E5E2DC] bg-[#FAF8F5] lg:hidden"
-          >
-            <nav className="flex flex-col gap-2 px-6 py-4" aria-label="Mobile navigation">
-              {NAV_LINKS.map((item, idx) => {
-                const isActive = isItemActive(item);
-                return (
-                  <motion.a
-                    key={item.href}
-                    href={item.href}
-                    onClick={(e) => handleLinkClick(e, item)}
-                    aria-current={isActive ? 'location' : undefined}
-                    initial={{ x: -12, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    transition={{ duration: 0.24, delay: idx * 0.035, ease: [0.22, 1, 0.36, 1] }}
-                    className={`flex min-h-[44px] items-center rounded-[4px] px-3.5 text-sm font-medium transition-colors duration-200 ${
-                      isActive
-                        ? 'bg-[#0F233C] text-[#FAF8F5]'
-                        : 'text-[#181A1F] hover:bg-white hover:text-[#0F233C]'
-                    }`}
-                  >
-                    {item.label}
-                  </motion.a>
-                );
-              })}
-            </nav>
-          </motion.div>
+          <>
+            <motion.div
+              key="mobile-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setMobileOpen(false)}
+              aria-hidden="true"
+              className="fixed inset-0 top-[65px] z-40 bg-[#0A192F]/55 backdrop-blur-xs lg:hidden"
+            />
+            <motion.div
+              id="mobile-nav-drawer"
+              key="mobile-drawer"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-50 max-h-[calc(100dvh-65px)] overflow-y-auto overscroll-contain border-t border-[#E5E2DC] bg-[#FAF8F5] shadow-2xl lg:hidden"
+            >
+              <nav
+                className="mx-auto flex max-w-2xl flex-col gap-1.5 px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6"
+                aria-label="Mobile navigation"
+              >
+                {NAV_LINKS.map((item, idx) => {
+                  const isActive = isItemActive(item);
+                  return (
+                    <motion.a
+                      key={item.href}
+                      href={item.href}
+                      onClick={(e) => handleLinkClick(e, item)}
+                      aria-current={isActive ? 'location' : undefined}
+                      initial={{ x: -10, opacity: 0 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      transition={{ duration: 0.22, delay: idx * 0.03, ease: [0.22, 1, 0.36, 1] }}
+                      className={`flex min-h-[46px] items-center justify-between rounded-[4px] px-4 text-base font-medium transition-colors duration-200 ${
+                        isActive
+                          ? 'bg-[#0F233C] text-[#FAF8F5]'
+                          : 'text-[#181A1F] hover:bg-white hover:text-[#0F233C]'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <span
+                        aria-hidden="true"
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          isActive ? 'bg-[#F5C451]' : 'bg-[#E5E2DC]'
+                        }`}
+                      />
+                    </motion.a>
+                  );
+                })}
+              </nav>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </header>

@@ -49,21 +49,21 @@ export function WhyAndVisionSection() {
     <section
       ref={sectionRef}
       id="why-abracore"
-      className="border-b border-[#E5E2DC] bg-[#FAF8F5] py-20 text-[#3A3F4B] sm:py-28"
+      className="section-py scroll-mt-16 border-b border-[#E5E2DC] bg-[#FAF8F5] text-[#3A3F4B]"
     >
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+      <div className="container-fluid">
         <div className="max-w-3xl">
           <SplitText
             text="Built for Industrial Reliability, Governance & Scale"
             as="h2"
             splitBy="words"
-            className="font-display text-3xl font-semibold tracking-[-0.025em] text-[#181A1F] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
+            className="fluid-h2 font-display font-bold text-[#181A1F]"
           />
           <div className="reveal-rule mt-4 h-[2px] w-16 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9]" />
         </div>
 
-        {/* 6-Differentiator Clean Architectural Grid with Icon Containers */}
-        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {/* 6-Differentiator Clean Architectural Grid with @container awareness */}
+        <div className="mt-10 grid grid-cols-1 gap-5 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
           {DIFFERENTIATORS.map((item) => {
             const meta = DIFF_META[item.title] ?? {
               icon: Layers,
@@ -77,7 +77,7 @@ export function WhyAndVisionSection() {
                 key={item.title}
                 radiusClassName="rounded-sm"
                 spotlightColor="rgba(14, 165, 233, 0.12)"
-                className="reveal-item card-elevated-light group border border-[#E5E2DC] bg-white p-7 hover:-translate-y-1 hover:border-[#0F233C]/25"
+                className="@container reveal-item card-elevated-light group border border-[#E5E2DC] bg-white p-6 hover:-translate-y-1 hover:border-[#0F233C]/25 sm:p-7"
               >
                 <div className="flex h-full flex-col justify-between">
                   <div>

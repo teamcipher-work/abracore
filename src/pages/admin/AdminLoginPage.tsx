@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -55,12 +55,57 @@ export function AdminLoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Forgot password modal state
+  // Forgot password modal state & focus management
   const [resetOpen, setResetOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
   const [resetBusy, setResetBusy] = useState(false);
   const [resetMessage, setResetMessage] = useState<string | null>(null);
   const [resetError, setResetError] = useState<string | null>(null);
+  const resetTriggerRef = useRef<HTMLButtonElement>(null);
+  const resetModalRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!resetOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      const firstInput = resetModalRef.current?.querySelector<HTMLElement>('input, button');
+      firstInput?.focus();
+    }, 20);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setResetOpen(false);
+        resetTriggerRef.current?.focus();
+        return;
+      }
+      if (e.key === 'Tab' && resetModalRef.current) {
+        const focusables = Array.from(
+          resetModalRef.current.querySelectorAll<HTMLElement>(
+            'button:not(:disabled), input:not(:disabled), a[href]',
+          ),
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [resetOpen]);
 
   const firebaseReady = isFirebaseClientConfigured();
 
@@ -183,17 +228,13 @@ export function AdminLoginPage() {
       <main className="mx-auto my-10 w-full max-w-md">
         <div className="rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] p-7 text-[#181A1F] shadow-2xl sm:p-9">
           <div className="flex items-center gap-3 border-b border-[#E5E2DC] pb-5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-sm bg-[#0F233C]">
-              <svg width="22" height="22" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                <polygon
-                  points="18,2 32,10 32,26 18,34 4,26 4,10"
-                  stroke="#C89D3C"
-                  strokeWidth="2.2"
-                  fill="none"
-                />
-                <polygon points="18,9 26,24 10,24" stroke="#FAF8F5" strokeWidth="1.8" fill="none" />
-              </svg>
-            </div>
+            <img
+              src="/images/logo.jpg"
+              alt={COMPANY.name}
+              width={40}
+              height={40}
+              className="h-10 w-10 shrink-0 rounded-full bg-white object-cover ring-2 ring-[#C89D3C]/60"
+            />
             <div>
               <h1 className="font-display text-xl font-bold text-[#0F233C]">
                 Abracore Admin Console
@@ -239,7 +280,7 @@ export function AdminLoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@abracoreglobal.com"
-                  className="w-full rounded-sm border border-[#E5E2DC] bg-white py-2.5 pl-9 pr-3.5 text-sm text-[#181A1F] focus:border-[#0F233C] focus:outline-none"
+                  className="min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-white py-2.5 pl-9 pr-3.5 text-base text-[#181A1F] focus:border-[#0F233C] focus:outline-none sm:text-sm"
                 />
               </div>
             </div>
@@ -253,6 +294,7 @@ export function AdminLoginPage() {
                   Password
                 </label>
                 <button
+                  ref={resetTriggerRef}
                   type="button"
                   onClick={() => {
                     setResetEmail(email);
@@ -260,12 +302,12 @@ export function AdminLoginPage() {
                     setResetError(null);
                     setResetOpen(true);
                   }}
-                  className="cursor-pointer text-xs font-medium text-[#0F233C] underline decoration-[#C89D3C] hover:text-[#B0862B]"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center text-xs font-medium text-[#0F233C] underline decoration-[#C89D3C] hover:text-[#B0862B]"
                 >
                   Forgot password?
                 </button>
               </div>
-              <div className="relative mt-1.5">
+              <div className="relative mt-1">
                 <Lock
                   className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3A3F4B]/60"
                   aria-hidden="true"
@@ -277,13 +319,13 @@ export function AdminLoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter password"
-                  className="w-full rounded-sm border border-[#E5E2DC] bg-white py-2.5 pl-9 pr-10 text-sm text-[#181A1F] focus:border-[#0F233C] focus:outline-none"
+                  className="min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-white py-2.5 pl-9 pr-12 text-base text-[#181A1F] focus:border-[#0F233C] focus:outline-none sm:text-sm"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-[#3A3F4B] hover:text-[#0F233C]"
+                  className="absolute right-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center text-[#3A3F4B] hover:text-[#0F233C]"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -315,13 +357,17 @@ export function AdminLoginPage() {
       {/* Forgot Password Modal */}
       {resetOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F233C]/80 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0F233C]/80 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="reset-pw-title"
-          onClick={() => setResetOpen(false)}
+          onClick={() => {
+            setResetOpen(false);
+            resetTriggerRef.current?.focus();
+          }}
         >
           <div
+            ref={resetModalRef}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] p-6 text-[#181A1F] shadow-2xl"
           >
@@ -334,8 +380,11 @@ export function AdminLoginPage() {
               </div>
               <button
                 type="button"
-                onClick={() => setResetOpen(false)}
-                className="cursor-pointer rounded-sm p-1 text-[#3A3F4B] hover:text-[#0F233C]"
+                onClick={() => {
+                  setResetOpen(false);
+                  resetTriggerRef.current?.focus();
+                }}
+                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-sm text-[#3A3F4B] hover:text-[#0F233C]"
                 aria-label="Close password reset dialog"
               >
                 <X className="h-4 w-4" />
@@ -374,22 +423,25 @@ export function AdminLoginPage() {
                   value={resetEmail}
                   onChange={(e) => setResetEmail(e.target.value)}
                   placeholder="admin@abracoreglobal.com"
-                  className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-sm text-[#181A1F] focus:border-[#0F233C] focus:outline-none"
+                  className="mt-1.5 min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-base text-[#181A1F] focus:border-[#0F233C] focus:outline-none sm:text-sm"
                 />
               </div>
 
               <div className="flex justify-end gap-3">
                 <button
                   type="button"
-                  onClick={() => setResetOpen(false)}
-                  className="min-h-[40px] cursor-pointer rounded-sm border border-[#E5E2DC] bg-white px-4 py-2 text-xs font-semibold text-[#3A3F4B] hover:border-[#0F233C]"
+                  onClick={() => {
+                    setResetOpen(false);
+                    resetTriggerRef.current?.focus();
+                  }}
+                  className="min-h-[44px] cursor-pointer rounded-sm border border-[#E5E2DC] bg-white px-4 py-2 text-xs font-semibold text-[#3A3F4B] hover:border-[#0F233C]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={resetBusy}
-                  className="btn-gold-sheen inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-sm px-4 py-2 text-xs font-semibold text-[#0F233C] disabled:opacity-70"
+                  className="btn-gold-sheen inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-sm px-4 py-2 text-xs font-semibold text-[#0F233C] disabled:opacity-70"
                 >
                   {resetBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>Send Reset Link</span>

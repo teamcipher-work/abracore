@@ -22,7 +22,7 @@ function CountUpNumber({ target, suffix }: { target: number; suffix: string }) {
     }
 
     let rafId = 0;
-    const durationMs = 1100;
+    const durationMs = 1000;
     const startTime = performance.now();
 
     const tick = (now: number) => {
@@ -36,7 +36,7 @@ function CountUpNumber({ target, suffix }: { target: number; suffix: string }) {
 
     const delayTimer = window.setTimeout(() => {
       rafId = window.requestAnimationFrame(tick);
-    }, 650);
+    }, 300);
 
     return () => {
       window.clearTimeout(delayTimer);
@@ -61,10 +61,10 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
     <section
       ref={sectionRef}
       id="home"
-      className="relative flex min-h-[100dvh] flex-col justify-between overflow-x-clip bg-[#0A192F] text-[#FAF8F5] [clip-path:inset(0)]"
+      className="relative flex min-h-[100dvh] flex-col justify-between overflow-hidden bg-[#0A192F] text-[#FAF8F5]"
     >
-      {/* Fixed Viewport-Stationary Ambient Industrial Media & Blueprint Network (clipped inside #home) */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+      {/* Contained Ambient Industrial Media & Blueprint Network */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {!reducedMotion && !videoFailed ? (
           <video
             autoPlay
@@ -87,12 +87,11 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           />
         )}
 
-        {/* Directional atmospheric navy gradient + subtle cyan/gold radial spotlights */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(108deg, rgba(10, 25, 47, 0.94) 0%, rgba(15, 35, 60, 0.78) 48%, rgba(10, 25, 47, 0.56) 100%)',
+              'linear-gradient(108deg, rgba(10, 25, 47, 0.94) 0%, rgba(15, 35, 60, 0.8) 50%, rgba(10, 25, 47, 0.6) 100%)',
           }}
         />
         <div
@@ -103,10 +102,9 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           }}
         />
 
-        {/* Subtle Architectural Blueprint Grid & Glowing Telemetry Nodes */}
         <svg
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full opacity-25"
+          className="absolute inset-0 hidden h-full w-full opacity-25 sm:block"
           preserveAspectRatio="none"
           viewBox="0 0 1440 860"
         >
@@ -143,29 +141,29 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
         </svg>
 
         <div
-          className="absolute inset-x-0 bottom-0 h-44"
+          className="absolute inset-x-0 bottom-0 h-40"
           style={{
             background: 'linear-gradient(to top, rgba(10, 25, 47, 0.96) 0%, transparent 100%)',
           }}
         />
       </div>
 
-      {/* Foreground Content (Choreographed via App Intro Timeline) */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between px-4 pb-6 pt-20 sm:px-6 sm:pb-8 sm:pt-24 lg:px-10 lg:pb-10 lg:pt-24">
-        <div className="my-auto grid grid-cols-1 items-center gap-10 py-2 lg:grid-cols-12 lg:gap-12">
-          {/* Left 7 Cols: Headline, Value Narrative & Primary CTAs */}
-          <div className="lg:col-span-7">
+      {/* Foreground Content */}
+      <div className="container-fluid relative z-10 flex flex-1 flex-col justify-between pt-[calc(65px+clamp(1.25rem,3vh,2.5rem))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(var(--space-container),env(safe-area-inset-left))] pr-[max(var(--space-container),env(safe-area-inset-right))]">
+        <div className="my-auto grid grid-cols-1 items-center gap-8 py-2 md:grid-cols-12 md:gap-8 lg:gap-12">
+          {/* Left Narrative & Primary CTAs */}
+          <div className="md:col-span-7">
             <div
               data-hero-enter-left
-              className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#06B6D4]/30 bg-white/[0.06] px-3.5 py-1.5 text-xs font-medium text-[#D1D9E6] backdrop-blur-md"
+              className="mb-3.5 inline-flex max-w-full items-center gap-2 rounded-full border border-[#06B6D4]/30 bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium text-[#D1D9E6] backdrop-blur-md sm:mb-4 sm:px-3.5 sm:text-xs"
             >
-              <span className="h-2 w-2 rounded-full bg-[#10B981] shadow-[0_0_8px_#10B981]" />
-              <span>Safety Leadership • HSE Training • Safety Culture • Audits</span>
+              <span className="h-2 w-2 shrink-0 rounded-full bg-[#10B981] shadow-[0_0_8px_#10B981]" />
+              <span className="truncate">Safety Leadership • HSE Training • Safety Culture • Audits</span>
             </div>
 
             <h1
               data-hero-enter-left
-              className="font-display text-[1.95rem] font-semibold leading-[1.08] tracking-[-0.025em] text-[#FAF8F5] sm:text-5xl lg:text-[3.35rem] xl:text-[3.85rem]"
+              className="fluid-hero-title font-display font-semibold text-[#FAF8F5]"
             >
               <span>{HERO_CONTENT.headlinePrefix} </span>
               <span className="bg-gradient-to-r from-[#FAF8F5] via-[#F5C451] to-[#38BDF8] bg-clip-text text-transparent">
@@ -175,28 +173,32 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
 
             <p
               data-hero-enter-left
-              className="mt-4 max-w-2xl border-l-2 border-[#E5A93B] pl-4 text-sm font-medium leading-relaxed text-[#FAF8F5] sm:mt-6 sm:text-lg"
+              className="prose-measure mt-4 border-l-2 border-[#E5A93B] pl-3.5 text-sm font-medium leading-relaxed text-[#FAF8F5] sm:mt-5 sm:pl-4 sm:text-base lg:text-lg"
             >
               {COMPANY.tagline}
             </p>
 
             <p
               data-hero-enter-left
-              className="mt-3.5 max-w-2xl text-sm leading-relaxed text-[#D1D9E6] sm:mt-5 sm:text-base"
+              className="prose-measure mt-3 text-sm leading-relaxed text-[#D1D9E6] sm:mt-4 sm:text-base"
             >
               {HERO_CONTENT.description}
             </p>
             <p
               data-hero-enter-left
-              className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#D1D9E6]/90 sm:mt-3 sm:text-base"
+              className="prose-measure mt-2.5 hidden text-sm leading-relaxed text-[#D1D9E6]/90 sm:block sm:text-base"
             >
               {HERO_CONTENT.subDescription}
             </p>
 
-            <div data-hero-fade className="mt-6 flex flex-wrap items-center gap-3.5 sm:mt-7 sm:gap-4">
+            <div
+              data-hero-fade
+              className="mt-5 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap sm:mt-7 sm:gap-4"
+            >
               <MagneticButton
                 href="#solutions"
                 variant="gold"
+                className="w-full min-[420px]:w-auto"
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate('#solutions');
@@ -208,6 +210,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               <MagneticButton
                 href="#contact"
                 variant="navyOutline"
+                className="w-full min-[420px]:w-auto"
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate('#contact');
@@ -218,10 +221,9 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
             </div>
           </div>
 
-          {/* Right 5 Cols: Glassmorphic Command Card */}
-          <div data-hero-fade className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-sm border border-white/15 bg-white/[0.06] p-5 shadow-[0_24px_60px_-20px_rgba(6,182,212,0.22)] backdrop-blur-md sm:p-6">
-              {/* Glowing Corner Accents */}
+          {/* Right: Container-Adaptive Glassmorphic Command Card */}
+          <div data-hero-fade className="md:col-span-5">
+            <div className="@container relative overflow-hidden rounded-sm border border-white/15 bg-white/[0.06] p-4 shadow-[0_24px_60px_-20px_rgba(6,182,212,0.22)] backdrop-blur-md sm:p-6">
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute left-0 top-0 h-5 w-5 border-l-2 border-t-2 border-[#06B6D4]"
@@ -231,15 +233,14 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 className="pointer-events-none absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2 border-[#F5C451]"
               />
 
-              {/* Command Card Header */}
-              <div className="flex items-center justify-between border-b border-white/15 pb-3.5">
-                <div className="flex items-center gap-2.5">
-                  <ShieldCheck className="h-4 w-4 text-[#F5C451]" aria-hidden="true" />
-                  <span className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF8F5]">
+              <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-3">
+                <div className="flex min-w-0 items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#F5C451]" aria-hidden="true" />
+                  <span className="truncate font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FAF8F5] sm:text-xs">
                     Abracore Command Overview
                   </span>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/35 bg-[#10B981]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#6EE7B7]">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#10B981]/35 bg-[#10B981]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#6EE7B7]">
                   <span className="relative flex h-2 w-2">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-75 motion-reduce:animate-none" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-[#10B981]" />
@@ -248,11 +249,12 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 </span>
               </div>
 
-              {/* Client Aerial Refinery Highlight Thumbnail */}
-              <div className="group relative mt-4 aspect-[16/9] overflow-hidden rounded-sm border border-white/15 bg-[#0A192F]">
+              <div className="group relative mt-3.5 aspect-[16/9] overflow-hidden rounded-sm border border-white/15 bg-[#0A192F]">
                 <img
                   src={HERO_CONTENT.image}
                   alt={HERO_CONTENT.imageAlt}
+                  width={1280}
+                  height={720}
                   className="img-vibrant h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
                 />
                 <div
@@ -262,25 +264,28 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                       'linear-gradient(to top, rgba(10, 25, 47, 0.88) 0%, rgba(10, 25, 47, 0.15) 60%, transparent 100%)',
                   }}
                 />
-                <div className="absolute inset-x-3.5 bottom-3 flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#FAF8F5]">
+                <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+                  <span className="truncate font-medium text-[#FAF8F5]">
                     OISD • Safety Culture • HSE Assurance
                   </span>
-                  <span className="font-mono text-[11px] text-[#38BDF8]">PAN-INDIA</span>
+                  <span className="shrink-0 font-mono text-[10px] text-[#38BDF8] sm:text-[11px]">
+                    PAN-INDIA
+                  </span>
                 </div>
               </div>
 
-              {/* Animated Count-Up KPIs */}
-              <dl className="mt-4 grid grid-cols-2 gap-3">
+              <dl className="mt-3.5 grid grid-cols-2 gap-2.5 sm:gap-3">
                 {HERO_CONTENT.commandMetrics.map((metric) => (
                   <div
                     key={metric.label}
-                    className="rounded-sm border border-white/12 bg-white/[0.04] p-3 transition-colors duration-200 hover:border-[#E5A93B]/45"
+                    className="rounded-sm border border-white/12 bg-white/[0.04] p-2.5 transition-colors duration-200 hover:border-[#E5A93B]/45 sm:p-3"
                   >
-                    <dt className="font-display text-2xl font-bold text-[#F5C451]">
+                    <dt className="font-display text-xl font-bold text-[#F5C451] @xs:text-2xl">
                       <CountUpNumber target={metric.value} suffix={metric.suffix} />
                     </dt>
-                    <dd className="mt-1 text-xs leading-snug text-[#D1D9E6]">{metric.label}</dd>
+                    <dd className="mt-1 text-[11px] leading-snug text-[#D1D9E6] sm:text-xs">
+                      {metric.label}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -289,12 +294,12 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
         </div>
 
         {/* Bottom Commitment Strip */}
-        <div data-hero-fade className="mt-6 border-t border-white/15 pt-5 sm:pt-6">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <span className="font-display text-sm font-semibold text-[#FAF8F5]">
+        <div data-hero-fade className="mt-5 border-t border-white/15 pt-4 sm:mt-6 sm:pt-5">
+          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+            <span className="font-display text-xs font-semibold uppercase tracking-wider text-[#F5C451] sm:text-sm sm:normal-case sm:tracking-normal sm:text-[#FAF8F5]">
               Our Commitment
             </span>
-            <ul className="flex flex-wrap gap-x-8 gap-y-2">
+            <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap sm:gap-x-8 sm:gap-y-2">
               {HERO_CONTENT.commitments.map((item) => (
                 <motion.li
                   key={item}

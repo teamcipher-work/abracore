@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight } from 'lucide-react';
-import { BUSINESS_VERTICALS } from '../data/abracoreContent';
+import { BUSINESS_VERTICALS, type BusinessVertical } from '../data/abracoreContent';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useSectionReveal } from '../hooks/useSectionReveal';
 import { prefersReducedMotion } from '../utils/motion';
@@ -14,20 +14,47 @@ import { ScrollHighlightText } from './motion/ScrollHighlightText';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const BADGE_CONTRAST_MAP: Record<BusinessVertical['accentName'], { text: string; bg: string; border: string }> = {
+  emerald: { text: '#065F46', bg: '#ECFDF5', border: '#6EE7B7' },
+  amber: { text: '#92400E', bg: '#FFFBEB', border: '#FCD34D' },
+  cyan: { text: '#0E7490', bg: '#ECFEFF', border: '#67E8F9' },
+  indigo: { text: '#1E40AF', bg: '#EFF6FF', border: '#93C5FD' },
+};
+
 interface VerticalsSectionProps {
   onNavigate: (href: string, offset?: number) => void;
 }
 
 export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const stickyHeaderRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressRailRef = useRef<HTMLDivElement>(null);
   const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [gallerySelection, setGallerySelection] = useState<Record<string, number>>({});
+  const [stickyHeaderHeight, setStickyHeaderHeight] = useState(148);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   useSectionReveal(sectionRef);
+
+  // Dynamically track sticky subheader height so pill wrapping never overlaps sticky stage or scroll targets
+  useLayoutEffect(() => {
+    const headerEl = stickyHeaderRef.current;
+    if (!headerEl) return;
+
+    const updateHeight = () => {
+      const h = Math.ceil(headerEl.getBoundingClientRect().height);
+      if (h > 0) setStickyHeaderHeight(h);
+    };
+
+    updateHeight();
+    const ro = new ResizeObserver(updateHeight);
+    ro.observe(headerEl);
+    return () => ro.disconnect();
+  }, []);
+
+  const desktopStickyTop = 65 + stickyHeaderHeight + 16;
 
   useEffect(() => {
     if (!isDesktop || prefersReducedMotion()) return;
@@ -41,7 +68,7 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
       );
 
       const targetFocusViewport = () =>
-        `top ${((258 / window.innerHeight) * 100).toFixed(2)}%`;
+        `top ${(((desktopStickyTop + 12) / window.innerHeight) * 100).toFixed(2)}%`;
 
       if (progressRailRef.current && firstCard && lastCard) {
         gsap.fromTo(
@@ -65,7 +92,6 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
         const cardEl = document.getElementById(vertical.id);
         if (!cardEl) return;
 
-        // 1:1 stationary curtain clip-path wipe as each card enters focus beside the sticky visual stage
         const layerEl = layerRefs.current[idx];
         if (idx > 0 && layerEl) {
           gsap.fromTo(
@@ -76,7 +102,7 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
               ease: 'none',
               scrollTrigger: {
                 trigger: cardEl,
-                start: 'top 76%',
+                start: 'top 78%',
                 end: targetFocusViewport,
                 scrub: true,
               },
@@ -95,11 +121,12 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
     }, sectionRef.current || undefined);
 
     return () => ctx.revert();
-  }, [isDesktop]);
+  }, [isDesktop, desktopStickyTop]);
 
   const handleSelectVertical = (idx: number) => {
     setActiveIndex(idx);
-    onNavigate(`#${BUSINESS_VERTICALS[idx].id}`, isDesktop ? -244 : -84);
+    const dynamicOffset = isDesktop ? -(desktopStickyTop + 8) : -84;
+    onNavigate(`#${BUSINESS_VERTICALS[idx].id}`, dynamicOffset);
   };
 
   const activeVertical = BUSINESS_VERTICALS[activeIndex] ?? BUSINESS_VERTICALS[0];
@@ -109,22 +136,25 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
     <section
       ref={sectionRef}
       id="solutions"
-      className="relative z-10 scroll-mt-16 border-t border-[#E5E2DC] bg-[#FAF8F5] pb-20 text-[#181A1F] sm:pb-28"
+      className="relative z-10 scroll-mt-16 border-t border-[#E5E2DC] bg-[#FAF8F5] pb-[var(--space-section)] text-[#181A1F]"
     >
-      {/* Sticky Desktop Header Lock: Single-line Heading + Semantic Vertical Pills */}
-      <div className="border-b border-[#E5E2DC] bg-[#FAF8F5]/90 pt-10 pb-6 backdrop-blur-md lg:sticky lg:top-[65px] lg:z-20 lg:pt-5 lg:pb-4">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+      {/* Sticky Desktop Header Lock: Measured dynamically via ResizeObserver */}
+      <div
+        ref={stickyHeaderRef}
+        className="border-b border-[#E5E2DC] bg-[#FAF8F5]/92 pt-10 pb-5 backdrop-blur-md lg:sticky lg:top-[65px] lg:z-20 lg:pt-5 lg:pb-4"
+      >
+        <div className="container-fluid">
           <div className="flex w-full flex-col items-center text-center">
             <SplitText
               text="Training, Safety Culture, Audits & Integrated Solutions"
               as="h2"
               splitBy="words"
               align="center"
-              className="font-display text-3xl font-bold tracking-[-0.025em] text-[#181A1F] sm:text-4xl lg:text-[clamp(1.75rem,2.4vw,2.45rem)] lg:leading-[1.12]"
+              className="fluid-h2 font-display font-bold text-[#181A1F]"
             />
             <div className="reveal-rule mx-auto mt-3 h-[2px] w-16 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9]" />
 
-            <div className="reveal-item mx-auto mt-4 flex flex-wrap justify-center gap-2.5">
+            <div className="reveal-item mx-auto mt-4 flex flex-wrap justify-center gap-2 sm:gap-2.5">
               {BUSINESS_VERTICALS.map((v, idx) => {
                 const isSelected = idx === activeIndex;
                 return (
@@ -134,7 +164,7 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
                     onClick={() => handleSelectVertical(idx)}
                     ariaPressed={isSelected}
                     radius={4}
-                    className="min-h-[40px] px-4 py-2 text-xs font-medium sm:text-sm"
+                    className="min-h-[44px] px-3.5 py-2 text-xs font-medium sm:px-4 sm:text-sm"
                     inactiveClassName="border border-[#E5E2DC] bg-white hover:border-[#0F233C]/40"
                   >
                     <span className="flex items-center gap-2 whitespace-nowrap">
@@ -154,13 +184,12 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
-        {/* Desktop Asymmetric Sticky Split-Screen | Mobile Clean Stacked Cards */}
+      <div className="container-fluid">
         <div
           ref={trackRef}
-          className="mt-10 grid grid-cols-1 gap-10 lg:mt-12 lg:grid-cols-12 lg:gap-14"
+          className="mt-8 grid grid-cols-1 gap-10 lg:mt-12 lg:grid-cols-12 lg:gap-12"
         >
-          {/* Left Column: Scrollable Vertical Chapters with Luminous Gradient Rail */}
+          {/* Left Column: Scrollable Vertical Chapters */}
           <div className="relative lg:col-span-6 lg:pl-8">
             <div
               aria-hidden="true"
@@ -173,11 +202,12 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
               />
             </div>
 
-            <div className="space-y-8 lg:space-y-24">
+            <div className="space-y-8 lg:space-y-20">
               {BUSINESS_VERTICALS.map((vertical, idx) => {
                 const isActive = idx === activeIndex;
                 const selectedPhotoIdx = gallerySelection[vertical.id] ?? 0;
                 const currentPhoto = vertical.gallery[selectedPhotoIdx] ?? vertical.gallery[0];
+                const badgeStyle = BADGE_CONTRAST_MAP[vertical.accentName];
 
                 return (
                   <article
@@ -186,38 +216,39 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
                     onMouseEnter={() => {
                       if (isDesktop) setActiveIndex(idx);
                     }}
-                    className="card-elevated-light scroll-mt-20 rounded-sm border border-[#E5E2DC] bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 sm:p-8 lg:scroll-mt-[248px]"
-                    style={
-                      isActive
+                    className="@container card-elevated-light rounded-sm border border-[#E5E2DC] bg-white p-5 transition-all duration-200 sm:p-7"
+                    style={{
+                      scrollMarginTop: isDesktop ? `${desktopStickyTop + 8}px` : '80px',
+                      ...(isActive
                         ? { borderLeftWidth: '3px', borderLeftColor: vertical.accentHex }
-                        : undefined
-                    }
+                        : {}),
+                    }}
                   >
-                    <div className="flex items-center justify-between border-b border-[#E5E2DC] pb-4">
-                      <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E2DC] pb-4">
+                      <div className="flex items-center gap-2.5">
                         <span
                           className="rounded-sm px-2 py-0.5 font-display text-xs font-bold tabular-nums text-white"
-                          style={{ backgroundColor: vertical.accentHex }}
+                          style={{ backgroundColor: badgeStyle.text }}
                         >
                           {vertical.index}
                         </span>
                         <span className="text-sm font-medium text-[#3A3F4B]">
-                          Business Vertical {vertical.letter}
+                          Core Pillar {vertical.letter}
                         </span>
                       </div>
                       <span
                         className="rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
                         style={{
-                          borderColor: `${vertical.accentHex}45`,
-                          backgroundColor: `${vertical.accentHex}14`,
-                          color: vertical.accentHex,
+                          borderColor: badgeStyle.border,
+                          backgroundColor: badgeStyle.bg,
+                          color: badgeStyle.text,
                         }}
                       >
                         {vertical.standardFocus}
                       </span>
                     </div>
 
-                    <h3 className="mt-5 font-display text-2xl font-bold tracking-[-0.025em] text-[#181A1F] sm:text-3xl">
+                    <h3 className="fluid-h3 mt-5 font-display font-bold text-[#181A1F]">
                       {vertical.letter}. {vertical.title}
                     </h3>
 
@@ -225,25 +256,28 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
                       <ScrollHighlightText tone="gold">{vertical.tagline}</ScrollHighlightText>
                     </p>
 
-                    <p className="mt-3 text-base leading-relaxed text-[#3A3F4B]">
+                    <p className="prose-measure mt-3 text-[15px] leading-relaxed text-[#3A3F4B] sm:text-base">
                       {vertical.summary}
                     </p>
 
                     {vertical.approachNote && (
                       <div
-                        className="mt-4 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-4 py-3 text-xs font-medium leading-relaxed text-[#0F233C] sm:text-sm"
+                        className="prose-measure mt-4 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-4 py-3 text-xs font-medium leading-relaxed text-[#0F233C] sm:text-sm"
                         style={{ borderLeftWidth: '3px', borderLeftColor: vertical.accentHex }}
                       >
                         {vertical.approachNote}
                       </div>
                     )}
 
-                    {/* Mobile Inline Photography + Gallery Switcher */}
+                    {/* Mobile & Tablet Inline Photography + Interactive Gallery Switcher */}
                     <div className="mt-6 lg:hidden">
                       <div className="group relative aspect-[16/10] overflow-hidden rounded-sm border border-[#E5E2DC] bg-[#0A192F]">
                         <img
                           src={currentPhoto?.image ?? vertical.image}
                           alt={currentPhoto?.alt ?? vertical.imageAlt}
+                          width={1280}
+                          height={800}
+                          loading="lazy"
                           className="img-vibrant h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
                         />
                         <div
@@ -269,7 +303,7 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
                       </div>
 
                       {vertical.gallery.length > 1 && (
-                        <div className="mt-2.5 grid grid-cols-3 gap-2">
+                        <div className="mt-2.5 grid grid-cols-2 gap-2 @sm:grid-cols-3">
                           {vertical.gallery.map((g, gIdx) => (
                             <button
                               key={g.image}
@@ -277,18 +311,21 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
                               onClick={() =>
                                 setGallerySelection((prev) => ({ ...prev, [vertical.id]: gIdx }))
                               }
-                              className={`cursor-pointer overflow-hidden rounded-sm border p-1 text-left transition-all ${
+                              className={`min-h-[44px] cursor-pointer overflow-hidden rounded-sm border p-1.5 text-left transition-all ${
                                 gIdx === selectedPhotoIdx
-                                  ? 'border-[#0F233C] bg-[#FAF8F5]'
-                                  : 'border-[#E5E2DC] bg-white opacity-80 hover:opacity-100'
+                                  ? 'border-[#0F233C] bg-[#FAF8F5] ring-1 ring-[#0F233C]/25'
+                                  : 'border-[#E5E2DC] bg-white opacity-85 hover:opacity-100'
                               }`}
                             >
                               <img
                                 src={g.image}
                                 alt={g.alt}
+                                width={320}
+                                height={200}
+                                loading="lazy"
                                 className="img-vibrant aspect-[16/10] w-full rounded-[2px] object-cover"
                               />
-                              <span className="mt-1 block truncate text-[10px] font-medium text-[#181A1F]">
+                              <span className="mt-1 block truncate text-[11px] font-medium text-[#181A1F]">
                                 {g.label}
                               </span>
                             </button>
@@ -297,11 +334,11 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
                       )}
                     </div>
 
-                    <div className="mt-7 border-t border-[#E5E2DC] pt-5">
-                      <div className="mb-3.5 text-xs font-semibold text-[#181A1F]">
+                    <div className="mt-6 border-t border-[#E5E2DC] pt-5">
+                      <div className="mb-3.5 text-xs font-bold uppercase tracking-wider text-[#0F233C]">
                         Key Capabilities &amp; Scope
                       </div>
-                      <ul className="grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                      <ul className="grid grid-cols-1 gap-x-6 gap-y-2.5 @md:grid-cols-2">
                         {vertical.services.map((service) => (
                           <li
                             key={service}
@@ -309,7 +346,7 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
                           >
                             <ArrowRight
                               className="mt-0.5 h-4 w-4 shrink-0"
-                              style={{ color: vertical.accentHex }}
+                              style={{ color: badgeStyle.text }}
                               aria-hidden="true"
                             />
                             <span>{service}</span>
@@ -323,13 +360,19 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
             </div>
           </div>
 
-          {/* Right Sticky Visual Stage: Curtain Wipe + Interactive Client Photo Strip */}
+          {/* Right Sticky Visual Stage: Dynamic top offset synchronized to pill header height */}
           {isDesktop && (
             <div className="hidden lg:col-span-6 lg:block">
-              <div className="sticky top-[224px] space-y-3 pb-6">
+              <div
+                className="sticky space-y-3 pb-6"
+                style={{ top: `${desktopStickyTop}px` }}
+              >
                 <div
-                  className="group reveal-media relative h-[min(420px,calc(100dvh-310px))] min-h-[320px] overflow-hidden rounded-sm border bg-[#0A192F] shadow-[0_24px_60px_-24px_rgba(10,25,47,0.45)] xl:h-[min(460px,calc(100dvh-320px))]"
-                  style={{ borderColor: `${activeVertical.accentHex}55` }}
+                  className="group reveal-media relative min-h-[300px] overflow-hidden rounded-sm border bg-[#0A192F] shadow-[0_24px_60px_-24px_rgba(10,25,47,0.45)]"
+                  style={{
+                    height: `clamp(300px, calc(100dvh - ${desktopStickyTop + 150}px), 460px)`,
+                    borderColor: `${activeVertical.accentHex}55`,
+                  }}
                 >
                   {BUSINESS_VERTICALS.map((vertical, idx) => {
                     const photoIdx = gallerySelection[vertical.id] ?? 0;
@@ -349,6 +392,8 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
                         <img
                           src={activePhoto?.image ?? vertical.image}
                           alt={activePhoto?.alt ?? vertical.imageAlt}
+                          width={1280}
+                          height={800}
                           className="img-vibrant h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
                         />
                         <div
@@ -388,7 +433,7 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
                   })}
                 </div>
 
-                {/* Desktop Showcase Thumbnail Strip for Active Vertical's Client Photos */}
+                {/* Desktop Showcase Thumbnail Strip */}
                 {activeVertical.gallery.length > 1 && (
                   <div className="grid grid-cols-3 gap-2.5">
                     {activeVertical.gallery.slice(0, 6).map((item, gIdx) => {
@@ -403,7 +448,7 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
                               [activeVertical.id]: gIdx,
                             }))
                           }
-                          className={`group/thumb cursor-pointer overflow-hidden rounded-sm border p-1.5 text-left transition-all duration-200 ${
+                          className={`group/thumb min-h-[44px] cursor-pointer overflow-hidden rounded-sm border p-1.5 text-left transition-all duration-200 ${
                             isCurrent
                               ? 'bg-[#0A192F] text-[#FAF8F5] shadow-md'
                               : 'border-[#E5E2DC] bg-white text-[#3A3F4B] hover:-translate-y-0.5 hover:border-[#0F233C]/40'
@@ -414,6 +459,8 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
                             <img
                               src={item.image}
                               alt={item.alt}
+                              width={320}
+                              height={200}
                               className="img-vibrant h-full w-full object-cover transition-transform duration-500 group-hover/thumb:scale-105"
                             />
                           </div>

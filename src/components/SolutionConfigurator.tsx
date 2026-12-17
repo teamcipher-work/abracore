@@ -131,26 +131,26 @@ export function SolutionConfigurator({ onApplyBlueprint }: SolutionConfiguratorP
     <section
       ref={sectionRef}
       id="configurator"
-      className="border-b border-[#E5E2DC] bg-[#FAF8F5] py-20 text-[#181A1F] sm:py-28"
+      className="section-py scroll-mt-16 border-b border-[#E5E2DC] bg-[#FAF8F5] text-[#181A1F]"
     >
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+      <div className="container-fluid">
         <div className="max-w-3xl">
           <SplitText
             text="Configure Your Operational Requirement"
             as="h2"
             splitBy="words"
-            className="font-display text-3xl font-semibold tracking-[-0.025em] text-[#181A1F] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
+            className="fluid-h2 font-display font-bold text-[#181A1F]"
           />
           <div className="reveal-rule mt-4 h-[2px] w-16 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9]" />
-          <p className="reveal-heading mt-4 text-base leading-relaxed text-[#3A3F4B]">
+          <p className="reveal-heading prose-measure mt-4 text-sm leading-relaxed text-[#3A3F4B] sm:text-base">
             Select your industry sector, operational priorities, and facility scale to generate a
             tailored Abracore engagement blueprint ready for procurement or engineering review.
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="mt-10 grid grid-cols-1 gap-8 md:mt-12 md:grid-cols-12">
           {/* Left 7 Cols: 3-Step Interactive Diagnostic Controls */}
-          <div className="reveal-item card-elevated-light space-y-8 rounded-sm border border-[#E5E2DC] bg-white p-6 sm:p-8 lg:col-span-7">
+          <div className="@container reveal-item card-elevated-light space-y-8 rounded-sm border border-[#E5E2DC] bg-white p-5 sm:p-8 md:col-span-7">
             {/* Step 1: Sector */}
             <div>
               <div className="flex items-center justify-between">
@@ -259,7 +259,7 @@ export function SolutionConfigurator({ onApplyBlueprint }: SolutionConfiguratorP
           </div>
 
           {/* Right 5 Cols: Real-Time Recommended Engagement Blueprint with Gradient Border Frame */}
-          <div className="rounded-sm bg-gradient-to-br from-[#F5C451] via-[#06B6D4]/60 to-[#0F233C] p-[1.5px] shadow-[0_24px_60px_-20px_rgba(10,25,47,0.45)] lg:col-span-5">
+          <div className="rounded-sm bg-gradient-to-br from-[#F5C451] via-[#06B6D4]/60 to-[#0F233C] p-[1.5px] shadow-[0_24px_60px_-20px_rgba(10,25,47,0.45)] md:col-span-5">
             <div className="flex h-full flex-col justify-between rounded-[3px] bg-gradient-to-b from-[#0A192F] to-[#0F233C] p-6 text-[#FAF8F5] sm:p-8">
               <AnimatePresence mode="wait">
                 <motion.div

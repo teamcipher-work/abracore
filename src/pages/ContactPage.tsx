@@ -25,17 +25,15 @@ export function ContactPage() {
     <MotionConfig reducedMotion="user">
       <SubpageLayout
         title="Contact Us | ABRACORE GLOBAL PRIVATE LIMITED"
-        description="Submit an industrial safety, EPC engineering, digitalisation, or OEM partnership enquiry to ABRACORE GLOBAL PRIVATE LIMITED and receive an instant reference code."
+        description="Submit a safety leadership training, culture transformation, HSE audit, or engineering enquiry to ABRACORE GLOBAL PRIVATE LIMITED and receive an instant reference code."
         canonicalPath="/contact"
         activeNav="/contact"
         eyebrow="Contact Us"
         heading="Connect With Our Technical Coordination Team"
-        subtitle="Share your plant requirements, audit scope, or technology partnership objectives. Every enquiry is assigned a tracking reference code."
+        subtitle="Share your training workshop, safety culture, HSE audit, or engineering requirements. Every enquiry is assigned a tracking reference code."
         showContactSection
         prefill={prefill}
-      >
-        <div className="bg-[#FAF8F5]" />
-      </SubpageLayout>
+      />
     </MotionConfig>
   );
 }

@@ -70,9 +70,41 @@ export function LegalPage({ kind }: LegalPageProps) {
         heading={meta.heading}
         subtitle={meta.subtitle}
       >
-        <section className="bg-[#FAF8F5] py-14 sm:py-20">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-10">
-            <div className="rounded-sm border border-[#E5E2DC] bg-white p-6 sm:p-10">
+        <section className="section-py-compact bg-[#FAF8F5]">
+          <div className="container-fluid max-w-4xl">
+            <div className="mb-5 flex flex-wrap gap-2">
+              <Link
+                to="/privacy-policy"
+                className={`inline-flex min-h-[44px] items-center rounded-sm border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  kind === 'privacy'
+                    ? 'border-[#0F233C] bg-[#0F233C] text-[#FAF8F5]'
+                    : 'border-[#E5E2DC] bg-white text-[#0F233C] hover:border-[#C89D3C]'
+                }`}
+              >
+                Privacy Policy
+              </Link>
+              <Link
+                to="/terms-and-conditions"
+                className={`inline-flex min-h-[44px] items-center rounded-sm border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  kind === 'terms'
+                    ? 'border-[#0F233C] bg-[#0F233C] text-[#FAF8F5]'
+                    : 'border-[#E5E2DC] bg-white text-[#0F233C] hover:border-[#C89D3C]'
+                }`}
+              >
+                Terms &amp; Conditions
+              </Link>
+              <Link
+                to="/cookie-policy"
+                className={`inline-flex min-h-[44px] items-center rounded-sm border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  kind === 'cookies'
+                    ? 'border-[#0F233C] bg-[#0F233C] text-[#FAF8F5]'
+                    : 'border-[#E5E2DC] bg-white text-[#0F233C] hover:border-[#C89D3C]'
+                }`}
+              >
+                Cookie Policy
+              </Link>
+            </div>
+            <div className="rounded-sm border border-[#E5E2DC] bg-white p-5 sm:p-10">
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E2DC] pb-5 text-xs text-[#3A3F4B]">
                 <span>
                   <strong className="text-[#0F233C]">Entity:</strong> {COMPANY.name}
@@ -83,7 +115,7 @@ export function LegalPage({ kind }: LegalPageProps) {
               </div>
 
               {kind === 'privacy' && (
-                <div className="mt-8 space-y-7 text-sm leading-relaxed text-[#3A3F4B]">
+                <div className="prose-measure mt-8 space-y-7 text-sm leading-relaxed text-[#3A3F4B] sm:text-[15px]">
                   <div>
                     <h2 className="font-display text-xl font-semibold text-[#0F233C]">
                       1. Scope and Commitment
@@ -172,7 +204,7 @@ export function LegalPage({ kind }: LegalPageProps) {
               )}
 
               {kind === 'terms' && (
-                <div className="mt-8 space-y-7 text-sm leading-relaxed text-[#3A3F4B]">
+                <div className="prose-measure mt-8 space-y-7 text-sm leading-relaxed text-[#3A3F4B] sm:text-[15px]">
                   <div>
                     <h2 className="font-display text-xl font-semibold text-[#0F233C]">
                       1. Acceptance of Terms
@@ -239,7 +271,7 @@ export function LegalPage({ kind }: LegalPageProps) {
               )}
 
               {kind === 'cookies' && (
-                <div className="mt-8 space-y-7 text-sm leading-relaxed text-[#3A3F4B]">
+                <div className="prose-measure mt-8 space-y-7 text-sm leading-relaxed text-[#3A3F4B] sm:text-[15px]">
                   <div>
                     <h2 className="font-display text-xl font-semibold text-[#0F233C]">
                       1. How Abracore Global Uses Cookies

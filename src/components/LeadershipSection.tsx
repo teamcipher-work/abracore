@@ -14,17 +14,19 @@ export function LeadershipSection() {
     <section
       ref={sectionRef}
       id="leadership"
-      className="relative z-10 border-t border-[#E5E2DC] bg-[#FAF8F5] py-16 text-[#181A1F] sm:py-20 lg:py-22"
+      className="section-py relative z-10 scroll-mt-16 border-t border-[#E5E2DC] bg-[#FAF8F5] text-[#181A1F]"
     >
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+      <div className="container-fluid">
+        <div className="grid grid-cols-1 items-start gap-10 md:grid-cols-12 md:gap-10 lg:gap-12">
           {/* Left Column: Compact Single-Screen Executive Portrait & Blue Credential Card */}
-          <div className="reveal-item lg:sticky lg:top-[84px] lg:col-span-4">
+          <div className="reveal-item mx-auto w-full max-w-md md:sticky md:top-[84px] md:col-span-5 md:max-w-none lg:col-span-4">
             <div className="group overflow-hidden rounded-sm border border-[#0F233C]/15 bg-gradient-to-b from-[#0A192F] to-[#0F233C] text-[#FAF8F5] shadow-[0_24px_60px_-24px_rgba(10,25,47,0.45)]">
-              <div className="relative h-[240px] w-full overflow-hidden bg-[#E5E2DC] sm:h-[270px] lg:h-[260px] xl:h-[285px]">
+              <div className="relative h-[230px] w-full overflow-hidden bg-[#E5E2DC] sm:h-[260px] md:h-[245px] xl:h-[280px]">
                 <img
                   src={LEADERSHIP_CONTENT.image}
                   alt={LEADERSHIP_CONTENT.imageAlt}
+                  width={480}
+                  height={480}
                   loading="lazy"
                   className="img-vibrant h-full w-full object-cover object-[center_12%] transition-transform duration-700 group-hover:scale-[1.03]"
                 />
@@ -48,7 +50,7 @@ export function LeadershipSection() {
                   {LEADERSHIP_CONTENT.roleTitle}
                 </p>
 
-                <dl className="mt-3.5 grid grid-cols-2 gap-2 border-t border-white/15 pt-3.5">
+                <dl className="mt-3.5 grid grid-cols-1 gap-2 border-t border-white/15 pt-3.5 min-[360px]:grid-cols-2">
                   {LEADERSHIP_CONTENT.highlights.map((item) => (
                     <div
                       key={item.label}
@@ -68,7 +70,7 @@ export function LeadershipSection() {
           </div>
 
           {/* Right Column: Highlighted Specialisations, Executive Biography & Philosophy */}
-          <div className="lg:col-span-8">
+          <div className="@container md:col-span-7 lg:col-span-8">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#0F233C]">
               <Building2 className="h-4 w-4 text-[#C89D3C]" aria-hidden="true" />
               <span>Director&apos;s Profile — IOCL &amp; OISD Leadership</span>
@@ -78,13 +80,13 @@ export function LeadershipSection() {
               text={LEADERSHIP_CONTENT.heading}
               as="h2"
               splitBy="words"
-              className="mt-2 font-display text-3xl font-bold tracking-[-0.025em] text-[#181A1F] sm:text-4xl lg:text-[2.5rem] lg:leading-[1.1]"
+              className="fluid-h2 mt-2 font-display font-bold text-[#181A1F]"
             />
             <div className="reveal-rule mt-3.5 h-[2px] w-16 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9]" />
 
-            {/* Areas of Specialisation — Highlighted Client Priority Grid */}
+            {/* Areas of Specialisation — Container-Adaptive Priority Grid */}
             <div className="reveal-item mt-5 rounded-sm border border-[#E5E2DC] bg-white p-4 shadow-sm sm:p-5">
-              <div className="flex items-center justify-between border-b border-[#E5E2DC] pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E2DC] pb-3">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0F233C]">
                   <ShieldCheck className="h-4 w-4 text-[#C89D3C]" aria-hidden="true" />
                   <span>Areas of Specialisation</span>
@@ -95,12 +97,12 @@ export function LeadershipSection() {
               </div>
               <ul
                 aria-label="Director areas of specialisation"
-                className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3"
+                className="mt-3.5 grid grid-cols-1 gap-2 @md:grid-cols-2 @2xl:grid-cols-3"
               >
                 {LEADERSHIP_CONTENT.keyStrengths.map((strength) => (
                   <li
                     key={strength}
-                    className="flex items-start gap-2 rounded-sm border border-[#E5E2DC]/80 bg-[#FAF8F5] px-3 py-2 text-xs font-semibold leading-snug text-[#0F233C] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E5A93B] hover:bg-white hover:shadow-sm"
+                    className="flex items-start gap-2 rounded-sm border border-[#E5E2DC]/80 bg-[#FAF8F5] px-3 py-2 text-xs font-semibold leading-snug text-[#0F233C] transition-colors duration-200 hover:border-[#E5A93B] hover:bg-white"
                   >
                     <CheckCircle2
                       className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C89D3C]"
@@ -112,8 +114,8 @@ export function LeadershipSection() {
               </ul>
             </div>
 
-            {/* Biography Paragraphs with Scroll-Triggered Key Phrase Highlights */}
-            <div className="reveal-item mt-6 space-y-3.5 text-[15px] leading-relaxed text-[#3A3F4B] sm:text-base">
+            {/* Biography Paragraphs with Measure Cap & Scroll-Triggered Key Phrase Highlights */}
+            <div className="reveal-item prose-measure mt-6 space-y-3.5 text-[15px] leading-relaxed text-[#3A3F4B] sm:text-base">
               <p>
                 Ranjan Srivastava is a distinguished Oil &amp; Gas industry professional and safety
                 leader with{' '}
@@ -158,7 +160,7 @@ export function LeadershipSection() {
             </div>
 
             {/* Leadership Philosophy Callout */}
-            <div className="reveal-item card-elevated-light mt-6 rounded-sm border border-[#E5E2DC] border-l-4 border-l-[#E5A93B] bg-gradient-to-r from-white to-[#FAF8F5] p-5 sm:p-6">
+            <div className="reveal-item card-elevated-light prose-measure mt-6 rounded-sm border border-[#E5E2DC] border-l-4 border-l-[#E5A93B] bg-gradient-to-r from-white to-[#FAF8F5] p-5 sm:p-6">
               <div className="flex items-start gap-3">
                 <Quote className="mt-0.5 h-5 w-5 shrink-0 text-[#C89D3C]" aria-hidden="true" />
                 <div>

@@ -89,7 +89,7 @@ export function SplitText({
               return (
                 <span
                   key={`${word}-${wordIndex}`}
-                  className="inline-block overflow-hidden pb-[0.18em] -mb-[0.18em]"
+                  className="inline-block overflow-hidden pb-[0.22em] -mb-[0.22em]"
                 >
                   <span className="split-unit inline-block will-change-transform">{word}</span>
                 </span>
@@ -99,7 +99,7 @@ export function SplitText({
             return (
               <span
                 key={`${word}-${wordIndex}`}
-                className="inline-flex overflow-hidden pb-[0.18em] -mb-[0.18em]"
+                className="inline-flex overflow-hidden pb-[0.22em] -mb-[0.22em]"
               >
                 {Array.from(word).map((char, charIndex) => (
                   <span

@@ -17,27 +17,33 @@ function visibleOnly(nodeList: NodeListOf<Element>): HTMLElement[] {
  * - `.reveal-rule`: brushed-gold horizontal divider expand (scaleX: 0 -> 1, origin left)
  * - `.reveal-item`: row-batched staggered card / block entrance as each item enters viewport
  * - `.reveal-media`: subtle scale settle (scale: 1.04 -> 1) when entering viewport
+ *
+ * Uses `gsap.matchMedia()` across the 1024px desktop boundary so elements toggled
+ * between mobile and desktop views re-initialize cleanly on resize/orientation change.
  */
 export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (prefersReducedMotion() || !sectionRef.current) return;
 
     const el = sectionRef.current;
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia();
+
+    const setupTriggers = () => {
       const headings = visibleOnly(el.querySelectorAll('.reveal-heading'));
       if (headings.length > 0) {
         gsap.fromTo(
           headings,
-          { y: 24, opacity: 0 },
+          { y: 20, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.72,
+            duration: 0.68,
             stagger: 0.08,
             ease: 'power3.out',
+            clearProps: 'transform,opacity',
             scrollTrigger: {
               trigger: el,
-              start: 'top 82%',
+              start: 'top 84%',
               once: true,
             },
           }
@@ -51,11 +57,11 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
           { scaleX: 0, transformOrigin: 'left center' },
           {
             scaleX: 1,
-            duration: 0.65,
+            duration: 0.62,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: el,
-              start: 'top 82%',
+              start: 'top 84%',
               once: true,
             },
           }
@@ -64,18 +70,19 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
 
       const items = visibleOnly(el.querySelectorAll('.reveal-item'));
       if (items.length > 0) {
-        gsap.set(items, { y: 24, opacity: 0 });
+        gsap.set(items, { y: 20, opacity: 0 });
         ScrollTrigger.batch(items, {
-          start: 'top 96%',
+          start: 'top 95%',
           once: true,
           onEnter: (batch) => {
             gsap.to(batch, {
               y: 0,
               opacity: 1,
-              duration: 0.65,
+              duration: 0.6,
               stagger: 0.06,
               ease: 'power3.out',
               overwrite: true,
+              clearProps: 'transform,opacity',
             });
           },
         });
@@ -85,21 +92,33 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
       media.forEach((m) => {
         gsap.fromTo(
           m,
-          { scale: 1.04 },
+          { scale: 1.03 },
           {
             scale: 1,
-            duration: 0.9,
+            duration: 0.85,
             ease: 'power2.out',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: m,
-              start: 'top 86%',
+              start: 'top 88%',
               once: true,
             },
           }
         );
       });
-    }, el);
+    };
 
-    return () => ctx.revert();
+    mm.add('(min-width: 1024px)', setupTriggers);
+    mm.add('(max-width: 1023px)', setupTriggers);
+
+    const onResize = () => {
+      ScrollTrigger.refresh();
+    };
+    window.addEventListener('orientationchange', onResize);
+
+    return () => {
+      window.removeEventListener('orientationchange', onResize);
+      mm.revert();
+    };
   }, [sectionRef]);
 }

@@ -61,12 +61,46 @@ export function GlobalCorridorMap({
   const activeCorridor =
     corridors.find((c) => c.id === activeCorridorId) ?? corridors[0];
 
+  const handleHoverSelect = (id: string) => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      onSelectCorridor(id);
+    }
+  };
+
   return (
     <div className="overflow-hidden rounded-sm border border-white/15 bg-white/[0.05] shadow-[0_24px_60px_-24px_rgba(6,182,212,0.22)] backdrop-blur-md">
-      <div className="relative overflow-hidden bg-[#0A192F] p-4 sm:p-6">
+      {/* Mobile Readable Hub Quick-Switch Strip (replaces tiny SVG labels on narrow phones) */}
+      <div className="flex flex-wrap gap-1.5 border-b border-white/10 bg-[#0A192F]/90 p-3 sm:hidden">
+        {corridors.map((c) => {
+          const isSelected = c.id === activeCorridorId;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => onSelectCorridor(c.id)}
+              aria-pressed={isSelected}
+              className={`min-h-[40px] flex-1 basis-[45%] cursor-pointer rounded-sm border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                isSelected
+                  ? 'border-[#F5C451] bg-[#173152] text-[#FAF8F5]'
+                  : 'border-white/15 bg-white/[0.04] text-[#D1D9E6]'
+              }`}
+            >
+              {c.region}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="relative overflow-hidden bg-[#0A192F] p-3 sm:p-6">
         <img
           src={backdropImage}
           alt={backdropAlt}
+          width={1280}
+          height={720}
+          loading="lazy"
           className="img-vibrant pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-35"
         />
         <div
@@ -112,7 +146,6 @@ export function GlobalCorridorMap({
             />
           ))}
 
-          {/* Curved Quadratic Bezier Transfer Arcs with Animated Traveling Light Particles */}
           {corridors.map((corridor, idx) => {
             const isSelected = corridor.id === activeCorridorId;
             const midX = (corridor.coords.x + INDIA_HUB.x) / 2;
@@ -189,16 +222,28 @@ export function GlobalCorridorMap({
             </text>
           </g>
 
-          {/* Interactive Global Tech Hub Pins */}
+          {/* Keyboard & Touch Accessible Hub Pins */}
           {corridors.map((corridor) => {
             const isSelected = corridor.id === activeCorridorId;
             return (
               <g
                 key={corridor.id}
-                className="cursor-pointer"
+                role="button"
+                tabIndex={0}
+                aria-label={`Select ${corridor.region} corridor (${corridor.hubCity})`}
+                aria-pressed={isSelected}
+                className="cursor-pointer focus:outline-none"
                 onClick={() => onSelectCorridor(corridor.id)}
-                onMouseEnter={() => onSelectCorridor(corridor.id)}
+                onMouseEnter={() => handleHoverSelect(corridor.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectCorridor(corridor.id);
+                  }
+                }}
               >
+                {/* Invisible 44px-equivalent touch hit target */}
+                <circle cx={corridor.coords.x} cy={corridor.coords.y} r="24" fill="transparent" />
                 <circle
                   cx={corridor.coords.x}
                   cy={corridor.coords.y}
@@ -220,7 +265,7 @@ export function GlobalCorridorMap({
                   y={corridor.coords.y - 14}
                   textAnchor="middle"
                   fill={isSelected ? '#FAF8F5' : '#D1D9E6'}
-                  fontSize="11.5"
+                  fontSize="12"
                   fontWeight={isSelected ? '600' : '500'}
                 >
                   {corridor.region}
@@ -232,7 +277,7 @@ export function GlobalCorridorMap({
       </div>
 
       {/* Active Hub Transfer Detail Strip */}
-      <div className="border-t border-white/15 bg-[#0A192F]/90 px-6 py-5 backdrop-blur-md">
+      <div className="border-t border-white/15 bg-[#0A192F]/90 px-4 py-4 backdrop-blur-md sm:px-6 sm:py-5">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeCorridor.id}

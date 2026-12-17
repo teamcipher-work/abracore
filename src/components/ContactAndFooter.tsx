@@ -200,28 +200,28 @@ export function ContactAndFooter({
         <section
           ref={contactSectionRef}
           id="contact"
-          className="bg-[#FAF8F5] py-20 text-[#3A3F4B] sm:py-28"
+          className="section-py scroll-mt-16 bg-[#FAF8F5] text-[#3A3F4B]"
         >
-          <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
-            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+          <div className="container-fluid">
+            <div className="grid grid-cols-1 gap-10 md:grid-cols-12 lg:gap-12">
               {/* Left Column: Corporate Contact Directory */}
-              <div className="lg:col-span-5">
+              <div className="md:col-span-5">
                 <SplitText
                   text="Let's Build Safer and Smarter Industries Together"
                   as="h2"
                   splitBy="words"
-                  className="font-display text-3xl font-semibold text-[#181A1F] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
+                  className="fluid-h2 font-display font-bold text-[#181A1F]"
                 />
                 <div className="reveal-rule mt-4 h-[2px] w-16 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9]" />
 
-                <p className="mt-5 text-base leading-relaxed text-[#3A3F4B]">
-                  Whether you are looking for industrial safety solutions, engineering support,
-                  advanced technologies or strategic business partnerships, ABRACORE GLOBAL welcomes
-                  the opportunity to connect with you.
+                <p className="prose-measure mt-5 text-sm leading-relaxed text-[#3A3F4B] sm:text-base">
+                  Whether you are looking for safety leadership training, culture transformation,
+                  HSE audits, engineering support, or strategic partnerships, ABRACORE GLOBAL
+                  welcomes the opportunity to connect with you.
                 </p>
-                <p className="mt-3 text-sm leading-relaxed text-[#3A3F4B]">
-                  For business enquiries, technical collaborations, technology partnerships and
-                  project opportunities, please get in touch with our team.
+                <p className="prose-measure mt-3 text-sm leading-relaxed text-[#3A3F4B]">
+                  For business enquiries, technical collaborations, training workshops and project
+                  opportunities, please get in touch with our team.
                 </p>
 
                 {/* Official Corporate Details Card in Luminous Deep Navy */}
@@ -297,8 +297,8 @@ export function ContactAndFooter({
               </div>
 
               {/* Right Column: Enterprise Inquiry Form Card */}
-              <div className="reveal-item lg:col-span-7">
-                <div className="card-elevated-light rounded-sm border border-[#E5E2DC] bg-white p-6 sm:p-8">
+              <div className="reveal-item md:col-span-7">
+                <div className="card-elevated-light rounded-sm border border-[#E5E2DC] bg-white p-5 sm:p-8">
                   <AnimatePresence mode="wait">
                     {submittedRef ? (
                       <motion.div
@@ -431,7 +431,7 @@ export function ContactAndFooter({
                               value={form.name}
                               onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
                               placeholder="e.g. Rajesh Sharma"
-                              className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#181A1F] placeholder:text-[#3A3F4B]/50 focus:border-[#0F233C] focus:bg-white focus:outline-none"
+                              className="mt-1.5 min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-base text-[#181A1F] placeholder:text-[#3A3F4B]/70 focus:border-[#0F233C] focus:bg-white focus:outline-none sm:text-sm"
                             />
                             {errors.name && (
                               <p className="mt-1 text-xs font-medium text-[#9B1C1C]">
@@ -455,7 +455,7 @@ export function ContactAndFooter({
                                 setForm((p) => ({ ...p, organisation: e.target.value }))
                               }
                               placeholder="Company or Plant Name"
-                              className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#181A1F] placeholder:text-[#3A3F4B]/50 focus:border-[#0F233C] focus:bg-white focus:outline-none"
+                              className="mt-1.5 min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-base text-[#181A1F] placeholder:text-[#3A3F4B]/70 focus:border-[#0F233C] focus:bg-white focus:outline-none sm:text-sm"
                             />
                             {errors.organisation && (
                               <p className="mt-1 text-xs font-medium text-[#9B1C1C]">
@@ -477,7 +477,7 @@ export function ContactAndFooter({
                               value={form.email}
                               onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
                               placeholder="name@company.com"
-                              className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#181A1F] placeholder:text-[#3A3F4B]/50 focus:border-[#0F233C] focus:bg-white focus:outline-none"
+                              className="mt-1.5 min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-base text-[#181A1F] placeholder:text-[#3A3F4B]/70 focus:border-[#0F233C] focus:bg-white focus:outline-none sm:text-sm"
                             />
                             {errors.email && (
                               <p className="mt-1 text-xs font-medium text-[#9B1C1C]">
@@ -499,7 +499,7 @@ export function ContactAndFooter({
                               value={form.phone}
                               onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
                               placeholder="+91 ..."
-                              className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#181A1F] placeholder:text-[#3A3F4B]/50 focus:border-[#0F233C] focus:bg-white focus:outline-none"
+                              className="mt-1.5 min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-base text-[#181A1F] placeholder:text-[#3A3F4B]/70 focus:border-[#0F233C] focus:bg-white focus:outline-none sm:text-sm"
                             />
                             {errors.phone && (
                               <p className="mt-1 text-xs font-medium text-[#9B1C1C]">
@@ -521,8 +521,8 @@ export function ContactAndFooter({
                             rows={4}
                             value={form.message}
                             onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
-                            placeholder="Describe your plant facility, safety audit scope, EPC coordination, or OEM partnership objectives..."
-                            className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#181A1F] placeholder:text-[#3A3F4B]/50 focus:border-[#0F233C] focus:bg-white focus:outline-none"
+                            placeholder="Describe your plant facility, training workshop, safety audit scope, or partnership objectives..."
+                            className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-base text-[#181A1F] placeholder:text-[#3A3F4B]/70 focus:border-[#0F233C] focus:bg-white focus:outline-none sm:text-sm"
                           />
                           {errors.message && (
                             <p className="mt-1 text-xs font-medium text-[#9B1C1C]">
@@ -560,8 +560,8 @@ export function ContactAndFooter({
       )}
 
       {/* Compact Executive Footer */}
-      <footer className="bg-[#0A192F] px-4 py-8 text-[#FAF8F5] sm:px-6 lg:px-10 lg:py-10">
-        <div className="mx-auto max-w-[1440px] rounded-sm border border-white/15 bg-white/[0.04] px-6 py-6 backdrop-blur-md sm:px-8 sm:py-7 lg:px-10">
+      <footer className="bg-[#0A192F] py-8 pl-[max(var(--space-container),env(safe-area-inset-left))] pr-[max(var(--space-container),env(safe-area-inset-right))] pb-[max(2rem,env(safe-area-inset-bottom))] text-[#FAF8F5] lg:py-10">
+        <div className="mx-auto max-w-[1440px] rounded-sm border border-white/15 bg-white/[0.04] px-5 py-6 backdrop-blur-md sm:px-8 sm:py-7 lg:px-10">
           <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-6 lg:flex-row lg:items-center">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
               <Link to="/" className="flex shrink-0 items-center gap-3">
@@ -607,7 +607,7 @@ export function ContactAndFooter({
           <div className="mt-4 flex flex-col items-start justify-between gap-3 text-xs text-[#D1D9E6] sm:flex-row sm:items-center">
             <div>
               <p>{COMPANY.copyright}</p>
-              <p className="mt-1 text-[11px] text-[#D1D9E6]/85">
+              <p className="mt-1 text-xs text-[#D1D9E6]">
                 <a
                   href={`mailto:${COMPANY.email}`}
                   className="transition-colors hover:text-[#C89D3C]"

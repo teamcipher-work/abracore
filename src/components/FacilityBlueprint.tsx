@@ -115,6 +115,29 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
     products: '#3B82F6',
   };
 
+  const badgeInkMap: Record<FacilityZone['id'], { text: string; bg: string }> = {
+    hse: { text: '#065F46', bg: '#ECFDF5' },
+    epc: { text: '#92400E', bg: '#FFFBEB' },
+    digital: { text: '#0E7490', bg: '#ECFEFF' },
+    products: { text: '#1E40AF', bg: '#EFF6FF' },
+  };
+
+  const handleHoverSelect = (id: FacilityZone['id']) => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      setActiveZoneId(id);
+    }
+  };
+
+  const zoneKeyHandler = (id: FacilityZone['id']) => (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setActiveZoneId(id);
+    }
+  };
+
   const strokeFor = (id: FacilityZone['id']) =>
     activeZoneId === id ? colorMap[id] : '#0F233C';
   const fillOpacityFor = (id: FacilityZone['id']) => (activeZoneId === id ? 0.14 : 0.03);
@@ -123,22 +146,22 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
     <section
       ref={sectionRef}
       id="facility-blueprint"
-      className="border-t border-[#E5E2DC] bg-[#FAF8F5] py-20 text-[#181A1F] sm:py-28"
+      className="section-py scroll-mt-16 border-t border-[#E5E2DC] bg-[#FAF8F5] text-[#181A1F]"
     >
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+      <div className="container-fluid">
         {/* Header */}
-        <div className="flex flex-col justify-between gap-6 border-b border-[#E5E2DC] pb-10 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-6 border-b border-[#E5E2DC] pb-8 lg:flex-row lg:items-end lg:pb-10">
           <div className="max-w-2xl">
             <SplitText
               text="Zone-by-Zone Plant Safety & Engineering Blueprint"
               as="h2"
               splitBy="words"
-              className="font-display text-3xl font-semibold tracking-[-0.025em] text-[#181A1F] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
+              className="fluid-h2 font-display font-bold text-[#181A1F]"
             />
             <div className="reveal-rule mt-4 h-[2px] w-16 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9]" />
           </div>
 
-          <p className="reveal-heading max-w-md text-sm leading-relaxed text-[#3A3F4B] sm:text-base">
+          <p className="reveal-heading prose-measure max-w-md text-sm leading-relaxed text-[#3A3F4B] sm:text-base">
             Select any operational zone on the schematic to inspect how Abracore integrates safety
             consulting, EPC execution, digital monitoring, and OEM hardware across an industrial
             plant.
@@ -156,7 +179,7 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                 onClick={() => setActiveZoneId(zone.id)}
                 ariaPressed={isSelected}
                 radius={4}
-                className="reveal-item w-full px-4 py-3 text-left"
+                className="reveal-item min-h-[56px] w-full px-4 py-3 text-left"
                 inactiveClassName="card-elevated-light border border-[#E5E2DC] bg-white hover:border-[#0F233C]/35"
               >
                 <span className="flex w-full items-center justify-between gap-3">
@@ -226,9 +249,14 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
 
               {/* ZONE 01: Process & Containment Perimeter (Emerald) */}
               <g
-                className="cursor-pointer"
+                role="button"
+                tabIndex={0}
+                aria-label="Inspect Zone 01: Process and Containment Perimeter"
+                aria-pressed={activeZoneId === 'hse'}
+                className="cursor-pointer focus:outline-none"
                 onClick={() => setActiveZoneId('hse')}
-                onMouseEnter={() => setActiveZoneId('hse')}
+                onMouseEnter={() => handleHoverSelect('hse')}
+                onKeyDown={zoneKeyHandler('hse')}
               >
                 <rect
                   x="48"
@@ -274,9 +302,14 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
 
               {/* ZONE 02: Structural & Piping Infrastructure (Amber-Gold) */}
               <g
-                className="cursor-pointer"
+                role="button"
+                tabIndex={0}
+                aria-label="Inspect Zone 02: Structural and Piping Infrastructure"
+                aria-pressed={activeZoneId === 'epc'}
+                className="cursor-pointer focus:outline-none"
                 onClick={() => setActiveZoneId('epc')}
-                onMouseEnter={() => setActiveZoneId('epc')}
+                onMouseEnter={() => handleHoverSelect('epc')}
+                onKeyDown={zoneKeyHandler('epc')}
               >
                 <rect
                   x="248"
@@ -344,9 +377,14 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
 
               {/* ZONE 03: Aerial & Control Telemetry Network (Electric Cyan) */}
               <g
-                className="cursor-pointer"
+                role="button"
+                tabIndex={0}
+                aria-label="Inspect Zone 03: Aerial and Control Telemetry Network"
+                aria-pressed={activeZoneId === 'digital'}
+                className="cursor-pointer focus:outline-none"
                 onClick={() => setActiveZoneId('digital')}
-                onMouseEnter={() => setActiveZoneId('digital')}
+                onMouseEnter={() => handleHoverSelect('digital')}
+                onKeyDown={zoneKeyHandler('digital')}
               >
                 <rect
                   x="248"
@@ -400,9 +438,14 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
 
               {/* ZONE 04: Gas & Fire Detection Manifold (Royal Indigo) */}
               <g
-                className="cursor-pointer"
+                role="button"
+                tabIndex={0}
+                aria-label="Inspect Zone 04: Gas and Fire Detection Manifold"
+                aria-pressed={activeZoneId === 'products'}
+                className="cursor-pointer focus:outline-none"
                 onClick={() => setActiveZoneId('products')}
-                onMouseEnter={() => setActiveZoneId('products')}
+                onMouseEnter={() => handleHoverSelect('products')}
+                onKeyDown={zoneKeyHandler('products')}
               >
                 <rect
                   x="524"
@@ -474,27 +517,39 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                 </text>
               </g>
 
-              {/* Multi-Tone Semantic Legend inside SVG */}
-              <circle cx="48" cy="402" r="4" fill={colorMap.hse} />
-              <text x="58" y="406" fill="#3A3F4B" fontSize="10.5">
-                HSE Safety
-              </text>
-              <circle cx="136" cy="402" r="4" fill={colorMap.epc} />
-              <text x="146" y="406" fill="#3A3F4B" fontSize="10.5">
-                EPC Piping
-              </text>
-              <circle cx="226" cy="402" r="4" fill={colorMap.digital} />
-              <text x="236" y="406" fill="#3A3F4B" fontSize="10.5">
-                AI Telemetry
-              </text>
-              <circle cx="326" cy="402" r="4" fill={colorMap.products} />
-              <text x="336" y="406" fill="#3A3F4B" fontSize="10.5">
-                OEM Hardware
-              </text>
-              <text x="458" y="406" fill="#3A3F4B" fontSize="10.5">
-                Click or hover any zone to inspect
-              </text>
+              {/* Multi-Tone Semantic Legend inside SVG (desktop/tablet; crisp HTML legend below on small mobile) */}
+              <g className="hidden sm:inline">
+                <circle cx="48" cy="402" r="4" fill={colorMap.hse} />
+                <text x="58" y="406" fill="#3A3F4B" fontSize="10.5">
+                  HSE Safety
+                </text>
+                <circle cx="136" cy="402" r="4" fill={colorMap.epc} />
+                <text x="146" y="406" fill="#3A3F4B" fontSize="10.5">
+                  EPC Piping
+                </text>
+                <circle cx="226" cy="402" r="4" fill={colorMap.digital} />
+                <text x="236" y="406" fill="#3A3F4B" fontSize="10.5">
+                  AI Telemetry
+                </text>
+                <circle cx="326" cy="402" r="4" fill={colorMap.products} />
+                <text x="336" y="406" fill="#3A3F4B" fontSize="10.5">
+                  OEM Hardware
+                </text>
+                <text x="458" y="406" fill="#3A3F4B" fontSize="10.5">
+                  Click or hover any zone to inspect
+                </text>
+              </g>
             </svg>
+
+            {/* Mobile-Native HTML Legend */}
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#E5E2DC] pt-3 text-xs text-[#3A3F4B] sm:hidden">
+              {FACILITY_ZONES.map((z) => (
+                <span key={z.id} className="inline-flex items-center gap-1.5 font-medium">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: z.accentHex }} />
+                  <span>{z.accentLabel}</span>
+                </span>
+              ))}
+            </div>
           </div>
 
           {/* Right: Live Zone Architectural Specification Panel */}
@@ -517,8 +572,8 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                   <span
                     className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
                     style={{
-                      backgroundColor: `${activeZone.accentHex}18`,
-                      color: activeZone.accentHex,
+                      backgroundColor: badgeInkMap[activeZone.id].bg,
+                      color: badgeInkMap[activeZone.id].text,
                     }}
                   >
                     {activeZone.accentLabel}

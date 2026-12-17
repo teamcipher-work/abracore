@@ -263,15 +263,13 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
         <div>
           <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
             <div className="flex items-center gap-2.5">
-              <svg width="24" height="24" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                <polygon
-                  points="18,2 32,10 32,26 18,34 4,26 4,10"
-                  stroke="#C89D3C"
-                  strokeWidth="2.2"
-                  fill="none"
-                />
-                <polygon points="18,9 26,24 10,24" stroke="#FAF8F5" strokeWidth="1.8" fill="none" />
-              </svg>
+              <img
+                src="/images/logo.jpg"
+                alt="ABRACORE GLOBAL PRIVATE LIMITED"
+                width={32}
+                height={32}
+                className="h-8 w-8 shrink-0 rounded-full bg-white object-cover ring-1 ring-[#F5C451]/60"
+              />
               <div>
                 <div className="font-display text-sm font-bold tracking-tight">Abracore Admin</div>
                 <div className="text-[11px] text-[#D1D9E6]">Lead &amp; Email CRM</div>
@@ -279,11 +277,11 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
             </div>
           </div>
 
-          <nav className="flex gap-1 overflow-x-auto p-3 lg:flex-col" aria-label="Admin sections">
+          <nav className="flex gap-1.5 overflow-x-auto p-3 lg:flex-col" aria-label="Admin sections">
             <button
               type="button"
               onClick={() => setActiveTab('leads')}
-              className={`flex cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-sm px-3.5 py-2.5 text-sm font-medium transition-colors ${
+              className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-sm px-3.5 py-2.5 text-sm font-medium transition-colors ${
                 activeTab === 'leads'
                   ? 'bg-[#C89D3C] font-semibold text-[#0F233C]'
                   : 'text-[#D1D9E6] hover:bg-[#173152] hover:text-white'
@@ -296,7 +294,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
             <button
               type="button"
               onClick={() => setActiveTab('email-logs')}
-              className={`flex cursor-pointer items-center justify-between gap-2.5 whitespace-nowrap rounded-sm px-3.5 py-2.5 text-sm font-medium transition-colors ${
+              className={`flex min-h-[44px] cursor-pointer items-center justify-between gap-2.5 whitespace-nowrap rounded-sm px-3.5 py-2.5 text-sm font-medium transition-colors ${
                 activeTab === 'email-logs'
                   ? 'bg-[#C89D3C] font-semibold text-[#0F233C]'
                   : 'text-[#D1D9E6] hover:bg-[#173152] hover:text-white'
@@ -316,7 +314,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
             <button
               type="button"
               onClick={() => setActiveTab('audit-logs')}
-              className={`flex cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-sm px-3.5 py-2.5 text-sm font-medium transition-colors ${
+              className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-sm px-3.5 py-2.5 text-sm font-medium transition-colors ${
                 activeTab === 'audit-logs'
                   ? 'bg-[#C89D3C] font-semibold text-[#0F233C]'
                   : 'text-[#D1D9E6] hover:bg-[#173152] hover:text-white'
@@ -330,7 +328,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
               to="/"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-2.5 whitespace-nowrap rounded-sm px-3.5 py-2.5 text-sm font-medium text-[#D1D9E6] transition-colors hover:bg-[#173152] hover:text-white"
+              className="flex min-h-[44px] items-center gap-2.5 whitespace-nowrap rounded-sm px-3.5 py-2.5 text-sm font-medium text-[#D1D9E6] transition-colors hover:bg-[#173152] hover:text-white"
             >
               <ExternalLink className="h-4 w-4 shrink-0" />
               <span>Public Website</span>
@@ -349,7 +347,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
           <button
             type="button"
             onClick={handleLogout}
-            className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm border border-white/20 px-3 py-2 text-xs font-semibold text-[#FAF8F5] transition-colors hover:border-[#C89D3C] hover:bg-[#173152]"
+            className="mt-3 flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-sm border border-white/20 px-3 py-2 text-xs font-semibold text-[#FAF8F5] transition-colors hover:border-[#C89D3C] hover:bg-[#173152]"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>Sign Out</span>
@@ -358,12 +356,12 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
       </aside>
 
       {/* Main Content */}
-      <main className="min-w-0 flex-1 p-5 sm:p-8">
+      <main className="min-w-0 flex-1 p-4 pb-[max(2rem,env(safe-area-inset-bottom))] sm:p-6 lg:p-8">
         {/* Toast notification */}
         {toast && (
           <div
             role="status"
-            className={`fixed bottom-5 right-5 z-[70] flex items-center gap-2.5 rounded-sm border px-4 py-3 text-xs font-semibold shadow-xl ${
+            className={`fixed bottom-5 right-5 z-[85] flex items-center gap-2.5 rounded-sm border px-4 py-3 text-xs font-semibold shadow-xl ${
               toast.type === 'success'
                 ? 'border-emerald-200 bg-emerald-50 text-emerald-950'
                 : 'border-rose-200 bg-rose-50 text-rose-950'
@@ -463,7 +461,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                   <div className="text-xs font-semibold uppercase tracking-wider text-[#0F233C]">
                     Enquiries by Business Vertical
                   </div>
-                  <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+                  <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
                     {BUSINESS_VERTICAL_OPTIONS.map((v) => (
                       <button
                         key={v}
@@ -526,19 +524,19 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
 
             {/* Filter Toolbar */}
             <div className="rounded-sm border border-[#E5E2DC] bg-white p-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="relative min-w-[240px] flex-1">
+              <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+                <div className="relative min-w-0 flex-1">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3A3F4B]/60" />
                   <input
                     type="search"
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
                     placeholder="Search reference code, name, email, phone, company..."
-                    className="w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] py-2 pl-9 pr-3 text-sm text-[#181A1F] focus:border-[#0F233C] focus:bg-white focus:outline-none"
+                    className="min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] py-2 pl-9 pr-3 text-base text-[#181A1F] focus:border-[#0F233C] focus:bg-white focus:outline-none sm:text-sm"
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center">
                   <select
                     aria-label="Filter by vertical"
                     value={verticalFilter}
@@ -546,7 +544,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                       setVerticalFilter(e.target.value);
                       setLeadsPage(1);
                     }}
-                    className="rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-2 text-xs font-medium text-[#0F233C]"
+                    className="min-h-[44px] rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-2 text-base font-medium text-[#0F233C] sm:text-xs"
                   >
                     <option value="">All Verticals</option>
                     {BUSINESS_VERTICAL_OPTIONS.map((v) => (
@@ -563,7 +561,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                       setPriorityFilter(e.target.value);
                       setLeadsPage(1);
                     }}
-                    className="rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-2 text-xs font-medium text-[#0F233C]"
+                    className="min-h-[44px] rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-2 text-base font-medium text-[#0F233C] sm:text-xs"
                   >
                     <option value="">All Priorities</option>
                     {Object.entries(LEAD_PRIORITY_META).map(([k, meta]) => (
@@ -581,7 +579,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                       setDateFrom(e.target.value);
                       setLeadsPage(1);
                     }}
-                    className="rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-2.5 py-2 text-xs text-[#0F233C]"
+                    className="min-h-[44px] rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-2.5 py-2 text-base text-[#0F233C] sm:text-xs"
                   />
 
                   <input
@@ -592,13 +590,13 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                       setDateTo(e.target.value);
                       setLeadsPage(1);
                     }}
-                    className="rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-2.5 py-2 text-xs text-[#0F233C]"
+                    className="min-h-[44px] rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-2.5 py-2 text-base text-[#0F233C] sm:text-xs"
                   />
 
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="cursor-pointer rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-2 text-xs font-semibold text-[#3A3F4B] hover:border-[#0F233C]"
+                    className="min-h-[44px] cursor-pointer rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-2 text-xs font-semibold text-[#3A3F4B] hover:border-[#0F233C]"
                   >
                     Clear Filters
                   </button>
@@ -607,7 +605,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                     type="button"
                     disabled={exporting}
                     onClick={handleExportCsv}
-                    className="btn-gold-sheen inline-flex cursor-pointer items-center gap-1.5 rounded-sm px-3.5 py-2 text-xs font-semibold text-[#0F233C] disabled:opacity-60"
+                    className="btn-gold-sheen inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-sm px-3.5 py-2 text-xs font-semibold text-[#0F233C] disabled:opacity-60"
                   >
                     {exporting ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -627,7 +625,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                     setStatusFilter('');
                     setLeadsPage(1);
                   }}
-                  className={`cursor-pointer rounded-sm border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  className={`min-h-[40px] cursor-pointer rounded-sm border px-3 py-1.5 text-xs font-semibold transition-colors ${
                     statusFilter === ''
                       ? 'border-[#0F233C] bg-[#0F233C] text-[#FAF8F5]'
                       : 'border-[#E5E2DC] bg-[#FAF8F5] text-[#3A3F4B] hover:border-[#0F233C]'
@@ -643,7 +641,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                       setStatusFilter(statusFilter === st ? '' : st);
                       setLeadsPage(1);
                     }}
-                    className={`cursor-pointer rounded-sm border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                    className={`min-h-[40px] cursor-pointer rounded-sm border px-3 py-1.5 text-xs font-semibold transition-colors ${
                       statusFilter === st
                         ? 'border-[#C89D3C] bg-[#0F233C] text-[#FAF8F5]'
                         : 'border-[#E5E2DC] bg-[#FAF8F5] text-[#3A3F4B] hover:border-[#0F233C]'
@@ -655,13 +653,72 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
               </div>
             </div>
 
-            {/* Leads Table */}
+            {/* Leads Native Mobile Cards (<768px) + Desktop/Tablet Table (768px+) */}
             <div className="overflow-hidden rounded-sm border border-[#E5E2DC] bg-white">
-              <div className="overflow-x-auto">
+              {/* Mobile Stacked Cards */}
+              <div className="divide-y divide-[#E5E2DC] md:hidden">
+                {loadingLeads ? (
+                  <div className="px-4 py-10 text-center text-xs text-[#3A3F4B]">
+                    <Loader2 className="mr-2 inline-block h-4 w-4 animate-spin text-[#C89D3C]" />
+                    Loading enquiries...
+                  </div>
+                ) : leads.length === 0 ? (
+                  <div className="px-4 py-10 text-center text-xs text-[#3A3F4B]">
+                    <FileSpreadsheet className="mx-auto mb-2 h-6 w-6 text-[#C89D3C]" />
+                    No leads match the selected filters.
+                  </div>
+                ) : (
+                  leads.map((lead) => {
+                    const statusMeta = LEAD_STATUS_META[lead.status] || LEAD_STATUS_META.new;
+                    const priorityMeta =
+                      LEAD_PRIORITY_META[lead.priority] || LEAD_PRIORITY_META.medium;
+                    return (
+                      <button
+                        key={lead.id}
+                        type="button"
+                        onClick={() => handleOpenLead(lead.id)}
+                        className="block w-full cursor-pointer p-4 text-left transition-colors hover:bg-[#FAF8F5]"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-mono text-xs font-bold text-[#0F233C]">
+                            {lead.reference_code}
+                          </span>
+                          <span className="text-[11px] text-[#3A3F4B]">
+                            {new Date(lead.created_at).toLocaleDateString()}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 text-sm font-semibold text-[#181A1F]">
+                          {lead.full_name}
+                        </div>
+                        <div className="mt-0.5 truncate text-xs text-[#3A3F4B]">
+                          {lead.company_name || 'No company'} &middot; {lead.email}
+                        </div>
+                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                          <span className="rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-2 py-0.5 text-[11px] font-medium text-[#0F233C]">
+                            {lead.business_vertical}
+                          </span>
+                          <span
+                            className={`inline-block rounded-sm border px-2 py-0.5 text-[11px] font-semibold ${statusMeta.badgeClass}`}
+                          >
+                            {statusMeta.label}
+                          </span>
+                          <span
+                            className={`inline-block rounded-sm border px-2 py-0.5 text-[11px] font-semibold ${priorityMeta.badgeClass}`}
+                          >
+                            {priorityMeta.label}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
                     <tr className="border-b border-[#E5E2DC] bg-[#FAF8F5] text-[11px] uppercase tracking-wider text-[#3A3F4B]">
-                      <th className="px-4 py-3 font-semibold">Reference</th>
+                      <th className="sticky left-0 z-10 bg-[#FAF8F5] px-4 py-3 font-semibold">Reference</th>
                       <th className="px-4 py-3 font-semibold">Contact &amp; Organisation</th>
                       <th className="px-4 py-3 font-semibold">Vertical</th>
                       <th className="px-4 py-3 font-semibold">Status</th>
@@ -693,9 +750,9 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                           <tr
                             key={lead.id}
                             onClick={() => handleOpenLead(lead.id)}
-                            className="cursor-pointer transition-colors hover:bg-[#FAF8F5]"
+                            className="group cursor-pointer transition-colors hover:bg-[#FAF8F5]"
                           >
-                            <td className="whitespace-nowrap px-4 py-3.5 font-mono font-semibold text-[#0F233C]">
+                            <td className="sticky left-0 z-10 whitespace-nowrap bg-white px-4 py-3.5 font-mono font-semibold text-[#0F233C] group-hover:bg-[#FAF8F5]">
                               {lead.reference_code}
                             </td>
                             <td className="px-4 py-3.5">
@@ -733,7 +790,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
               </div>
 
               {/* Pagination */}
-              <div className="flex items-center justify-between border-t border-[#E5E2DC] bg-[#FAF8F5] px-4 py-3 text-xs text-[#3A3F4B]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E2DC] bg-[#FAF8F5] px-4 py-3 text-xs text-[#3A3F4B]">
                 <span>
                   Showing page {leadsPage} of {leadsTotalPages} ({leadsTotal} total leads)
                 </span>
@@ -742,7 +799,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                     type="button"
                     disabled={leadsPage <= 1}
                     onClick={() => setLeadsPage((p) => Math.max(1, p - 1))}
-                    className="cursor-pointer rounded-sm border border-[#E5E2DC] bg-white px-3 py-1.5 font-semibold text-[#0F233C] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-[44px] cursor-pointer rounded-sm border border-[#E5E2DC] bg-white px-4 py-2 font-semibold text-[#0F233C] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Previous
                   </button>
@@ -750,7 +807,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                     type="button"
                     disabled={leadsPage >= leadsTotalPages}
                     onClick={() => setLeadsPage((p) => Math.min(leadsTotalPages, p + 1))}
-                    className="cursor-pointer rounded-sm border border-[#E5E2DC] bg-white px-3 py-1.5 font-semibold text-[#0F233C] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-[44px] cursor-pointer rounded-sm border border-[#E5E2DC] bg-white px-4 py-2 font-semibold text-[#0F233C] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Next
                   </button>
@@ -775,7 +832,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                     setEmailStatusFilter(e.target.value);
                     setEmailPage(1);
                   }}
-                  className="rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-2 text-xs font-semibold text-[#0F233C]"
+                  className="min-h-[44px] rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-2 text-base font-semibold text-[#0F233C] sm:text-xs"
                 >
                   <option value="">All Statuses</option>
                   <option value="sent">Sent</option>
@@ -785,7 +842,58 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
             </div>
 
             <div className="overflow-hidden rounded-sm border border-[#E5E2DC] bg-white">
-              <div className="overflow-x-auto">
+              {/* Mobile Email Log Cards */}
+              <div className="divide-y divide-[#E5E2DC] md:hidden">
+                {loadingEmails ? (
+                  <div className="px-4 py-10 text-center text-xs text-[#3A3F4B]">
+                    <Loader2 className="mr-2 inline-block h-4 w-4 animate-spin text-[#C89D3C]" />
+                    Loading email logs...
+                  </div>
+                ) : emailLogs.length === 0 ? (
+                  <div className="px-4 py-10 text-center text-xs text-[#3A3F4B]">
+                    No email logs found.
+                  </div>
+                ) : (
+                  emailLogs.map((log) => (
+                    <div key={log.id} className="space-y-1.5 p-4 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        {log.lead_id ? (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenLead(log.lead_id!)}
+                            className="min-h-[36px] cursor-pointer font-mono font-semibold text-[#0F233C] underline decoration-[#C89D3C]"
+                          >
+                            {log.leads?.reference_code || 'Open Lead'}
+                          </button>
+                        ) : (
+                          <span className="text-[#3A3F4B]">Deleted Lead</span>
+                        )}
+                        <span
+                          className={`inline-block rounded-sm border px-2 py-0.5 text-[11px] font-semibold uppercase ${
+                            log.status === 'sent'
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                              : 'border-rose-200 bg-rose-50 text-rose-900'
+                          }`}
+                        >
+                          {log.status}
+                        </span>
+                      </div>
+                      <div className="font-semibold text-[#181A1F]">
+                        {log.email_type === 'client_auto_reply' ? 'Client Auto-Reply' : 'Admin Alert'} ({log.provider.toUpperCase()})
+                      </div>
+                      <div className="truncate text-[#3A3F4B]">{log.recipient_email}</div>
+                      <div className="text-[11px] text-[#3A3F4B]">
+                        {new Date(log.created_at).toLocaleString()}
+                      </div>
+                      {log.error_message && (
+                        <div className="text-[11px] font-medium text-rose-800">{log.error_message}</div>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
                     <tr className="border-b border-[#E5E2DC] bg-[#FAF8F5] text-[11px] uppercase tracking-wider text-[#3A3F4B]">
@@ -862,7 +970,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                 </table>
               </div>
 
-              <div className="flex items-center justify-between border-t border-[#E5E2DC] bg-[#FAF8F5] px-4 py-3 text-xs text-[#3A3F4B]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E2DC] bg-[#FAF8F5] px-4 py-3 text-xs text-[#3A3F4B]">
                 <span>
                   Page {emailPage} of {emailTotalPages}
                 </span>
@@ -871,7 +979,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                     type="button"
                     disabled={emailPage <= 1}
                     onClick={() => setEmailPage((p) => Math.max(1, p - 1))}
-                    className="cursor-pointer rounded-sm border border-[#E5E2DC] bg-white px-3 py-1.5 font-semibold text-[#0F233C] disabled:opacity-50"
+                    className="min-h-[44px] cursor-pointer rounded-sm border border-[#E5E2DC] bg-white px-4 py-2 font-semibold text-[#0F233C] disabled:opacity-50"
                   >
                     Previous
                   </button>
@@ -879,7 +987,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                     type="button"
                     disabled={emailPage >= emailTotalPages}
                     onClick={() => setEmailPage((p) => Math.min(emailTotalPages, p + 1))}
-                    className="cursor-pointer rounded-sm border border-[#E5E2DC] bg-white px-3 py-1.5 font-semibold text-[#0F233C] disabled:opacity-50"
+                    className="min-h-[44px] cursor-pointer rounded-sm border border-[#E5E2DC] bg-white px-4 py-2 font-semibold text-[#0F233C] disabled:opacity-50"
                   >
                     Next
                   </button>
@@ -903,7 +1011,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                   setAuditActionFilter(e.target.value);
                   setAuditPage(1);
                 }}
-                className="rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-2 text-xs font-semibold text-[#0F233C]"
+                className="min-h-[44px] rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-2 text-base font-semibold text-[#0F233C] sm:text-xs"
               >
                 <option value="">All Actions</option>
                 <option value="admin_login">admin_login</option>
@@ -918,7 +1026,36 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
             </div>
 
             <div className="overflow-hidden rounded-sm border border-[#E5E2DC] bg-white">
-              <div className="overflow-x-auto">
+              {/* Mobile Audit Cards */}
+              <div className="divide-y divide-[#E5E2DC] md:hidden">
+                {loadingAudits ? (
+                  <div className="px-4 py-10 text-center text-xs text-[#3A3F4B]">
+                    <Loader2 className="mr-2 inline-block h-4 w-4 animate-spin text-[#C89D3C]" />
+                    Loading audit trail...
+                  </div>
+                ) : auditLogs.length === 0 ? (
+                  <div className="px-4 py-10 text-center text-xs text-[#3A3F4B]">
+                    No audit entries recorded yet.
+                  </div>
+                ) : (
+                  auditLogs.map((log) => (
+                    <div key={log.id} className="space-y-1 p-4 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono font-semibold text-[#0F233C]">{log.action}</span>
+                        <span className="text-[11px] text-[#3A3F4B]">
+                          {new Date(log.created_at).toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="text-[#181A1F]">{log.actor_email || 'system'}</div>
+                      <div className="font-mono text-[11px] text-[#3A3F4B]">
+                        {log.entity_type || '—'} {log.entity_id ? `(${log.entity_id.slice(0, 8)}…)` : ''}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
                     <tr className="border-b border-[#E5E2DC] bg-[#FAF8F5] text-[11px] uppercase tracking-wider text-[#3A3F4B]">
@@ -968,7 +1105,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                 </table>
               </div>
 
-              <div className="flex items-center justify-between border-t border-[#E5E2DC] bg-[#FAF8F5] px-4 py-3 text-xs text-[#3A3F4B]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E2DC] bg-[#FAF8F5] px-4 py-3 text-xs text-[#3A3F4B]">
                 <span>
                   Page {auditPage} of {auditTotalPages}
                 </span>
@@ -977,7 +1114,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                     type="button"
                     disabled={auditPage <= 1}
                     onClick={() => setAuditPage((p) => Math.max(1, p - 1))}
-                    className="cursor-pointer rounded-sm border border-[#E5E2DC] bg-white px-3 py-1.5 font-semibold text-[#0F233C] disabled:opacity-50"
+                    className="min-h-[44px] cursor-pointer rounded-sm border border-[#E5E2DC] bg-white px-4 py-2 font-semibold text-[#0F233C] disabled:opacity-50"
                   >
                     Previous
                   </button>
@@ -985,7 +1122,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                     type="button"
                     disabled={auditPage >= auditTotalPages}
                     onClick={() => setAuditPage((p) => Math.min(auditTotalPages, p + 1))}
-                    className="cursor-pointer rounded-sm border border-[#E5E2DC] bg-white px-3 py-1.5 font-semibold text-[#0F233C] disabled:opacity-50"
+                    className="min-h-[44px] cursor-pointer rounded-sm border border-[#E5E2DC] bg-white px-4 py-2 font-semibold text-[#0F233C] disabled:opacity-50"
                   >
                     Next
                   </button>

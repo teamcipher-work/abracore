@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Archive,
   Building2,
@@ -61,6 +61,9 @@ export function LeadDetailDrawer({
   const [resendingType, setResendingType] = useState<EmailType | null>(null);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const drawerPanelRef = useRef<HTMLDivElement>(null);
+  const deleteModalRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!leadId) {
@@ -90,14 +93,52 @@ export function LeadDetailDrawer({
 
   useEffect(() => {
     if (!leadId) return;
+    openerRef.current = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      const container = confirmDeleteOpen ? deleteModalRef.current : drawerPanelRef.current;
+      const firstFocusable = container?.querySelector<HTMLElement>(
+        'button:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href]',
+      );
+      firstFocusable?.focus();
+    }, 20);
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (confirmDeleteOpen) setConfirmDeleteOpen(false);
         else onClose();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const container = confirmDeleteOpen ? deleteModalRef.current : drawerPanelRef.current;
+        if (!container) return;
+        const focusables = Array.from(
+          container.querySelectorAll<HTMLElement>(
+            'button:not(:disabled), select:not(:disabled), input:not(:disabled), textarea:not(:disabled), a[href]',
+          ),
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
+
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+      openerRef.current?.focus();
+    };
   }, [leadId, confirmDeleteOpen, onClose]);
 
   if (!leadId) return null;
@@ -206,38 +247,39 @@ export function LeadDetailDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#0F233C]/65 backdrop-blur-xs"
+      className="fixed inset-0 z-[70] flex justify-end bg-[#0F233C]/65 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="Lead detail drawer"
       onClick={onClose}
     >
       <div
+        ref={drawerPanelRef}
         onClick={(e) => e.stopPropagation()}
         className="flex h-full w-full max-w-2xl flex-col border-l border-[#E5E2DC] bg-[#FAF8F5] text-[#181A1F] shadow-2xl"
       >
         {/* Drawer Header */}
-        <div className="flex items-center justify-between border-b border-[#E5E2DC] bg-[#0F233C] px-6 py-4 text-[#FAF8F5]">
-          <div>
+        <div className="flex items-center justify-between border-b border-[#E5E2DC] bg-[#0F233C] px-4 py-4 text-[#FAF8F5] sm:px-6">
+          <div className="min-w-0 pr-3">
             <span className="font-mono text-xs font-semibold text-[#C89D3C]">
               {detail?.lead.reference_code || 'LOADING LEAD'}
             </span>
-            <h2 className="mt-0.5 font-display text-lg font-semibold">
+            <h2 className="mt-0.5 truncate font-display text-lg font-semibold">
               {detail?.lead.full_name || 'Enquiry Details'}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-sm border border-white/20 bg-[#173152] text-[#FAF8F5] transition-colors hover:border-[#C89D3C]"
+            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-white/20 bg-[#173152] text-[#FAF8F5] transition-colors hover:border-[#C89D3C]"
             aria-label="Close lead details"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Drawer Body */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-6">
           {loading && (
             <div className="flex items-center justify-center py-20 text-sm text-[#3A3F4B]">
               <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#C89D3C]" />
@@ -269,7 +311,7 @@ export function LeadDetailDrawer({
                   <div className="flex flex-wrap gap-2">
                     <a
                       href={`mailto:${detail.lead.email}`}
-                      className="inline-flex items-center gap-1.5 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C]"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2 text-xs font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C]"
                     >
                       <Mail className="h-3.5 w-3.5 text-[#C89D3C]" />
                       <span>Email</span>
@@ -277,7 +319,7 @@ export function LeadDetailDrawer({
                     {detail.lead.phone && (
                       <a
                         href={`tel:${detail.lead.phone}`}
-                        className="inline-flex items-center gap-1.5 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C]"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2 text-xs font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C]"
                       >
                         <Phone className="h-3.5 w-3.5 text-[#C89D3C]" />
                         <span>Call</span>
@@ -311,7 +353,7 @@ export function LeadDetailDrawer({
                       disabled={!canEdit}
                       value={detail.lead.status}
                       onChange={(e) => handlePatch({ status: e.target.value as LeadStatus })}
-                      className="mt-1 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-2.5 py-2 text-xs font-semibold text-[#0F233C] focus:border-[#0F233C] focus:outline-none disabled:opacity-60"
+                      className="mt-1 min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-2.5 py-2 text-base font-semibold text-[#0F233C] focus:border-[#0F233C] focus:outline-none disabled:opacity-60 sm:text-xs"
                     >
                       {Object.entries(LEAD_STATUS_META).map(([key, meta]) => (
                         <option key={key} value={key}>
@@ -333,7 +375,7 @@ export function LeadDetailDrawer({
                       disabled={!canEdit}
                       value={detail.lead.priority}
                       onChange={(e) => handlePatch({ priority: e.target.value as LeadPriority })}
-                      className="mt-1 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-2.5 py-2 text-xs font-semibold text-[#0F233C] focus:border-[#0F233C] focus:outline-none disabled:opacity-60"
+                      className="mt-1 min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-2.5 py-2 text-base font-semibold text-[#0F233C] focus:border-[#0F233C] focus:outline-none disabled:opacity-60 sm:text-xs"
                     >
                       {Object.entries(LEAD_PRIORITY_META).map(([key, meta]) => (
                         <option key={key} value={key}>
@@ -357,7 +399,7 @@ export function LeadDetailDrawer({
                       onChange={(e) =>
                         handlePatch({ business_vertical: e.target.value as BusinessVertical })
                       }
-                      className="mt-1 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-2.5 py-2 text-xs font-semibold text-[#0F233C] focus:border-[#0F233C] focus:outline-none disabled:opacity-60"
+                      className="mt-1 min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-2.5 py-2 text-base font-semibold text-[#0F233C] focus:border-[#0F233C] focus:outline-none disabled:opacity-60 sm:text-xs"
                     >
                       {BUSINESS_VERTICAL_OPTIONS.map((v) => (
                         <option key={v} value={v}>
@@ -391,7 +433,7 @@ export function LeadDetailDrawer({
                         type="button"
                         disabled={resendingType !== null}
                         onClick={() => handleResendEmail('client_auto_reply')}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C] disabled:opacity-60"
+                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2 text-xs font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C] disabled:opacity-60"
                       >
                         {resendingType === 'client_auto_reply' ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -404,7 +446,7 @@ export function LeadDetailDrawer({
                         type="button"
                         disabled={resendingType !== null}
                         onClick={() => handleResendEmail('admin_alert')}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C] disabled:opacity-60"
+                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2 text-xs font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C] disabled:opacity-60"
                       >
                         {resendingType === 'admin_alert' ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -475,13 +517,13 @@ export function LeadDetailDrawer({
                       value={noteInput}
                       onChange={(e) => setNoteInput(e.target.value)}
                       placeholder="Log call summary, technical follow-up, or quotation status..."
-                      className="w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-2 text-sm text-[#181A1F] focus:border-[#0F233C] focus:bg-white focus:outline-none"
+                      className="w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-2 text-base text-[#181A1F] focus:border-[#0F233C] focus:bg-white focus:outline-none sm:text-sm"
                     />
                     <div className="flex justify-end">
                       <button
                         type="submit"
                         disabled={addingNote || !noteInput.trim()}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm bg-[#0F233C] px-4 py-2 text-xs font-semibold text-[#FAF8F5] transition-colors hover:bg-[#173152] disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm bg-[#0F233C] px-4 py-2 text-xs font-semibold text-[#FAF8F5] transition-colors hover:bg-[#173152] disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {addingNote ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -549,7 +591,7 @@ export function LeadDetailDrawer({
                     type="button"
                     disabled={deleting || detail.lead.status === 'archived'}
                     onClick={() => handleDeleteOrArchive('archive')}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2 text-xs font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C] disabled:opacity-50"
+                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-4 py-2 text-xs font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C] disabled:opacity-50"
                   >
                     <Archive className="h-3.5 w-3.5" />
                     <span>Archive Lead</span>
@@ -558,7 +600,7 @@ export function LeadDetailDrawer({
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteOpen(true)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-900 transition-colors hover:bg-rose-100"
+                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-900 transition-colors hover:bg-rose-100"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>Delete Permanently</span>
@@ -573,19 +615,25 @@ export function LeadDetailDrawer({
       {/* Delete Confirmation Modal */}
       {confirmDeleteOpen && detail && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0F233C]/80 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-modal-title"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0F233C]/80 p-4"
           onClick={(e) => {
             e.stopPropagation();
             setConfirmDeleteOpen(false);
           }}
         >
           <div
+            ref={deleteModalRef}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md rounded-sm border border-[#E5E2DC] bg-white p-6 text-[#181A1F] shadow-2xl"
           >
             <div className="flex items-center gap-2.5 text-rose-900">
               <AlertTriangle className="h-5 w-5 text-rose-700" />
-              <h3 className="font-display text-base font-semibold">Confirm Permanent Deletion</h3>
+              <h3 id="delete-modal-title" className="font-display text-base font-semibold">
+                Confirm Permanent Deletion
+              </h3>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-[#3A3F4B]">
               Are you sure you want to permanently delete lead{' '}
@@ -596,7 +644,7 @@ export function LeadDetailDrawer({
               <button
                 type="button"
                 onClick={() => setConfirmDeleteOpen(false)}
-                className="cursor-pointer rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-4 py-2 text-xs font-semibold text-[#3A3F4B]"
+                className="min-h-[44px] cursor-pointer rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-4 py-2 text-xs font-semibold text-[#3A3F4B]"
               >
                 Cancel
               </button>
@@ -604,7 +652,7 @@ export function LeadDetailDrawer({
                 type="button"
                 disabled={deleting}
                 onClick={() => handleDeleteOrArchive('permanent')}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-60"
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-60"
               >
                 {deleting ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
