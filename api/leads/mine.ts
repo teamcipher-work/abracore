@@ -18,9 +18,20 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(401).json({ ok: false, error: 'Sign in required to view your enquiries.' });
   }
 
+  let adminAuth;
+  try {
+    adminAuth = getAdminAuth();
+  } catch (err) {
+    console.error('[api/leads/mine] Firebase Admin init error:', err);
+    return res.status(500).json({
+      ok: false,
+      error: err instanceof Error ? err.message : 'Server authentication is not configured.',
+    });
+  }
+
   let decoded;
   try {
-    decoded = await getAdminAuth().verifyIdToken(bearerToken, true);
+    decoded = await adminAuth.verifyIdToken(bearerToken, true);
   } catch {
     return res.status(401).json({ ok: false, error: 'Invalid or expired session. Please sign in again.' });
   }
