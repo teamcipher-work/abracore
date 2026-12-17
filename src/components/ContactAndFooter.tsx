@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { isFirebaseClientConfigured, onFirebaseAuthChange } from '../lib/firebase/client';
 import {
   AlertCircle,
   Building,
@@ -83,6 +84,17 @@ export function ContactAndFooter({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [authEmail, setAuthEmail] = useState<string | null>(null);
+  const [authChecked, setAuthChecked] = useState(!isFirebaseClientConfigured());
+
+  useEffect(() => {
+    if (!isFirebaseClientConfigured()) return;
+    const unsub = onFirebaseAuthChange((user) => {
+      setAuthEmail(user?.email ?? null);
+      setAuthChecked(true);
+    });
+    return () => unsub();
+  }, []);
 
   useSectionReveal(contactSectionRef);
 
@@ -299,6 +311,23 @@ export function ContactAndFooter({
               {/* Right Column: Enterprise Inquiry Form Card */}
               <div className="reveal-item md:col-span-7">
                 <div className="card-elevated-light rounded-sm border border-[#E5E2DC] bg-white p-5 sm:p-8">
+                  {authChecked && isFirebaseClientConfigured() && !authEmail ? (
+                    <div className="py-8 text-center">
+                      <h3 className="font-display text-xl font-bold text-[#0F233C]">
+                        Sign In Required to Submit Enquiry
+                      </h3>
+                      <p className="prose-measure mx-auto mt-2.5 text-sm leading-relaxed text-[#3A3F4B]">
+                        Please sign in with your corporate email to submit an enquiry and track its
+                        live status.
+                      </p>
+                      <Link
+                        to="/admin/login"
+                        className="btn-gold-sheen mt-6 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm px-6 py-3 text-sm font-semibold text-[#0F233C]"
+                      >
+                        <span>Sign In to Continue</span>
+                      </Link>
+                    </div>
+                  ) : (
                   <AnimatePresence mode="wait">
                     {submittedRef ? (
                       <motion.div
@@ -552,6 +581,7 @@ export function ContactAndFooter({
                       </motion.form>
                     )}
                   </AnimatePresence>
+                  )}
                 </div>
               </div>
             </div>

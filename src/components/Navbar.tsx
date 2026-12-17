@@ -126,6 +126,16 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
               </PerimeterFillButton>
             );
           })}
+          <a
+            href="/admin/login"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/admin/login');
+            }}
+            className="ml-1 inline-flex h-10 shrink-0 items-center justify-center rounded-sm border border-[#0F233C]/20 bg-[#0F233C] px-3.5 text-xs font-semibold whitespace-nowrap text-[#FAF8F5] transition-colors hover:border-[#E5A93B] hover:bg-[#173152]"
+          >
+            Sign In
+          </a>
         </nav>
 
         {/* Mobile Menu Trigger (44x44px touch target) */}
@@ -196,6 +206,17 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
                     </motion.a>
                   );
                 })}
+                <a
+                  href="/admin/login"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMobileOpen(false);
+                    onNavigate('/admin/login');
+                  }}
+                  className="mt-2 flex min-h-[46px] items-center justify-center rounded-[4px] bg-[#0F233C] px-4 text-base font-semibold text-[#FAF8F5] transition-colors hover:bg-[#173152]"
+                >
+                  Sign In / Portal
+                </a>
               </nav>
             </motion.div>
           </>
