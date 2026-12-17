@@ -35,6 +35,17 @@ import {
 
 type AdminTab = 'leads' | 'email-logs' | 'audit-logs';
 
+function formatLeadAge(isoDate: string): string {
+  const diffMs = Date.now() - new Date(isoDate).getTime();
+  if (!Number.isFinite(diffMs) || diffMs < 60_000) return 'Just now';
+  const mins = Math.floor(diffMs / 60_000);
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ago`;
+}
+
 function AdminConsole({ admin }: { admin: AdminUserProfile }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -680,11 +691,17 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                         className="block w-full cursor-pointer p-4 text-left transition-colors hover:bg-[#FAF8F5]"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-mono text-xs font-bold text-[#0F233C]">
+                          <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#0F233C]">
+                            {lead.status === 'new' && (
+                              <span
+                                className="h-2 w-2 rounded-full bg-amber-500"
+                                title="Unactioned enquiry"
+                              />
+                            )}
                             {lead.reference_code}
                           </span>
                           <span className="text-[11px] text-[#3A3F4B]">
-                            {new Date(lead.created_at).toLocaleDateString()}
+                            {formatLeadAge(lead.created_at)}
                           </span>
                         </div>
                         <div className="mt-1.5 text-sm font-semibold text-[#181A1F]">
@@ -753,7 +770,15 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                             className="group cursor-pointer transition-colors hover:bg-[#FAF8F5]"
                           >
                             <td className="sticky left-0 z-10 whitespace-nowrap bg-white px-4 py-3.5 font-mono font-semibold text-[#0F233C] group-hover:bg-[#FAF8F5]">
-                              {lead.reference_code}
+                              <span className="inline-flex items-center gap-1.5">
+                                {lead.status === 'new' && (
+                                  <span
+                                    className="h-2 w-2 rounded-full bg-amber-500"
+                                    title="Unactioned enquiry"
+                                  />
+                                )}
+                                {lead.reference_code}
+                              </span>
                             </td>
                             <td className="px-4 py-3.5">
                               <div className="font-semibold text-[#181A1F]">{lead.full_name}</div>
@@ -779,7 +804,10 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                               </span>
                             </td>
                             <td className="whitespace-nowrap px-4 py-3.5 text-[#3A3F4B]">
-                              {new Date(lead.created_at).toLocaleDateString()}
+                              <div>{new Date(lead.created_at).toLocaleDateString()}</div>
+                              <div className="text-[10px] opacity-75">
+                                {formatLeadAge(lead.created_at)}
+                              </div>
                             </td>
                           </tr>
                         );

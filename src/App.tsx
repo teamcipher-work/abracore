@@ -9,6 +9,7 @@ import { TechnologyPage } from './pages/TechnologyPage';
 import { PartnershipsPage } from './pages/PartnershipsPage';
 import { ContactPage } from './pages/ContactPage';
 import { TrackLeadPage } from './pages/TrackLeadPage';
+import { ClientDashboardPage } from './pages/ClientDashboardPage';
 import { LegalPage } from './pages/LegalPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -38,6 +39,15 @@ export function App() {
       <Route path="/partnerships" element={<PartnershipsPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/track" element={<TrackLeadPage />} />
+      <Route path="/dashboard" element={<ClientDashboardPage />} />
+      <Route
+        path="/login"
+        element={
+          <Suspense fallback={<AdminLoadingFallback />}>
+            <AdminLoginPage />
+          </Suspense>
+        }
+      />
       <Route path="/privacy-policy" element={<LegalPage kind="privacy" />} />
       <Route path="/terms-and-conditions" element={<LegalPage kind="terms" />} />
       <Route path="/cookie-policy" element={<LegalPage kind="cookies" />} />

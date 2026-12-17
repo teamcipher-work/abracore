@@ -90,7 +90,11 @@ export function ContactAndFooter({
   useEffect(() => {
     if (!isFirebaseClientConfigured()) return;
     const unsub = onFirebaseAuthChange((user) => {
-      setAuthEmail(user?.email ?? null);
+      const signedEmail = user?.email ?? null;
+      setAuthEmail(signedEmail);
+      if (signedEmail) {
+        setForm((prev) => (prev.email ? prev : { ...prev, email: signedEmail }));
+      }
       setAuthChecked(true);
     });
     return () => unsub();
@@ -321,7 +325,8 @@ export function ContactAndFooter({
                         live status.
                       </p>
                       <Link
-                        to="/admin/login"
+                        to="/login"
+                        state={{ from: '/contact' }}
                         className="btn-gold-sheen mt-6 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm px-6 py-3 text-sm font-semibold text-[#0F233C]"
                       >
                         <span>Sign In to Continue</span>
@@ -371,13 +376,21 @@ export function ContactAndFooter({
                           A confirmation email with your reference code has been dispatched. Our team
                           typically responds within 1 business day.
                         </p>
-                        <button
-                          type="button"
-                          onClick={resetForm}
-                          className="mt-6 inline-flex min-h-[44px] cursor-pointer items-center rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-5 py-2.5 text-sm font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C]"
-                        >
-                          Submit Another Enquiry
-                        </button>
+                        <div className="mt-6 flex flex-wrap gap-3">
+                          <Link
+                            to="/dashboard"
+                            className="btn-gold-sheen inline-flex min-h-[44px] items-center rounded-sm px-5 py-2.5 text-sm font-semibold text-[#0F233C]"
+                          >
+                            View in My Enquiries
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={resetForm}
+                            className="inline-flex min-h-[44px] cursor-pointer items-center rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-5 py-2.5 text-sm font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C]"
+                          >
+                            Submit Another Enquiry
+                          </button>
+                        </div>
                       </motion.div>
                     ) : (
                       <motion.form

@@ -6,6 +6,11 @@ export default defineConfig({
   base: process.env.GITHUB_ACTIONS ? '/Abracore/' : '/',
   envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
   plugins: [react(), tailwindcss()],
+  server: {
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
+  },
   build: {
     target: 'es2020',
     rollupOptions: {

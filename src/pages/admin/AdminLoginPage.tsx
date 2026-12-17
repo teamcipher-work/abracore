@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
@@ -14,13 +14,16 @@ import {
 } from 'lucide-react';
 import { SeoHead } from '../../components/SeoHead';
 import { COMPANY } from '../../data/abracoreContent';
-import { adminFetch } from '../../lib/adminApi';
+import { AdminApiError, adminFetch } from '../../lib/adminApi';
 import {
   isFirebaseClientConfigured,
+  isStrictAdminEmail,
   loginWithEmail,
   loginWithGoogle,
   logoutAdmin,
   onFirebaseAuthChange,
+  registerWithEmail,
+  resolveGoogleRedirect,
   sendAdminPasswordReset,
 } from '../../lib/firebase/client';
 import type { AdminUserProfile } from '../../types/leads';
@@ -39,6 +42,12 @@ function formatAuthError(err: unknown): string {
         return 'This Firebase account has been disabled.';
       case 'auth/invalid-email':
         return 'Please enter a valid email address.';
+      case 'auth/email-already-in-use':
+        return 'An account with this email already exists. Please sign in instead.';
+      case 'auth/weak-password':
+        return 'Password must be at least 6 characters long.';
+      case 'auth/popup-closed-by-user':
+        return 'Google sign-in popup was closed before completing.';
       default:
         break;
     }
@@ -49,6 +58,9 @@ function formatAuthError(err: unknown): string {
 
 export function AdminLoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnTo = (location.state as { from?: string } | null)?.from;
+  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -118,22 +130,38 @@ export function AdminLoginPage() {
       return;
     }
 
+    resolveGoogleRedirect().catch(() => null);
+
     const unsubscribe = onFirebaseAuthChange(async (user) => {
       if (!active) return;
       if (!user) {
         setCheckingAuth(false);
         return;
       }
+
+      if (!isStrictAdminEmail(user.email)) {
+        if (active) {
+          navigate(returnTo || '/dashboard', { replace: true });
+        }
+        return;
+      }
+
       try {
         const idToken = await user.getIdToken();
         await adminFetch<{ admin: AdminUserProfile }>('/api/admin/auth/session', {
-          headers: { Authorization: `Bearer ${idToken}` },
+          method: 'POST',
+          body: JSON.stringify({ idToken }),
         });
         if (active) {
           navigate('/admin', { replace: true });
         }
-      } catch {
-        if (active) setCheckingAuth(false);
+      } catch (err) {
+        if (active) {
+          setCheckingAuth(false);
+          if (err instanceof AdminApiError && err.status !== 401) {
+            setError(err.message);
+          }
+        }
       }
     });
 
@@ -141,7 +169,20 @@ export function AdminLoginPage() {
       active = false;
       unsubscribe();
     };
-  }, [firebaseReady, navigate]);
+  }, [firebaseReady, navigate, returnTo]);
+
+  const routeAuthenticatedUser = async (userEmail: string | null | undefined, idToken: string) => {
+    if (!isStrictAdminEmail(userEmail)) {
+      navigate(returnTo || '/dashboard', { replace: true });
+      return;
+    }
+
+    await adminFetch<{ admin: AdminUserProfile }>('/api/admin/auth/session', {
+      method: 'POST',
+      body: JSON.stringify({ idToken }),
+    });
+    navigate('/admin', { replace: true });
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -154,24 +195,25 @@ export function AdminLoginPage() {
       return;
     }
     if (!email.trim() || !password) {
-      setError('Please enter both your administrator email and password.');
+      setError('Please enter both your email address and password.');
       return;
     }
 
     setSubmitting(true);
     try {
-      const credential = await loginWithEmail(email, password);
+      const credential =
+        mode === 'signup'
+          ? await registerWithEmail(email, password)
+          : await loginWithEmail(email, password);
       const idToken = await credential.user.getIdToken(true);
-
-      await adminFetch<{ admin: AdminUserProfile }>('/api/admin/auth/session', {
-        method: 'POST',
-        body: JSON.stringify({ idToken }),
-      });
-
-      navigate('/admin', { replace: true });
+      await routeAuthenticatedUser(credential.user.email, idToken);
     } catch (err) {
-      await logoutAdmin().catch(() => {});
-      setError(formatAuthError(err));
+      if (err instanceof AdminApiError) {
+        setError(err.message);
+      } else {
+        await logoutAdmin().catch(() => {});
+        setError(formatAuthError(err));
+      }
     } finally {
       setSubmitting(false);
     }
@@ -188,19 +230,15 @@ export function AdminLoginPage() {
     setSubmitting(true);
     try {
       const credential = await loginWithGoogle();
+      if (!credential) return; // Redirect flow initiated
       const idToken = await credential.user.getIdToken(true);
-      try {
-        await adminFetch<{ admin: AdminUserProfile }>('/api/admin/auth/session', {
-          method: 'POST',
-          body: JSON.stringify({ idToken }),
-        });
-        navigate('/admin', { replace: true });
-      } catch {
-        // Signed-in non-admin user: redirect to contact form
-        navigate('/contact', { replace: true });
-      }
+      await routeAuthenticatedUser(credential.user.email, idToken);
     } catch (err) {
-      setError(formatAuthError(err));
+      if (err instanceof AdminApiError) {
+        setError(err.message);
+      } else {
+        setError(formatAuthError(err));
+      }
     } finally {
       setSubmitting(false);
     }
@@ -267,10 +305,41 @@ export function AdminLoginPage() {
             />
             <div>
               <h1 className="font-display text-xl font-bold text-[#0F233C]">
-                Abracore Admin Console
+                Abracore Portal Sign In
               </h1>
-              <p className="text-xs text-[#3A3F4B]">Lead Management &amp; Email Automation</p>
+              <p className="text-xs text-[#3A3F4B]">Client Enquiries &amp; Admin Console</p>
             </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-sm border border-[#E5E2DC] bg-white p-1">
+            <button
+              type="button"
+              onClick={() => {
+                setMode('signin');
+                setError(null);
+              }}
+              className={`min-h-[40px] cursor-pointer rounded-sm text-xs font-semibold transition-colors ${
+                mode === 'signin'
+                  ? 'bg-[#0F233C] text-[#FAF8F5]'
+                  : 'text-[#3A3F4B] hover:text-[#0F233C]'
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('signup');
+                setError(null);
+              }}
+              className={`min-h-[40px] cursor-pointer rounded-sm text-xs font-semibold transition-colors ${
+                mode === 'signup'
+                  ? 'bg-[#0F233C] text-[#FAF8F5]'
+                  : 'text-[#3A3F4B] hover:text-[#0F233C]'
+              }`}
+            >
+              Create Account
+            </button>
           </div>
 
           {!firebaseReady && (
@@ -370,10 +439,10 @@ export function AdminLoginPage() {
               {submitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Signing In...</span>
+                  <span>{mode === 'signup' ? 'Creating Account...' : 'Signing In...'}</span>
                 </>
               ) : (
-                <span>Sign In to Admin Dashboard</span>
+                <span>{mode === 'signup' ? 'Create Account & Continue' : 'Sign In with Email'}</span>
               )}
             </button>
 

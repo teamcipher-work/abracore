@@ -5,6 +5,12 @@ import { useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { COMPANY } from '../data/abracoreContent';
+import {
+  isFirebaseClientConfigured,
+  isStrictAdminEmail,
+  logoutAdmin,
+  onFirebaseAuthChange,
+} from '../lib/firebase/client';
 import { PerimeterFillButton } from './PerimeterFillButton';
 
 const NAV_LINKS = [
@@ -27,10 +33,22 @@ interface NavbarProps {
 export function Navbar({ activeSection, onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [authEmail, setAuthEmail] = useState<string | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const { scrollY } = useScroll();
   const { pathname } = useLocation();
   const isHome = pathname === '/';
+
+  useEffect(() => {
+    if (!isFirebaseClientConfigured()) return;
+    return onFirebaseAuthChange((user) => {
+      setAuthEmail(user?.email ?? null);
+    });
+  }, []);
+
+  const isAdmin = isStrictAdminEmail(authEmail);
+  const portalHref = authEmail ? (isAdmin ? '/admin' : '/dashboard') : '/login';
+  const portalLabel = authEmail ? (isAdmin ? 'Admin' : 'My Enquiries') : 'Sign In';
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
     const next = latest > 24;
@@ -127,15 +145,24 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
             );
           })}
           <a
-            href="/admin/login"
+            href={portalHref}
             onClick={(e) => {
               e.preventDefault();
-              onNavigate('/admin/login');
+              onNavigate(portalHref);
             }}
             className="ml-1 inline-flex h-10 shrink-0 items-center justify-center rounded-sm border border-[#0F233C]/20 bg-[#0F233C] px-3.5 text-xs font-semibold whitespace-nowrap text-[#FAF8F5] transition-colors hover:border-[#E5A93B] hover:bg-[#173152]"
           >
-            Sign In
+            {portalLabel}
           </a>
+          {authEmail && (
+            <button
+              type="button"
+              onClick={() => logoutAdmin().catch(() => {})}
+              className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#E5E2DC] bg-white px-2.5 text-xs font-semibold whitespace-nowrap text-[#3A3F4B] transition-colors hover:border-[#C89D3C] hover:text-[#0F233C]"
+            >
+              Sign Out
+            </button>
+          )}
         </nav>
 
         {/* Mobile Menu Trigger (44x44px touch target) */}
@@ -207,16 +234,28 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
                   );
                 })}
                 <a
-                  href="/admin/login"
+                  href={portalHref}
                   onClick={(e) => {
                     e.preventDefault();
                     setMobileOpen(false);
-                    onNavigate('/admin/login');
+                    onNavigate(portalHref);
                   }}
                   className="mt-2 flex min-h-[46px] items-center justify-center rounded-[4px] bg-[#0F233C] px-4 text-base font-semibold text-[#FAF8F5] transition-colors hover:bg-[#173152]"
                 >
-                  Sign In / Portal
+                  {authEmail ? `${portalLabel} (${authEmail})` : 'Sign In / Portal'}
                 </a>
+                {authEmail && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      logoutAdmin().catch(() => {});
+                    }}
+                    className="flex min-h-[46px] cursor-pointer items-center justify-center rounded-[4px] border border-[#E5E2DC] bg-white px-4 text-base font-semibold text-[#0F233C]"
+                  >
+                    Sign Out
+                  </button>
+                )}
               </nav>
             </motion.div>
           </>
