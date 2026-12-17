@@ -54,7 +54,15 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     // Temporarily inject Authorization header for unified verifyAdminRequest check
     req.headers.authorization = `Bearer ${idToken}`;
-    const verified = await verifyAdminRequest(req, { updateLastLogin: true });
+    let verified;
+    try {
+      verified = await verifyAdminRequest(req, { updateLastLogin: true });
+    } catch (err) {
+      console.error('[POST /api/admin/auth/session] verifyAdminRequest error:', err);
+      return res.status(500).json({
+        error: err instanceof Error ? err.message : 'Failed to verify administrator account.',
+      });
+    }
     if (!verified.ok) {
       return res.status(verified.status).json({ error: verified.error });
     }
