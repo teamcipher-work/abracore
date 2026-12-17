@@ -627,6 +627,7 @@ export const QUICK_LINKS = [
   { label: 'Industries', href: '/industries' },
   { label: 'Safety Tech & Assurance', href: '/technology' },
   { label: 'Global Partnerships', href: '/partnerships' },
+  { label: 'Track Enquiry', href: '/track' },
   { label: 'Contact Us', href: '/contact' },
 ];
 

@@ -8,6 +8,7 @@ import { IndustriesPage } from './pages/IndustriesPage';
 import { TechnologyPage } from './pages/TechnologyPage';
 import { PartnershipsPage } from './pages/PartnershipsPage';
 import { ContactPage } from './pages/ContactPage';
+import { TrackLeadPage } from './pages/TrackLeadPage';
 import { LegalPage } from './pages/LegalPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -36,6 +37,7 @@ export function App() {
       <Route path="/technology" element={<TechnologyPage />} />
       <Route path="/partnerships" element={<PartnershipsPage />} />
       <Route path="/contact" element={<ContactPage />} />
+      <Route path="/track" element={<TrackLeadPage />} />
       <Route path="/privacy-policy" element={<LegalPage kind="privacy" />} />
       <Route path="/terms-and-conditions" element={<LegalPage kind="terms" />} />
       <Route path="/cookie-policy" element={<LegalPage kind="cookies" />} />

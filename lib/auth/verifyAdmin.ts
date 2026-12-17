@@ -35,14 +35,19 @@ function parseCookies(cookieHeader: string | undefined): Record<string, string> 
   return result;
 }
 
+const DEFAULT_ADMIN_EMAILS = [
+  'nikhil2005114@gmail.com',
+  'abracoreglobal@gmail.com',
+  'nikhil.ng0901@gmail.com',
+];
+
 function getAllowedEmailsEnv(): Set<string> {
   const raw = process.env.ADMIN_ALLOWED_EMAILS || '';
-  return new Set(
-    raw
-      .split(',')
-      .map((item) => item.trim().toLowerCase())
-      .filter(Boolean),
-  );
+  const fromEnv = raw
+    .split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+  return new Set([...DEFAULT_ADMIN_EMAILS, ...fromEnv]);
 }
 
 export async function verifyAdminRequest(

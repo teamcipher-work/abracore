@@ -4,6 +4,7 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import leadsHandler from './api/leads.js';
+import trackLeadHandler from './api/leads/track.js';
 import adminStatsHandler from './api/admin/stats.js';
 import adminSessionHandler from './api/admin/auth/session.js';
 import adminEmailLogsHandler from './api/admin/email-logs.js';
@@ -74,6 +75,8 @@ function resolveApiRoute(pathname: string): {
   switch (pathname) {
     case '/api/leads':
       return { handler: leadsHandler };
+    case '/api/leads/track':
+      return { handler: trackLeadHandler };
     case '/api/admin/stats':
       return { handler: adminStatsHandler };
     case '/api/admin/auth/session':
