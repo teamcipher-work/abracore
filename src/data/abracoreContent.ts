@@ -12,8 +12,10 @@ export interface BusinessVertical {
   letter: string;
   shortLabel: string;
   title: string;
+  tagline: string;
   standardFocus: string;
   summary: string;
+  approachNote?: string;
   services: string[];
   image: string;
   imageAlt: string;
@@ -59,7 +61,8 @@ const SITE_URL = (
 export const COMPANY = {
   name: 'ABRACORE GLOBAL PRIVATE LIMITED',
   shortName: 'Abracore Global',
-  tagline: 'Building Safer Industries. Enabling Smarter Operations. Delivering Sustainable Solutions.',
+  tagline: 'Advancing Safety. Strengthening Competence. Enabling Excellence.',
+  subTagline: 'Integrated Safety | Risk Management | Training | Audits | Engineering Solutions',
   email: import.meta.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || 'info@abracoreglobal.com',
   phone: import.meta.env.NEXT_PUBLIC_CONTACT_PHONE?.trim() || '+(91) 9417200924',
   office:
@@ -70,47 +73,59 @@ export const COMPANY = {
 };
 
 export const HERO_CONTENT = {
-  headline: 'Integrated Safety, Engineering & Industrial Solutions',
-  headlinePrefix: 'Integrated Safety,',
-  headlineHighlight: 'Engineering & Industrial Solutions',
-  headlineLines: ['Integrated Safety,', 'Engineering &', 'Industrial Solutions'],
+  headline: 'Safety Leadership, Training & HSE Assurance',
+  headlinePrefix: 'Safety Leadership,',
+  headlineHighlight: 'Training & HSE Assurance',
+  headlineLines: ['Safety Leadership,', 'Training &', 'HSE Assurance'],
   description:
-    'ABRACORE GLOBAL PRIVATE LIMITED is an emerging Indian industrial-solutions company supporting heavy industries through integrated Health, Safety & Environment (HSE), engineering, industrial technology, and project support.',
+    'ABRACORE GLOBAL is a professional consultancy and solutions organisation focused on advancing industrial safety, safety leadership, competency development, operational risk management, and engineering solutions.',
   subDescription:
-    'We bridge the gap between industrial challenges and engineered solutions by combining technical expertise, technology partnerships, and a practical understanding of industrial operations to elevate safety, efficiency, and sustainable value.',
+    'We empower Oil & Gas, Energy, PSU, and heavy-industry organisations to move beyond mere compliance—building competent workforces, resilient safety management systems, and deeply embedded safety cultures.',
   video: asset('videos/hero-refinery-loop.mp4'),
-  image: asset('images/client-showcase/01-petrochemical-refinery-aerial.webp'),
-  imageAlt: 'Aerial view of an illuminated integrated petrochemical refinery and industrial complex',
+  image: asset('images/showcase/refinery-golden-hour.webp'),
+  imageAlt: 'Illuminated integrated petroleum refinery skyline at golden hour',
   commandMetrics: [
     { value: 40, suffix: '+', label: 'Years Petroleum & OISD Leadership' },
-    { value: 4, suffix: '', label: 'Integrated Engineering Verticals' },
-    { value: 9, suffix: '', label: 'Heavy Industry & PSU Sectors' },
-    { value: 24, suffix: '/7', label: 'AI & Telemetry Risk Readiness' },
+    { value: 13, suffix: '', label: 'Specialised HSE & Leadership Training Areas' },
+    { value: 5, suffix: '-Step', label: 'Safety Culture Transformation Model' },
+    { value: 9, suffix: '', label: 'Core Oil & Gas, PSU & Industrial Sectors' },
   ],
   commitments: [
-    'Safety-driven solutions',
-    'Engineering excellence',
-    'Technology-led innovation',
-    'Reliable partnerships',
-    'Customer-focused execution',
+    'Safety leadership & culture',
+    'HSE training & capacity building',
+    'Risk-based safety audits',
+    'Behaviour-based transformation',
+    'OISD & regulatory excellence',
   ],
 };
 
 export const ABOUT_CONTENT = {
   heading: 'About Abracore Global',
   leadStatement:
-    "Established with a clear vision to become a trusted partner in industrial safety, engineering, and technology-driven solutions across India's industrial ecosystem.",
-  pillars: ['Safety.', 'Innovation.', 'Excellence.'],
-  paragraphs: [
-    "We serve India's industrial ecosystem by providing specialised consulting, technical support, engineering solutions, and direct access to advanced industrial technologies.",
-    'Sustainable industrial growth requires a strong safety culture, robust engineering practices, adoption of emerging technologies, and responsible execution.',
-    'Through strategic collaborations with technology providers, engineering organisations, and industry specialists, we bring globally relevant solutions to Indian industries, creating long-term value through professionalism, transparency, and dependable service delivery.',
+    'Building Safer Industries Through Expertise, Innovation and Excellence.',
+  expertiseHeading: 'Core Advisory & Leadership Expertise',
+  expertiseAreas: [
+    'Safety leadership and development of safety culture',
+    'HSE training, capacity building and competency development',
+    'Safety audits, system audits and compliance assessments',
+    'Behaviour-based safety and attitudinal transformation',
+    'Oil & Gas installation safety and operational risk management',
+    'Safety management systems and implementation of best practices',
+    'Leadership workshops for senior management, executives & operational personnel',
   ],
+  pillars: ['Safety.', 'Competence.', 'Excellence.'],
+  paragraphs: [
+    'ABRACORE GLOBAL is a professional consultancy and solutions organisation focused on advancing industrial safety, operational excellence, risk management and engineering solutions.',
+    'A key strength of ABRACORE GLOBAL lies in combining nearly four decades of hands-on petroleum leadership with contemporary approaches to safety management. We believe safety excellence goes beyond compliance with standards and procedures—it requires visible leadership commitment, competent people, proactive risk management and a deeply embedded safety culture.',
+    'We partner with organisations across Oil & Gas, Petroleum, Energy, Infrastructure, Manufacturing and allied industrial sectors to identify risks, strengthen systems, develop capabilities and achieve measurable improvements in safety performance.',
+  ],
+  commitmentStatement:
+    'To help organisations move beyond compliance towards a proactive, preventive and sustainable culture of safety, operational excellence and continuous improvement.',
   video: asset('videos/about-engineering-loop.mp4'),
-  image: asset('images/client-showcase/09-diverse-engineers-blueprints-laptop.webp'),
-  imageAlt: 'Multidisciplinary engineering team reviewing plant blueprints and CAD diagnostics',
-  secondaryImage: asset('images/client-showcase/10-south-asian-engineers-technical-drawings.webp'),
-  secondaryAlt: 'Engineering specialists examining structural and process technical drawings on site',
+  image: asset('images/showcase/hse-leadership-workshop.webp'),
+  imageAlt: 'Senior safety leader facilitating an executive HSE leadership and safety culture workshop',
+  secondaryImage: asset('images/showcase/leadership-site-walk.webp'),
+  secondaryAlt: 'Executive leadership conducting a collaborative plant safety walkthrough',
 };
 
 export const LEADERSHIP_CONTENT = {
@@ -122,364 +137,420 @@ export const LEADERSHIP_CONTENT = {
   imageAlt: 'Mr. Ranjan Srivastava, Director of ABRACORE GLOBAL PRIVATE LIMITED',
   highlights: [
     { label: 'Experience', value: 'Nearly 4 Decades in Oil & Gas' },
-    { label: 'Former Role', value: 'Director – Marketing Operations, OISD' },
-    { label: 'Background', value: 'Mechanical Engineering & IOCL Leadership' },
-    { label: 'Certification', value: 'Certified Safety Auditor' },
+    { label: 'Former Role', value: 'Senior Leadership at IOCL & OISD' },
+    { label: 'Credentials', value: 'Mechanical Engg. & Certified Auditor' },
+    { label: 'Core Focus', value: 'Safety Culture, Training & Governance' },
   ],
   keyStrengths: [
-    'Oil & Gas',
-    'Industrial Safety',
-    'Risk Management',
-    'Safety Governance',
-    'Regulatory Compliance',
-    'Strategic Partnerships',
+    'Safety Culture Development & Transformation',
+    'HSE Leadership & Organisational Excellence',
+    'Safety Audits & Management System Assessments',
+    'Training, Capacity Building & Competency',
+    'Internal Auditor Training & Development',
+    'Oil & Gas Installation Safety',
+    'Risk Assessment & Incident Prevention',
+    'Regulatory Compliance & Safety Governance',
+    'Behaviour-Based Safety & Workforce Engagement',
   ],
   paragraphs: [
-    "Mr. Ranjan Srivastava is an accomplished Oil & Gas industry leader and Mechanical Engineering graduate with nearly four decades of distinguished experience in India's petroleum sector. He has held senior leadership positions at Indian Oil Corporation Limited (IOCL) and the Oil Industry Safety Directorate (OISD), contributing significantly to operational excellence, industrial safety and industry-wide safety initiatives.",
-    'During his illustrious career, he held key responsibilities, including Director – Marketing Operations at OISD. His professional expertise spans Marketing Operations, Industrial Safety, Risk Management, Safety Governance, Regulatory Compliance and Organisational Excellence.',
-    'He has been closely associated with initiatives aimed at strengthening the safety ecosystem of the Oil & Gas industry, fostering a proactive safety culture, enhancing operational standards and developing institutional capabilities. A Certified Auditor, he brings extensive experience in safety assessments, audits, regulatory frameworks and stakeholder engagement.',
-    'His long-standing association with industry leaders, regulatory institutions and senior management has equipped him with a comprehensive understanding of the strategic, operational and technological challenges facing the energy and industrial sectors.',
-    "At ABRACORE GLOBAL PRIVATE LIMITED, Mr. Srivastava is spearheading the company's strategic vision to emerge as a leading provider of integrated industrial safety solutions, advanced safety technologies and innovative risk-management systems. He is focused on building strategic global partnerships, leveraging emerging technologies and delivering innovative solutions that enable safer, smarter and sustainable industrial operations.",
+    'Ranjan Srivastava is a distinguished Oil & Gas industry professional and safety leader with nearly four decades of rich and diverse experience in the Indian petroleum sector, having served in senior leadership positions at Indian Oil Corporation Limited (IOCL) and the Oil Industry Safety Directorate (OISD) (including Director – Marketing Operations).',
+    'An engineering graduate in Mechanical Engineering and Certified Safety Auditor, he brings deep expertise in industrial safety management, operational risk management, safety leadership, regulatory compliance and safety governance frameworks across petroleum installations.',
+    'Throughout his career, he has been actively involved in executive workshops, internal auditor development, safety assessments and leadership programmes designed to build right safety mindsets, operational discipline and institutional capabilities across IndianOil, PSU peers and industrial enterprises.',
+    'At ABRACORE GLOBAL, he brings together nearly 40 years of practical industry insight to help organisations strengthen safety management systems, develop competent workforces and build sustainable, ownership-driven safety cultures.',
   ],
   philosophy:
-    'His leadership philosophy is anchored in integrity, professional excellence, innovation and an unwavering commitment to safety.',
+    'Safety is not merely about compliance; it is about leadership, competence, ownership and a commitment shared by everyone in the organisation.',
 };
 
 export const PHILOSOPHY_BANNER = {
-  headline: 'Safety. Innovation. Excellence.',
+  headline: 'Advancing Safety. Strengthening Competence. Enabling Excellence.',
   subCopy:
-    'Three fundamental principles guiding every audit, engineering coordination mandate, technology integration, and partner engagement.',
-  image: asset('images/client-showcase/08-oilfield-technician-drilling-rigs-dusk.webp'),
-  imageAlt: 'Oilfield safety specialist overlooking industrial drilling rigs at dusk',
+    'Empowering industries through leadership coaching, behaviour-based safety transformation, independent HSE assurance, and integrated solutions.',
+  image: asset('images/showcase/oilfield-safety-dusk.webp'),
+  imageAlt: 'Oilfield safety specialist reviewing digital compliance controls at dusk',
 };
 
 export const BUSINESS_VERTICALS: BusinessVertical[] = [
   {
-    id: 'vertical-hse',
+    id: 'vertical-training',
     index: '01',
     letter: 'A',
-    shortLabel: 'HSE & Safety Consulting',
-    title: 'HSE & Safety Consulting',
-    standardFocus: 'OISD, ISO 45001 & Process Safety Management',
+    shortLabel: 'Training & Capacity Building',
+    title: 'Training & Capacity Building',
+    tagline: 'Developing Competent People. Strengthening Safety Leadership. Creating Safer Workplaces.',
+    standardFocus: 'Executive Workshops • Auditor Training • Frontline Competency',
     summary:
-      'Supporting industries in strengthening safety management systems, improving safety culture, and achieving operational excellence.',
+      'ABRACORE GLOBAL provides specialised training and capacity-building programmes built around practical petroleum industry experience, applicable safety standards, and real operational challenges—customised for board members, senior management, executives, safety professionals, supervisors, contractors and frontline personnel.',
+    approachNote:
+      'Interactive learning, practical case studies, group exercises, and real-life industrial experiences designed to build the right safety mindset and leadership behaviour.',
     services: [
-      'Industrial safety audits and assessments',
-      'Safety culture improvement programmes',
-      'Process safety management support',
-      'Fire and industrial safety systems',
-      'HSE training and capacity building',
-      'Safety management system development',
-      'Risk assessment and hazard identification',
-      'Compliance and safety performance evaluation',
+      'HSE Leadership and Safety Leadership Development',
+      'Safety Culture and Behaviour-Based Safety',
+      'Safety Management Systems and Implementation',
+      'Internal Safety Auditor Training',
+      'HSE Auditing Skills and Audit Techniques',
+      'Process Safety Management (PSM)',
+      'Risk Assessment and Hazard Identification',
+      'Permit to Work and Job Safety Analysis',
+      'Fire and Industrial Emergency Management',
+      'Contractor Safety Management',
+      'Road and Transportation Safety',
+      'Incident Investigation and Root Cause Analysis',
+      'Safety Induction and Workforce Awareness',
     ],
-    image: asset('images/client-showcase/05-safety-engineer-gas-flange-inspection.webp'),
-    imageAlt: 'Safety engineer conducting handheld gas leak detection on a high-pressure flange',
+    image: asset('images/showcase/hse-leadership-workshop.webp'),
+    imageAlt: 'Executive HSE leadership and safety culture training workshop in progress',
     accentHex: '#10B981',
     accentName: 'emerald',
     gallery: [
       {
-        label: 'Flange & Gas Integrity Audit',
-        image: asset('images/client-showcase/05-safety-engineer-gas-flange-inspection.webp'),
-        alt: 'Safety engineer conducting handheld gas leak detection on a high-pressure flange',
+        label: 'HSE Leadership Workshop',
+        image: asset('images/showcase/hse-leadership-workshop.webp'),
+        alt: 'Senior safety leader guiding executives during an interactive HSE leadership workshop',
       },
       {
-        label: 'Field HSE Coordination',
-        image: asset('images/client-showcase/07-field-engineers-tablet-radio.webp'),
-        alt: 'Field safety engineers coordinating digital audit checklists via rugged tablet and radio',
+        label: 'Internal Auditor Training',
+        image: asset('images/showcase/internal-auditor-training.webp'),
+        alt: 'Cross-functional safety professionals participating in internal auditor training',
       },
       {
-        label: 'Night-Shift Safety Inspection',
-        image: asset('images/client-showcase/18-night-shift-safety-inspector-walkway.webp'),
-        alt: 'Night-shift safety inspector conducting plant walkway compliance patrol',
+        label: 'Frontline Toolbox Talk',
+        image: asset('images/showcase/toolbox-talk-frontline.webp'),
+        alt: 'Safety supervisor leading an interactive frontline toolbox talk and JSA briefing',
+      },
+      {
+        label: 'Fire & Emergency Drill',
+        image: asset('images/showcase/fire-emergency-drill.webp'),
+        alt: 'Industrial firefighting crew executing emergency response drill on plant tarmac',
+      },
+      {
+        label: 'Permit-to-Work Briefing',
+        image: asset('images/showcase/permit-to-work-briefing.webp'),
+        alt: 'Engineers reviewing Permit-to-Work and hazard isolation checklist beside process piping',
+      },
+      {
+        label: 'Contractor Safety Induction',
+        image: asset('images/showcase/contractor-safety-induction.webp'),
+        alt: 'Site safety induction briefing for industrial contractors before plant entry',
       },
     ],
   },
   {
-    id: 'vertical-epc',
+    id: 'vertical-culture',
     index: '02',
     letter: 'B',
-    shortLabel: 'Engineering & EPC',
-    title: 'Engineering & EPC Solutions',
+    shortLabel: 'Safety Culture Transformation',
+    title: 'Safety Culture Assessment & Transformation',
+    tagline: 'Transforming Safety from a Compliance Requirement into an Organisational Value.',
+    standardFocus: 'Assess • Analyse • Improve • Transform • Monitor',
     summary:
-      'Facilitating engineering and project-related solutions through technical expertise, strategic partnerships, and professional project support.',
-    standardFocus: 'Multidisciplinary EPC & Project Coordination',
+      'A strong safety culture is fundamental to achieving sustainable operational excellence. ABRACORE GLOBAL helps organisations evaluate, strengthen and transform their safety culture through structured assessment, leadership engagement and targeted behavioural interventions.',
+    approachNote:
+      'Our 5-step transformation methodology—Assess, Analyse, Improve, Transform, Monitor—builds a proactive safety culture where every individual understands, owns and contributes to workplace safety.',
     services: [
-      'Engineering consultancy and project support',
-      'Industrial infrastructure solutions',
-      'Project management and technical coordination',
-      'Engineering and procurement support',
-      'EPC partnerships and execution support',
-      'Industrial project development',
+      'Safety Culture Assessment and Maturity Evaluation',
+      'Safety Climate Surveys and Employee Perception Studies',
+      'Leadership Commitment and Safety Ownership Assessment',
+      'Behaviour-Based Safety (BBS) Programmes',
+      'Identification of Organisational and Attitudinal Gaps',
+      'Safety Culture Improvement Roadmaps',
+      'Workforce Engagement and Safety Communication',
+      'Development of Safety Performance Indicators',
+      'Safety Culture Monitoring and Periodic Reviews',
     ],
-    image: asset('images/client-showcase/06-engineers-inspecting-pipeline-valve.webp'),
-    imageAlt: 'Process engineers inspecting mainline industrial pipeline valve assemblies',
+    image: asset('images/showcase/behaviour-based-safety-dialogue.webp'),
+    imageAlt: 'Behaviour-based safety dialogue between safety leader and plant technician',
     accentHex: '#F59E0B',
     accentName: 'amber',
     gallery: [
       {
-        label: 'Pipeline & Valve Engineering',
-        image: asset('images/client-showcase/06-engineers-inspecting-pipeline-valve.webp'),
-        alt: 'Process engineers inspecting mainline industrial pipeline valve assemblies',
+        label: 'Behaviour-Based Safety Dialogue',
+        image: asset('images/showcase/behaviour-based-safety-dialogue.webp'),
+        alt: 'Behaviour-based safety coaching conversation on industrial plant catwalk',
       },
       {
-        label: 'Blueprint & CAD Review',
-        image: asset('images/client-showcase/09-diverse-engineers-blueprints-laptop.webp'),
-        alt: 'Multidisciplinary engineering team reviewing plant blueprints and CAD diagnostics',
+        label: 'Leadership Site Walk',
+        image: asset('images/showcase/leadership-site-walk.webp'),
+        alt: 'Executive leadership team engaging frontline operators during a safety culture walk',
       },
       {
-        label: 'Technical Drawings & Control',
-        image: asset('images/client-showcase/10-south-asian-engineers-technical-drawings.webp'),
-        alt: 'Engineering specialists examining structural and process technical drawings on site',
+        label: 'Safety Climate Survey Group',
+        image: asset('images/showcase/safety-culture-survey-group.webp'),
+        alt: 'Employee perception study and safety climate focus group session',
       },
     ],
   },
   {
-    id: 'vertical-digital',
+    id: 'vertical-audits',
     index: '03',
     letter: 'C',
-    shortLabel: 'Safety Tech & Digitalisation',
-    title: 'Safety Technology & Digitalisation',
-    standardFocus: 'AI Risk Telemetry, IoT & UAV Inspection',
+    shortLabel: 'Safety Audits & HSE Assurance',
+    title: 'Safety Audits & HSE Assurance',
+    tagline: 'Independent Assessment. Practical Insights. Measurable Improvement.',
+    standardFocus: 'OISD • PSU Oil & Gas • EPC & Storage Assurance',
     summary:
-      'Recognising technology as a key enabler of safer and smarter industrial operations through continuous real-time risk monitoring and autonomous inspection.',
+      'Comprehensive HSE auditing and safety assurance services built for IndianOil, BPCL, HPCL, GAIL, ONGC, private oil companies and EPC organisations—going beyond identifying non-conformities to evaluate system effectiveness, uncover organisational weaknesses and deliver practical corrective roadmaps.',
+    approachNote:
+      'Risk-based auditing, objective assessment, meaningful recommendations and structured CAPA follow-up to drive measurable continuous improvement.',
     services: [
-      'AI-enabled safety monitoring',
-      'IoT-based industrial safety solutions',
-      'Smart surveillance and monitoring systems',
-      'Drone-based industrial inspection solutions',
-      'Digital safety management systems',
-      'Real-time risk monitoring technologies',
-      'Advanced industrial safety solutions',
+      'Comprehensive HSE Management System Audits',
+      'Safety Audits of Oil & Gas Installations',
+      'Petroleum Storage and Distribution Facility Audits',
+      'Fire and Industrial Safety Audits',
+      'Process Safety and Operational Safety Reviews',
+      'Contractor Safety Audits',
+      'Compliance and Regulatory Gap Assessments',
+      'Emergency Preparedness and Response Audits',
+      'Permit to Work System Audits',
+      'Internal Auditor Training and Development',
+      'Corrective and Preventive Action (CAPA) Monitoring',
     ],
-    image: asset('images/client-showcase/21-ai-ppe-compliance-monitoring.webp'),
-    imageAlt: 'AI computer-vision PPE compliance monitoring dashboard over industrial plant floor',
+    image: asset('images/showcase/audit-flange-inspection.webp'),
+    imageAlt: 'Certified safety auditor performing flange integrity and gas safety audit',
     accentHex: '#06B6D4',
     accentName: 'cyan',
     gallery: [
       {
-        label: 'AI PPE Compliance Vision',
-        image: asset('images/client-showcase/21-ai-ppe-compliance-monitoring.webp'),
-        alt: 'AI computer-vision PPE compliance monitoring dashboard over industrial plant floor',
+        label: 'Installation Safety Audit',
+        image: asset('images/showcase/audit-flange-inspection.webp'),
+        alt: 'Safety auditor inspecting high-pressure process flange with portable detector',
       },
       {
-        label: 'Control Room Telemetry',
-        image: asset('images/client-showcase/16-plant-operators-control-room.webp'),
-        alt: 'Plant operators monitoring live telemetry and distributed control room displays',
+        label: 'Pipeline & Valve Audit',
+        image: asset('images/showcase/pipeline-valve-audit.webp'),
+        alt: 'Auditors verifying pipeline valve compliance against digital checklist',
       },
       {
-        label: 'Overhead Smart Surveillance',
-        image: asset('images/client-showcase/17-technicians-pipework-overhead-cctv.webp'),
-        alt: 'Plant technicians working beneath industrial pipework with overhead AI CCTV monitoring',
+        label: 'Field Document & Gap Review',
+        image: asset('images/showcase/outdoor-site-table-audit.webp'),
+        alt: 'On-site HSE compliance documentation and piping schematic audit',
+      },
+      {
+        label: 'Incident & RCA Review',
+        image: asset('images/showcase/incident-investigation-review.webp'),
+        alt: 'Root cause analysis and mechanical integrity review in workshop',
+      },
+      {
+        label: 'Night-Shift Safety Patrol',
+        image: asset('images/showcase/night-shift-safety-walkway.webp'),
+        alt: 'Night-shift safety assurance walkthrough across illuminated process unit',
       },
     ],
   },
   {
-    id: 'vertical-products',
+    id: 'vertical-solutions',
     index: '04',
     letter: 'D',
-    shortLabel: 'Products & Representation',
-    title: 'Industrial Products & Technology Representation',
-    standardFocus: 'Certified Fire, Gas & Process Hardware OEMs',
+    shortLabel: 'Engineering & Safety Tech',
+    title: 'Engineering Solutions, Safety Tech & OEM Systems',
+    tagline: 'Supporting Safe Operations Through Engineering, AI/IoT Telemetry & Certified Hardware.',
+    standardFocus: 'EPC Support • AI Risk Monitoring • Fire & Gas Systems',
     summary:
-      'Connecting industries with innovative products and specialised technologies from reputed domestic and international manufacturers.',
+      'Complementing our core advisory, training and audit practice, ABRACORE GLOBAL facilitates multidisciplinary engineering support, AI/IoT safety digitalisation, and certified fire and gas detection technologies through strategic global OEM partnerships.',
     services: [
-      'Industrial safety equipment',
-      'Fire detection and protection technologies',
-      'Gas detection and monitoring systems',
-      'Specialised industrial products',
-      'Global technology partnerships',
-      'Product sourcing and technical representation',
+      'Engineering consultancy & EPC execution support',
+      'AI-enabled PPE & real-time risk monitoring',
+      'IoT-based industrial safety & telemetry systems',
+      'Drone-based industrial inspection solutions',
+      'Digital safety management systems',
+      'Fire detection, protection & gas monitoring OEMs',
+      'Road & transportation safety systems',
+      'Global technology sourcing & representation',
     ],
-    image: asset('images/client-showcase/13-studio-flameproof-gas-detector.webp'),
-    imageAlt: 'ATEX and IECEx flameproof industrial gas detector unit in studio view',
+    image: asset('images/showcase/control-room-assurance.webp'),
+    imageAlt: 'Control room engineers monitoring integrated process safety and telemetry displays',
     accentHex: '#3B82F6',
     accentName: 'indigo',
     gallery: [
       {
-        label: 'Flameproof Gas Detector',
-        image: asset('images/client-showcase/13-studio-flameproof-gas-detector.webp'),
-        alt: 'ATEX and IECEx flameproof industrial gas detector unit in studio view',
+        label: 'Control Room Assurance',
+        image: asset('images/showcase/control-room-assurance.webp'),
+        alt: 'Plant operators reviewing distributed control room safety telemetry',
       },
       {
-        label: 'Gas Transmitter & Beacon',
-        image: asset('images/client-showcase/11-gas-transmitter-red-warning-beacon.webp'),
-        alt: 'Hazardous-area fixed gas transmitter paired with red visual warning beacon',
+        label: 'AI PPE & Risk Monitoring',
+        image: asset('images/showcase/ai-ppe-compliance-monitoring.webp'),
+        alt: 'AI-enabled PPE compliance and hazard monitoring across plant operations',
       },
       {
-        label: 'Rugged Digital Gas Monitor',
-        image: asset('images/client-showcase/12-rugged-digital-gas-monitor.webp'),
-        alt: 'Rugged handheld multi-gas digital detector for field plant operations',
+        label: 'Hazardous Gas Detection',
+        image: asset('images/showcase/gas-detector-beacon-closeup.webp'),
+        alt: 'Fixed industrial gas transmitter paired with visual warning beacon',
       },
       {
         label: 'Sensor Calibration Lab',
-        image: asset('images/client-showcase/14-lab-engineer-calibrating-sensors.webp'),
-        alt: 'Instrumentation engineer calibrating precision industrial gas sensors in laboratory',
+        image: asset('images/showcase/sensor-calibration-lab.webp'),
+        alt: 'Precision calibration of industrial gas and process safety instrumentation',
       },
     ],
   },
 ];
 
 export const INDUSTRIES_INTRO =
-  'ABRACORE GLOBAL delivers specialised solutions across a wide spectrum of industrial sectors, understanding sector-specific challenges and aligning every intervention with operational requirements, safety expectations, and business objectives.';
+  'ABRACORE GLOBAL partners with PSU leaders—including IndianOil, BPCL, HPCL, GAIL, and ONGC—alongside private energy, EPC, and manufacturing enterprises to elevate safety leadership, workforce competence, and regulatory assurance.';
 
 export const INDUSTRIES: IndustrySector[] = [
   {
     id: 'oil-gas',
     name: 'Oil & Gas',
-    context: 'Upstream, midstream & terminal integrity',
-    focusArea: 'OISD-STD & Offshore Asset Integrity',
-    previewImage: asset('images/client-showcase/04-offshore-oil-gas-platform-dawn.webp'),
+    context: 'Upstream, midstream & installation safety leadership',
+    focusArea: 'OISD-STD Audits, Culture & Operational Risk',
+    previewImage: asset('images/showcase/offshore-platform-dawn.webp'),
     previewAlt: 'Offshore oil and gas production platform illuminated at dawn',
   },
   {
     id: 'refineries',
     name: 'Petroleum Refineries',
-    context: 'Turnaround safety, PSM & hazard containment',
-    focusArea: 'HAZOP, SIL & Fire Protection Engineering',
-    previewImage: asset('images/client-showcase/02-sunset-oil-refinery-skyline.webp'),
+    context: 'Turnaround safety, PSM & executive leadership workshops',
+    focusArea: 'HAZOP, Safety Culture & Fire Protection Audits',
+    previewImage: asset('images/showcase/refinery-golden-hour.webp'),
     previewAlt: 'Petroleum refinery distillation towers and piping skyline at sunset',
   },
   {
     id: 'petrochemicals',
     name: 'Petrochemicals',
-    context: 'High-pressure process monitoring & gas detection',
-    focusArea: 'Continuous Toxic & Flammable Gas Detection',
-    previewImage: asset('images/client-showcase/01-petrochemical-refinery-aerial.webp'),
-    previewAlt: 'Aerial view of an integrated petrochemical complex and tank farm',
+    context: 'Process safety management, PTW & workforce competency',
+    focusArea: 'PSM Audits, RCA & Gas Risk Governance',
+    previewImage: asset('images/showcase/permit-to-work-briefing.webp'),
+    previewAlt: 'Petrochemical plant engineers conducting Permit-to-Work safety briefing',
   },
   {
     id: 'fertilisers',
     name: 'Fertilisers and Chemicals',
     context: 'Hazardous material handling & emergency readiness',
-    focusArea: 'MSIHC Compliance & Containment Audits',
-    previewImage: asset('images/client-showcase/11-gas-transmitter-red-warning-beacon.webp'),
-    previewAlt: 'Industrial chemical plant gas transmitter and emergency warning beacon',
+    focusArea: 'MSIHC Compliance, Drills & Containment Audits',
+    previewImage: asset('images/showcase/fire-emergency-drill.webp'),
+    previewAlt: 'Industrial chemical plant emergency fire response drill',
   },
   {
     id: 'power',
     name: 'Power Generation',
-    context: 'Thermal, captive & utility grid infrastructure',
-    focusArea: 'NFPA 850 Fire Protection & Grid Instrumentation',
-    previewImage: asset('images/client-showcase/03-industrial-plant-turnaround.webp'),
-    previewAlt: 'Large-scale power and industrial plant turnaround maintenance operations',
+    context: 'Thermal, captive & utility grid safety assurance',
+    focusArea: 'Fire Safety Audits, BBS & Contractor Training',
+    previewImage: asset('images/showcase/industrial-plant-turnaround.webp'),
+    previewAlt: 'Large-scale power and industrial plant turnaround operations',
   },
   {
     id: 'steel',
     name: 'Steel and Metals',
-    context: 'High-temperature plant safety & heavy EPC support',
-    focusArea: 'Molten Metal Hazard Control & PPE Governance',
-    previewImage: asset('images/client-showcase/18-night-shift-safety-inspector-walkway.webp'),
-    previewAlt: 'Night-shift safety inspector overseeing heavy steel and plant operations',
+    context: 'High-temperature plant safety & behavioural transformation',
+    focusArea: 'Shift Safety Assurance & Leadership Coaching',
+    previewImage: asset('images/showcase/night-shift-safety-walkway.webp'),
+    previewAlt: 'Night-shift safety inspector overseeing heavy plant walkway operations',
   },
   {
     id: 'manufacturing',
     name: 'Industrial Manufacturing',
-    context: 'Plant compliance, automation & HSE systems',
-    focusArea: 'ISO 45001 SMS & Machine Safety Automation',
-    previewImage: asset('images/client-showcase/15-factory-engineers-robotic-arms.webp'),
-    previewAlt: 'Manufacturing engineers supervising automated industrial robotic assembly lines',
+    context: 'ISO 45001 SMS, BBS & supervisor competency',
+    focusArea: 'Safety Climate Surveys & Automation Safety',
+    previewImage: asset('images/showcase/smart-factory-operations.webp'),
+    previewAlt: 'Manufacturing safety leaders reviewing automated assembly compliance',
   },
   {
     id: 'infrastructure',
     name: 'Infrastructure and EPC',
-    context: 'Project coordination, engineering & site safety',
-    focusArea: 'Multidisciplinary EPC Site Safety Controls',
-    previewImage: asset('images/client-showcase/10-south-asian-engineers-technical-drawings.webp'),
-    previewAlt: 'EPC engineering leads reviewing structural schematics on site',
+    context: 'Contractor safety induction, PTW & site assurance',
+    focusArea: 'Contractor Safety Audits & Project HSE Governance',
+    previewImage: asset('images/showcase/contractor-safety-induction.webp'),
+    previewAlt: 'EPC contractor safety induction and site entry briefing',
   },
   {
     id: 'psu',
     name: 'Government and Public Sector Undertakings',
-    context: 'Compliant procurement, governance & national assets',
-    focusArea: 'Statutory Audits & OEM Technical Representation',
-    previewImage: asset('images/client-showcase/16-plant-operators-control-room.webp'),
-    previewAlt: 'Centralized control room engineers monitoring national industrial infrastructure',
+    context: 'IOCL, BPCL, HPCL, GAIL, ONGC & statutory governance',
+    focusArea: 'Independent OISD Audits & Internal Auditor Training',
+    previewImage: asset('images/showcase/control-room-assurance.webp'),
+    previewAlt: 'Centralized control room team monitoring national industrial infrastructure',
   },
 ];
 
 export const APPROACH_INTRO =
-  'At ABRACORE GLOBAL, every industrial challenge requires a practical, reliable, and technology-oriented solution built on five disciplined pillars.';
+  'Our structured five-stage methodology transforms safety from rule-bound compliance into measurable leadership ownership, competent execution, and lasting cultural change.';
 
 export const APPROACH_STEPS: ApproachStep[] = [
   {
     step: '01',
-    title: 'Understand',
-    description: 'Identify customer requirements and operational challenges.',
-    deliverable: 'Site Discovery & Operational Baseline',
+    title: 'Assess',
+    description:
+      'Evaluate the prevailing safety culture, systems and risks through surveys, interviews, site observations and document reviews.',
+    deliverable: 'Safety Climate & System Maturity Baseline',
   },
   {
     step: '02',
-    title: 'Assess',
-    description: 'Evaluate technical, safety and operational requirements.',
-    deliverable: 'Gap Audit, Risk Matrix & Feasibility Brief',
+    title: 'Analyse',
+    description:
+      'Identify organisational and attitudinal gaps across leadership commitment, management systems, behaviours and communication.',
+    deliverable: 'Risk Matrix & Behavioural Gap Diagnostics',
   },
   {
     step: '03',
-    title: 'Innovate',
-    description: 'Identify suitable technologies and engineering solutions.',
-    deliverable: 'Solution Architecture & OEM Technology Fit',
+    title: 'Improve',
+    description:
+      'Develop organisation-specific action plans, targeted training curricula, and practical corrective measures.',
+    deliverable: 'Tailored Safety Roadmap & Training Plan',
   },
   {
     step: '04',
-    title: 'Collaborate',
-    description: 'Work with qualified technology partners, specialists and implementation agencies.',
-    deliverable: 'Integrated Partner & EPC Mobilisation',
+    title: 'Transform',
+    description:
+      'Facilitate executive leadership workshops, auditor certification, behaviour-based coaching and workforce engagement.',
+    deliverable: 'Competency Rollout & BBS Transformation',
   },
   {
     step: '05',
-    title: 'Deliver',
-    description: 'Focus on quality, reliability, accountability and customer satisfaction.',
-    deliverable: 'Commissioned Execution & Lifecycle Governance',
+    title: 'Monitor',
+    description:
+      'Measure progress through defined safety performance indicators, CAPA tracking and periodic assurance reviews.',
+    deliverable: 'KPI Governance & Continuous Improvement',
   },
 ];
 
 export const PARTNERSHIPS_CONTENT = {
-  heading: 'Connecting Global Technologies with Indian Industries',
-  backdropImage: asset('images/client-showcase/19-corporate-team-boardroom-dubai-skyline.webp'),
-  backdropAlt: 'International executive team collaborating in glass boardroom overlooking skyline',
-  spotlightImage: asset('images/client-showcase/20-executives-handshake-3d-turbine.webp'),
-  spotlightAlt: 'Global technology partners sealing industrial turbine and engineering alliance',
+  heading: 'Connecting Global Safety Expertise & Technologies with Indian Industries',
+  backdropImage: asset('images/showcase/corporate-boardroom-skyline.webp'),
+  backdropAlt: 'International executive team collaborating in glass boardroom',
+  spotlightImage: asset('images/showcase/partnership-handshake-office.webp'),
+  spotlightAlt: 'Global safety and industrial partners sealing strategic collaboration',
   paragraphs: [
-    'The future of industrial development will be shaped by innovation, digitalisation, and advanced technologies.',
-    'ABRACORE GLOBAL establishes strategic associations with international technology companies, specialised solution providers, and engineering organisations to facilitate the introduction and deployment of globally relevant technologies in the Indian industrial sector.',
-    'We build partnerships anchored in technical excellence, mutual trust, and long-term business opportunities.',
+    'Sustainable safety performance is accelerated when proven global practices meet deep Indian sector insight.',
+    'ABRACORE GLOBAL establishes strategic collaborations with international safety specialists, training bodies, technology providers and engineering organisations to bring world-class frameworks and innovations to India.',
+    'We build partnerships anchored in technical excellence, mutual trust, and measurable impact across Oil & Gas, Energy, PSU and industrial ecosystems.',
   ],
   corridors: [
     {
       id: 'europe',
       region: 'Europe / DACH',
       hubCity: 'Frankfurt & Zurich',
-      focus: 'Process Safety Instrumentation & SIL Systems',
+      focus: 'Process Safety Governance & SIL Frameworks',
       transferDetail:
-        'Bringing ATEX/IECEx-certified process safety instrumentation, hazard containment engineering, and European audit methodologies to Indian refineries and chemical complexes.',
+        'Bringing European process safety auditing methodologies, ATEX/IECEx assurance standards, and hazard containment frameworks to Indian refineries and chemical complexes.',
       coords: { x: 486, y: 122 },
     },
     {
       id: 'north-america',
       region: 'North America',
       hubCity: 'Houston & Calgary',
-      focus: 'AI/IoT Risk Analytics & Gas Detection OEMs',
+      focus: 'Behaviour-Based Safety & AI Risk Analytics',
       transferDetail:
-        'Connecting North American predictive safety analytics, real-time telemetry platforms, and continuous gas detection hardware into upstream, midstream, and petrochemical facilities.',
+        'Connecting proven Behaviour-Based Safety (BBS) methodologies, predictive safety telemetry, and continuous gas monitoring technologies into upstream and petrochemical facilities.',
       coords: { x: 212, y: 168 },
     },
     {
       id: 'east-asia',
       region: 'East Asia',
       hubCity: 'Tokyo & Seoul',
-      focus: 'Autonomous Inspection & Industrial Robotics',
+      focus: 'Operational Discipline & Autonomous Inspection',
       transferDetail:
-        'Deploying high-precision drone inspection workflows, thermal monitoring cameras, and automated plant surveillance for zero-downtime asset integrity.',
+        'Integrating high-reliability operational discipline frameworks, drone inspection workflows, and smart surveillance into zero-downtime plant assurance.',
       coords: { x: 778, y: 162 },
     },
     {
       id: 'middle-east',
       region: 'Middle East',
       hubCity: 'Abu Dhabi & Jubail',
-      focus: 'Refinery Turnaround & EPC Alliances',
+      focus: 'Petroleum Installation Audits & Turnaround Safety',
       transferDetail:
-        'Sharing large-scale refinery shutdown safety practices, fire protection engineering, and EPC execution frameworks across joint energy infrastructure corridors.',
+        'Sharing large-scale refinery shutdown safety leadership, contractor safety governance, and OISD-aligned assurance frameworks across joint energy corridors.',
       coords: { x: 562, y: 196 },
     },
   ] as PartnershipCorridor[],
@@ -487,28 +558,34 @@ export const PARTNERSHIPS_CONTENT = {
 
 export const DIFFERENTIATORS: Differentiator[] = [
   {
+    title: 'Safety Leadership Pedigree',
+    description:
+      'Led by nearly four decades of IOCL and OISD petroleum safety leadership, bringing boardroom-to-shopfloor credibility.',
+  },
+  {
+    title: 'Culture Beyond Compliance',
+    description:
+      'Moving organisations beyond tick-box compliance towards visible leadership commitment and workforce ownership.',
+  },
+  {
+    title: 'Application-Oriented Training',
+    description:
+      'Interactive case studies, workshops, and auditor programmes customised from board members to frontline contractors.',
+  },
+  {
+    title: 'Risk-Based HSE Assurance',
+    description:
+      'Objective audits that uncover systemic root causes and deliver practical, measurable corrective roadmaps.',
+  },
+  {
     title: 'Integrated Solutions',
-    description: 'A comprehensive approach to safety, engineering and industrial requirements.',
-  },
-  {
-    title: 'Technology Orientation',
-    description: 'Focus on innovative and emerging industrial technologies.',
-  },
-  {
-    title: 'Industry Understanding',
-    description: 'Solutions designed around the practical needs of industrial operations.',
-  },
-  {
-    title: 'Strategic Partnerships',
-    description: 'Collaboration with specialised domestic and international technology providers.',
+    description:
+      'Seamlessly uniting safety consulting, culture transformation, audits, engineering support, and modern safety tech.',
   },
   {
     title: 'Professional Governance',
-    description: 'Commitment to transparency, accountability and ethical business practices.',
-  },
-  {
-    title: 'Customer Focus',
-    description: 'Long-term relationships built on reliability and mutual trust.',
+    description:
+      'Unwavering commitment to integrity, transparency, accountability, and sustainable long-term client partnerships.',
   },
 ];
 
@@ -516,20 +593,22 @@ export const VISION_MISSION = {
   vision: {
     label: 'Our Vision',
     statement:
-      'To emerge as a trusted and recognised provider of integrated industrial safety, engineering and technology solutions, contributing to safer, smarter and sustainable industrial growth.',
+      'To help organisations move beyond compliance towards a proactive, preventive and sustainable culture of safety, operational excellence and continuous improvement.',
   },
   mission: {
     label: 'Our Mission',
     statement:
-      'To deliver value-driven industrial solutions through technical excellence, innovation, strategic partnerships and a steadfast commitment to safety, quality and customer satisfaction.',
+      'To advance industrial safety, strengthen workforce competence, and enable operational excellence through practical leadership coaching, structured culture transformation, independent HSE assurance, and integrated solutions.',
   },
 };
 
 export const INQUIRY_TYPES = [
   'HSE & Safety Consulting',
+  'Training & Capacity Building',
+  'Safety Culture Transformation',
+  'Safety Audits & HSE Assurance',
   'Engineering & EPC',
   'Safety Tech / Digitalisation',
-  'Product Sourcing & OEM Partnership',
   'General Enquiry',
 ] as const;
 
@@ -544,9 +623,9 @@ export interface InquiryPrefill {
 export const QUICK_LINKS = [
   { label: 'Home', href: '/' },
   { label: 'About Us', href: '/about' },
-  { label: 'Our Solutions', href: '/solutions' },
+  { label: 'Training & Solutions', href: '/solutions' },
   { label: 'Industries', href: '/industries' },
-  { label: 'Technology & Innovation', href: '/technology' },
+  { label: 'Safety Tech & Assurance', href: '/technology' },
   { label: 'Global Partnerships', href: '/partnerships' },
   { label: 'Contact Us', href: '/contact' },
 ];

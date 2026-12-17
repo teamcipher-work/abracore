@@ -81,8 +81,8 @@ const FACILITY_ZONES: FacilityZone[] = [
     id: 'products',
     number: '04',
     name: 'Gas & Fire Detection Manifold',
-    verticalTitle: 'D. Industrial Products & Technology Representation',
-    inquiryType: 'Product Sourcing & OEM Partnership',
+    verticalTitle: 'D. Engineering Solutions, Safety Tech & OEM Systems',
+    inquiryType: 'Safety Tech / Digitalisation',
     accentHex: '#3B82F6',
     accentLabel: 'OEM Hardware',
     summary:

@@ -18,32 +18,32 @@ interface PriorityOption {
 
 const PRIORITY_OPTIONS: PriorityOption[] = [
   {
-    id: 'compliance',
-    label: 'Regulatory Compliance & Safety Audits',
-    vertical: 'A. HSE & Safety Consulting',
-    inquiryType: 'HSE & Safety Consulting',
-    frameworks: ['OISD Standards', 'DGFASLI Guidelines', 'ISO 45001', 'Process Safety Management (PSM)'],
+    id: 'training',
+    label: 'Training & Capacity Building Programmes',
+    vertical: 'A. Training & Capacity Building',
+    inquiryType: 'Training & Capacity Building',
+    frameworks: ['HSE Leadership Workshops', 'Internal Safety Auditor Training', 'Permit-to-Work & JSA'],
   },
   {
-    id: 'epc',
-    label: 'Greenfield / Brownfield EPC Support',
-    vertical: 'B. Engineering & EPC Solutions',
-    inquiryType: 'Engineering & EPC',
-    frameworks: ['ASME & API Engineering Codes', 'HAZOP / SIL Verification', 'EPC Project Controls'],
+    id: 'culture',
+    label: 'Safety Culture Assessment & Transformation',
+    vertical: 'B. Safety Culture Assessment & Transformation',
+    inquiryType: 'Safety Culture Transformation',
+    frameworks: ['Safety Climate Surveys', 'Behaviour-Based Safety (BBS)', '5-Step Culture Roadmap'],
   },
   {
-    id: 'monitoring',
-    label: 'AI / IoT & Drone Risk Monitoring',
-    vertical: 'C. Safety Technology & Digitalisation',
+    id: 'audits',
+    label: 'Safety Audits & HSE Assurance',
+    vertical: 'C. Safety Audits & HSE Assurance',
+    inquiryType: 'Safety Audits & HSE Assurance',
+    frameworks: ['OISD Standards', 'Oil & Gas Installation Audits', 'CAPA & Regulatory Gap Review'],
+  },
+  {
+    id: 'tech',
+    label: 'Engineering Support, AI/IoT & Safety Hardware',
+    vertical: 'D. Engineering Solutions, Safety Tech & OEM Systems',
     inquiryType: 'Safety Tech / Digitalisation',
-    frameworks: ['Real-Time Risk Telemetry', 'UAV Visual & Thermal Inspection', 'Digital HSE Management'],
-  },
-  {
-    id: 'sourcing',
-    label: 'Fire & Gas Detection Hardware Sourcing',
-    vertical: 'D. Industrial Products & Technology Representation',
-    inquiryType: 'Product Sourcing & OEM Partnership',
-    frameworks: ['PESO Compliance', 'ATEX / IECEx Hazardous Area Certification', 'NFPA Fire & Gas Standards'],
+    frameworks: ['Real-Time Risk Telemetry', 'EPC Project Support', 'ATEX / IECEx Fire & Gas Systems'],
   },
 ];
 
@@ -74,7 +74,7 @@ interface SolutionConfiguratorProps {
 export function SolutionConfigurator({ onApplyBlueprint }: SolutionConfiguratorProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [selectedSectorId, setSelectedSectorId] = useState<string>(INDUSTRIES[1].id);
-  const [selectedPriorities, setSelectedPriorities] = useState<string[]>(['compliance']);
+  const [selectedPriorities, setSelectedPriorities] = useState<string[]>(['training']);
   const [facilityScale, setFacilityScale] = useState<FacilityScale>('Multi-Site Industrial Complex');
 
   useSectionReveal(sectionRef);

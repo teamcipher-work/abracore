@@ -66,25 +66,14 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, { href: '/', homeAnchor: '#home' })}
-          className="flex h-10 shrink-0 items-center gap-2.5 rounded-sm border border-[#E5A93B]/30 bg-gradient-to-r from-[#0A192F] to-[#0F233C] px-3.5 text-[#FAF8F5] shadow-[0_4px_14px_-4px_rgba(15,35,60,0.45)] transition-all duration-200 hover:border-[#F5C451]/60"
+          className="flex h-11 shrink-0 items-center gap-2.5 rounded-sm border border-[#E5A93B]/35 bg-gradient-to-r from-[#0A192F] to-[#0F233C] px-3 text-[#FAF8F5] shadow-[0_4px_14px_-4px_rgba(15,35,60,0.45)] transition-all duration-200 hover:border-[#F5C451]/65"
           aria-label={COMPANY.name}
         >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 36 36"
-            fill="none"
-            aria-hidden="true"
-            className="shrink-0"
-          >
-            <polygon
-              points="18,2 32,10 32,26 18,34 4,26 4,10"
-              stroke="#C89D3C"
-              strokeWidth="2.2"
-              fill="none"
-            />
-            <polygon points="18,9 26,24 10,24" stroke="#FAF8F5" strokeWidth="1.8" fill="none" />
-          </svg>
+          <img
+            src="/images/logo.jpg"
+            alt={COMPANY.name}
+            className="h-8 w-8 shrink-0 rounded-full bg-white object-cover ring-1 ring-[#F5C451]/60"
+          />
           <span className="font-display text-sm font-bold tracking-tight text-[#FAF8F5]">
             Abracore Global
           </span>

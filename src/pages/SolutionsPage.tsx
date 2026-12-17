@@ -10,10 +10,10 @@ import { BUSINESS_VERTICALS, type InquiryType } from '../data/abracoreContent';
 gsap.registerPlugin(ScrollTrigger);
 
 const VERTICAL_TO_INQUIRY: Record<string, InquiryType> = {
-  'vertical-hse': 'HSE & Safety Consulting',
-  'vertical-epc': 'Engineering & EPC',
-  'vertical-digital': 'Safety Tech / Digitalisation',
-  'vertical-products': 'Product Sourcing & OEM Partnership',
+  'vertical-training': 'Training & Capacity Building',
+  'vertical-culture': 'Safety Culture Transformation',
+  'vertical-audits': 'Safety Audits & HSE Assurance',
+  'vertical-solutions': 'Engineering & EPC',
 };
 
 export function SolutionsPage() {
@@ -40,13 +40,13 @@ export function SolutionsPage() {
   return (
     <MotionConfig reducedMotion="user">
       <SubpageLayout
-        title="Our Solutions — HSE, Engineering, Technology & Products | ABRACORE GLOBAL"
-        description="Explore Abracore Global's four integrated business verticals: HSE & Safety Consulting, Engineering & EPC Solutions, Safety Technology & Digitalisation, and Industrial Products & OEM Representation."
+        title="Training, Safety Culture, Audits & Solutions | ABRACORE GLOBAL"
+        description="Explore Abracore Global's core pillars: Training & Capacity Building, Safety Culture Assessment & Transformation, Safety Audits & HSE Assurance, and Engineering Solutions."
         canonicalPath="/solutions"
         activeNav="/solutions"
-        eyebrow="Our Solutions"
-        heading="Four Integrated Industrial Verticals"
-        subtitle="Comprehensive support spanning HSE compliance, multidisciplinary EPC coordination, AI/IoT safety digitalisation, and certified OEM product representation."
+        eyebrow="Training & Solutions"
+        heading="Training, Safety Culture, Audits & Integrated Solutions"
+        subtitle="Building safety leadership, transforming organisational safety culture, delivering independent HSE assurance, and enabling engineering & safety technology excellence."
       >
         <section className="bg-[#FAF8F5] py-16 sm:py-24">
           <div className="mx-auto max-w-[1440px] space-y-12 px-4 sm:px-6 lg:px-10">
@@ -76,13 +76,21 @@ export function SolutionsPage() {
 
                 <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7 lg:p-10">
                   <div>
-                    <h2 className="font-display text-2xl font-semibold text-[#181A1F] sm:text-3xl">
+                    <h2 className="font-display text-2xl font-bold text-[#181A1F] sm:text-3xl">
                       {vertical.title}
                     </h2>
                     <div className="mt-3 h-[2px] w-12 bg-[#C89D3C]" />
-                    <p className="mt-4 text-base leading-relaxed text-[#3A3F4B]">
+                    <p className="mt-3 text-sm font-semibold text-[#0F233C] sm:text-base">
+                      {vertical.tagline}
+                    </p>
+                    <p className="mt-3 text-base leading-relaxed text-[#3A3F4B]">
                       {vertical.summary}
                     </p>
+                    {vertical.approachNote && (
+                      <p className="mt-3 rounded-sm border border-[#E5E2DC] border-l-4 border-l-[#E5A93B] bg-[#FAF8F5] px-4 py-2.5 text-sm font-medium text-[#0F233C]">
+                        {vertical.approachNote}
+                      </p>
+                    )}
 
                     <h3 className="mt-6 text-xs font-semibold uppercase tracking-wider text-[#0F233C]">
                       Core Capabilities &amp; Deliverables

@@ -6,37 +6,38 @@ import { DIFFERENTIATORS, VISION_MISSION } from '../data/abracoreContent';
 import { useSectionReveal } from '../hooks/useSectionReveal';
 import { SplitText } from './motion/SplitText';
 import { SpotlightCard } from './motion/SpotlightCard';
+import { ScrollHighlightText } from './motion/ScrollHighlightText';
 
 const DIFF_META: Record<string, { icon: LucideIcon; tint: string; iconColor: string }> = {
-  'Integrated Solutions': {
+  'Safety Leadership Pedigree': {
+    icon: ShieldCheck,
+    tint: 'from-[#F5C451]/20 to-[#D4942A]/10 border-[#E5A93B]/35',
+    iconColor: 'text-[#B45309]',
+  },
+  'Culture Beyond Compliance': {
     icon: Layers,
     tint: 'from-[#10B981]/15 to-[#06B6D4]/10 border-[#10B981]/25',
     iconColor: 'text-[#059669]',
   },
-  'Technology Orientation': {
+  'Application-Oriented Training': {
     icon: Cpu,
     tint: 'from-[#06B6D4]/18 to-[#3B82F6]/10 border-[#06B6D4]/30',
     iconColor: 'text-[#0284C7]',
   },
-  'Industry Understanding': {
+  'Risk-Based HSE Assurance': {
     icon: Factory,
     tint: 'from-[#F59E0B]/18 to-[#E5A93B]/10 border-[#F59E0B]/30',
     iconColor: 'text-[#D97706]',
   },
-  'Strategic Partnerships': {
+  'Integrated Solutions': {
     icon: Globe2,
     tint: 'from-[#3B82F6]/18 to-[#06B6D4]/10 border-[#3B82F6]/30',
     iconColor: 'text-[#2563EB]',
   },
   'Professional Governance': {
-    icon: ShieldCheck,
+    icon: Handshake,
     tint: 'from-[#10B981]/15 to-[#0F233C]/10 border-[#10B981]/25',
     iconColor: 'text-[#059669]',
-  },
-  'Customer Focus': {
-    icon: Handshake,
-    tint: 'from-[#F5C451]/20 to-[#D4942A]/10 border-[#E5A93B]/35',
-    iconColor: 'text-[#B45309]',
   },
 };
 
@@ -113,7 +114,11 @@ export function WhyAndVisionSection() {
             </h3>
             <div className="relative mt-3 h-[2px] w-12 bg-gradient-to-r from-[#F5C451] to-[#D4942A]" />
             <p className="relative mt-5 text-base leading-relaxed text-[#D1D9E6] sm:text-lg">
-              {VISION_MISSION.vision.statement}
+              To help organisations move beyond compliance towards a{' '}
+              <ScrollHighlightText tone="cyan">
+                proactive, preventive and sustainable culture of safety
+              </ScrollHighlightText>
+              , operational excellence and continuous improvement.
             </p>
           </div>
 

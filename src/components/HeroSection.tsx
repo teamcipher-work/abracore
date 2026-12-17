@@ -160,7 +160,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#06B6D4]/30 bg-white/[0.06] px-3.5 py-1.5 text-xs font-medium text-[#D1D9E6] backdrop-blur-md"
             >
               <span className="h-2 w-2 rounded-full bg-[#10B981] shadow-[0_0_8px_#10B981]" />
-              <span>Industrial Safety • EPC Engineering • AI &amp; OEM Systems</span>
+              <span>Safety Leadership • HSE Training • Safety Culture • Audits</span>
             </div>
 
             <h1
@@ -264,7 +264,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 />
                 <div className="absolute inset-x-3.5 bottom-3 flex items-center justify-between text-xs">
                   <span className="font-medium text-[#FAF8F5]">
-                    OISD • ISO 45001 • PSM Standards
+                    OISD • Safety Culture • HSE Assurance
                   </span>
                   <span className="font-mono text-[11px] text-[#38BDF8]">PAN-INDIA</span>
                 </div>

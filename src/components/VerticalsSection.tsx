@@ -10,6 +10,7 @@ import { useSectionReveal } from '../hooks/useSectionReveal';
 import { prefersReducedMotion } from '../utils/motion';
 import { PerimeterFillButton } from './PerimeterFillButton';
 import { SplitText } from './motion/SplitText';
+import { ScrollHighlightText } from './motion/ScrollHighlightText';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -115,11 +116,11 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
           <div className="flex w-full flex-col items-center text-center">
             <SplitText
-              text="Our Four Integrated Engineering & Safety Verticals"
+              text="Training, Safety Culture, Audits & Integrated Solutions"
               as="h2"
               splitBy="words"
               align="center"
-              className="font-display text-3xl font-semibold tracking-[-0.025em] text-[#181A1F] sm:text-4xl lg:text-[clamp(1.75rem,2.4vw,2.45rem)] lg:leading-[1.12]"
+              className="font-display text-3xl font-bold tracking-[-0.025em] text-[#181A1F] sm:text-4xl lg:text-[clamp(1.75rem,2.4vw,2.45rem)] lg:leading-[1.12]"
             />
             <div className="reveal-rule mx-auto mt-3 h-[2px] w-16 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9]" />
 
@@ -216,13 +217,26 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
                       </span>
                     </div>
 
-                    <h3 className="mt-5 font-display text-2xl font-semibold tracking-[-0.025em] text-[#181A1F] sm:text-3xl">
+                    <h3 className="mt-5 font-display text-2xl font-bold tracking-[-0.025em] text-[#181A1F] sm:text-3xl">
                       {vertical.letter}. {vertical.title}
                     </h3>
+
+                    <p className="mt-2.5 text-sm font-semibold text-[#0F233C] sm:text-base">
+                      <ScrollHighlightText tone="gold">{vertical.tagline}</ScrollHighlightText>
+                    </p>
 
                     <p className="mt-3 text-base leading-relaxed text-[#3A3F4B]">
                       {vertical.summary}
                     </p>
+
+                    {vertical.approachNote && (
+                      <div
+                        className="mt-4 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-4 py-3 text-xs font-medium leading-relaxed text-[#0F233C] sm:text-sm"
+                        style={{ borderLeftWidth: '3px', borderLeftColor: vertical.accentHex }}
+                      >
+                        {vertical.approachNote}
+                      </div>
+                    )}
 
                     {/* Mobile Inline Photography + Gallery Switcher */}
                     <div className="mt-6 lg:hidden">
@@ -376,8 +390,8 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
 
                 {/* Desktop Showcase Thumbnail Strip for Active Vertical's Client Photos */}
                 {activeVertical.gallery.length > 1 && (
-                  <div className="grid grid-cols-4 gap-2.5">
-                    {activeVertical.gallery.map((item, gIdx) => {
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {activeVertical.gallery.slice(0, 6).map((item, gIdx) => {
                       const isCurrent = gIdx === activeStagePhotoIdx;
                       return (
                         <button

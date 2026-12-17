@@ -47,13 +47,14 @@ interface FormState {
 function mapInquiryTypeToVertical(inquiryType: InquiryType): BusinessVertical {
   switch (inquiryType) {
     case 'HSE & Safety Consulting':
+    case 'Training & Capacity Building':
+    case 'Safety Culture Transformation':
+    case 'Safety Audits & HSE Assurance':
       return 'HSE';
     case 'Engineering & EPC':
       return 'Engineering';
     case 'Safety Tech / Digitalisation':
       return 'Technology';
-    case 'Product Sourcing & OEM Partnership':
-      return 'Products';
     default:
       return 'General Enquiry';
   }
@@ -564,23 +565,11 @@ export function ContactAndFooter({
           <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-6 lg:flex-row lg:items-center">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
               <Link to="/" className="flex shrink-0 items-center gap-3">
-                <svg
-                  width="36"
-                  height="36"
-                  viewBox="0 0 36 36"
-                  fill="none"
-                  aria-hidden="true"
-                  className="shrink-0"
-                >
-                  <polygon
-                    points="18,2 32,10 32,26 18,34 4,26 4,10"
-                    stroke="#C89D3C"
-                    strokeWidth="2"
-                    fill="#0F233C"
-                  />
-                  <polygon points="18,9 26,24 10,24" stroke="#FAF8F5" strokeWidth="1.6" fill="none" />
-                  <circle cx="18" cy="19" r="2" fill="#C89D3C" />
-                </svg>
+                <img
+                  src="/images/logo.jpg"
+                  alt={COMPANY.name}
+                  className="h-11 w-11 shrink-0 rounded-full bg-white object-cover ring-2 ring-[#E5A93B]/65"
+                />
                 <div className="whitespace-nowrap">
                   <div className="font-display text-lg font-bold tracking-tight text-[#FAF8F5]">
                     Abracore Global
