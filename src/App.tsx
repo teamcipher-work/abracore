@@ -12,6 +12,7 @@ import { TrackLeadPage } from './pages/TrackLeadPage';
 import { ClientDashboardPage } from './pages/ClientDashboardPage';
 import { LegalPage } from './pages/LegalPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
 
 const AdminLoginPage = lazy(() =>
   import('./pages/admin/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage })),
@@ -30,7 +31,8 @@ function AdminLoadingFallback() {
 
 export function App() {
   return (
-    <Routes>
+    <>
+      <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="/solutions" element={<SolutionsPage />} />
@@ -79,6 +81,8 @@ export function App() {
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
+    <CookieConsentBanner />
+    </>
   );
 }
 

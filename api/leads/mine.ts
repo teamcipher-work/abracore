@@ -25,7 +25,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     console.error('[api/leads/mine] Firebase Admin init error:', err);
     return res.status(500).json({
       ok: false,
-      error: err instanceof Error ? err.message : 'Server authentication is not configured.',
+      error: 'Authentication service is temporarily unavailable.',
     });
   }
 
@@ -48,7 +48,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       .select(
         'id, reference_code, full_name, company_name, email, business_vertical, subject, message, status, priority, created_at, updated_at',
       )
-      .ilike('email', email)
+      .eq('email', email)
       .order('created_at', { ascending: false })
       .limit(50);
 

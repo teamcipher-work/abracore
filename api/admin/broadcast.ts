@@ -1,4 +1,4 @@
-import type { ApiRequest, ApiResponse } from '../../lib/http.js';
+import { parseJsonBody, type ApiRequest, type ApiResponse } from '../../lib/http.js';
 import { z } from 'zod';
 import { requireAdmin, writeAuditLog } from '../../lib/auth/verifyAdmin.js';
 import { sendBroadcastEmails } from '../../lib/email/mailer.js';
@@ -6,19 +6,23 @@ import { getSupabaseAdmin } from '../../lib/supabase/admin.js';
 
 const HOSTINGER_DAILY_LIMIT = 100;
 
-const BroadcastSchema = z.object({
-  subject: z.string().trim().min(3, 'Subject must be at least 3 characters.').max(180),
-  body: z.string().trim().min(10, 'Message body must be at least 10 characters.').max(10000),
-  recipients: z
-    .array(
-      z.object({
-        email: z.string().trim().email('Invalid recipient email address.').max(160),
-        name: z.string().trim().max(120).optional(),
-      }),
-    )
-    .min(1, 'Select at least one recipient.')
-    .max(HOSTINGER_DAILY_LIMIT, `At most ${HOSTINGER_DAILY_LIMIT} recipients allowed per broadcast.`),
-});
+const BroadcastSchema = z
+  .object({
+    subject: z.string().trim().min(3, 'Subject must be at least 3 characters.').max(180),
+    body: z.string().trim().min(10, 'Message body must be at least 10 characters.').max(10000),
+    recipients: z
+      .array(
+        z
+          .object({
+            email: z.string().trim().email('Invalid recipient email address.').max(160),
+            name: z.string().trim().max(120).optional(),
+          })
+          .strict(),
+      )
+      .min(1, 'Select at least one recipient.')
+      .max(HOSTINGER_DAILY_LIMIT, `At most ${HOSTINGER_DAILY_LIMIT} recipients allowed per broadcast.`),
+  })
+  .strict();
 
 async function getDailyQuotaUsage() {
   const supabase = getSupabaseAdmin();
@@ -74,16 +78,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
 
   if (req.method === 'POST') {
-    let body: unknown = req.body;
-    if (typeof body === 'string') {
-      try {
-        body = JSON.parse(body);
-      } catch {
-        return res.status(400).json({ error: 'Invalid JSON request body.' });
-      }
+    const bodyRes = parseJsonBody(req.body);
+    if (!bodyRes.ok) {
+      return res.status(400).json({ error: bodyRes.error });
     }
 
-    const parsed = BroadcastSchema.safeParse(body);
+    const parsed = BroadcastSchema.safeParse(bodyRes.data);
     if (!parsed.success) {
       return res.status(400).json({
         error: parsed.error.issues[0]?.message || 'Invalid broadcast payload.',

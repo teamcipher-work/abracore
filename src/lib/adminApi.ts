@@ -72,3 +72,21 @@ export async function adminDownloadCsv(url: string, filename: string): Promise<v
   link.remove();
   URL.revokeObjectURL(objectUrl);
 }
+
+export async function checkAdminSession(tokenOverride?: string | null): Promise<boolean> {
+  try {
+    const token = tokenOverride ?? (await getIdToken().catch(() => null));
+    const headers = new Headers();
+    if (token) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+    const response = await fetch('/api/admin/auth/session', {
+      method: 'GET',
+      headers,
+      credentials: 'include',
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}

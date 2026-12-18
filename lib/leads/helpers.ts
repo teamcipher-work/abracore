@@ -80,6 +80,10 @@ export function isValidUuid(id: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
 }
 
+export function escapeLikePattern(value: string): string {
+  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
 /**
  * Applies shared lead query filters onto a Supabase query builder.
  */
@@ -116,7 +120,7 @@ export function applyLeadFilters<T extends { ilike: any; eq: any; gte: any; lte:
     }
   }
   if (filters.search) {
-    const clean = filters.search.replace(/[%_,()]/g, ' ').trim();
+    const clean = filters.search.replace(/[%_,().\\]/g, ' ').trim();
     if (clean.length > 0) {
       q = q.or(
         [

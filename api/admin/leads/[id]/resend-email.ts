@@ -1,4 +1,4 @@
-import type { ApiRequest, ApiResponse } from '../../../../lib/http.js';
+import { parseJsonBody, type ApiRequest, type ApiResponse } from '../../../../lib/http.js';
 import { z } from 'zod';
 import { requireAdmin, writeAuditLog } from '../../../../lib/auth/verifyAdmin.js';
 import { sendAndLogLeadEmails } from '../../../../lib/email/mailer.js';
@@ -6,9 +6,11 @@ import { isValidUuid, parseSingleParam } from '../../../../lib/leads/helpers.js'
 import { getSupabaseAdmin } from '../../../../lib/supabase/admin.js';
 import type { LeadRecord } from '../../../../lib/types.js';
 
-const ResendSchema = z.object({
-  emailType: z.enum(['client_auto_reply', 'admin_alert']),
-});
+const ResendSchema = z
+  .object({
+    emailType: z.enum(['client_auto_reply', 'admin_alert']),
+  })
+  .strict();
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'POST') {
@@ -24,16 +26,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(400).json({ error: 'Invalid lead ID format.' });
   }
 
-  let body: unknown = req.body;
-  if (typeof body === 'string') {
-    try {
-      body = JSON.parse(body);
-    } catch {
-      return res.status(400).json({ error: 'Invalid JSON request body.' });
-    }
+  const bodyRes = parseJsonBody(req.body);
+  if (!bodyRes.ok) {
+    return res.status(400).json({ error: bodyRes.error });
   }
 
-  const parsed = ResendSchema.safeParse(body);
+  const parsed = ResendSchema.safeParse(bodyRes.data);
   if (!parsed.success) {
     return res.status(400).json({ error: 'Specify emailType: client_auto_reply or admin_alert.' });
   }

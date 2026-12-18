@@ -1,6 +1,6 @@
 import type { ApiRequest, ApiResponse } from '../../lib/http.js';
 import { requireAdmin } from '../../lib/auth/verifyAdmin.js';
-import { parseSingleParam } from '../../lib/leads/helpers.js';
+import { escapeLikePattern, parseSingleParam } from '../../lib/leads/helpers.js';
 import { getSupabaseAdmin } from '../../lib/supabase/admin.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
@@ -30,7 +30,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       query = query.eq('action', action);
     }
     if (actorEmail) {
-      query = query.ilike('actor_email', `%${actorEmail}%`);
+      query = query.ilike('actor_email', `%${escapeLikePattern(actorEmail)}%`);
     }
 
     const { data, count, error } = await query

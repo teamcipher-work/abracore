@@ -35,6 +35,30 @@ interface ContactAndFooterProps {
   sourcePage?: string;
 }
 
+const TURNSTILE_SITE_KEY = (
+  import.meta.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
+  import.meta.env.VITE_TURNSTILE_SITE_KEY ||
+  ''
+).trim();
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string;
+          callback: (token: string) => void;
+          'expired-callback'?: () => void;
+          'error-callback'?: () => void;
+        },
+      ) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId: string) => void;
+    };
+  }
+}
+
 interface FormState {
   name: string;
   organisation: string;
@@ -69,6 +93,8 @@ export function ContactAndFooter({
 }: ContactAndFooterProps) {
   const contactSectionRef = useRef<HTMLElement>(null);
   const formStartedAtRef = useRef<number>(Date.now());
+  const turnstileContainerRef = useRef<HTMLDivElement>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
   const { pathname } = useLocation();
 
   const [form, setForm] = useState<FormState>({
@@ -84,6 +110,7 @@ export function ContactAndFooter({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string>('');
   const [authEmail, setAuthEmail] = useState<string | null>(null);
   const [authChecked, setAuthChecked] = useState(!isFirebaseClientConfigured());
 
@@ -103,10 +130,60 @@ export function ContactAndFooter({
   useSectionReveal(contactSectionRef);
 
   useEffect(() => {
+    if (!TURNSTILE_SITE_KEY || !showContactSection) return;
+    let active = true;
+
+    const mountWidget = () => {
+      if (!active || !turnstileContainerRef.current || !window.turnstile) return;
+      if (turnstileWidgetIdRef.current) return;
+      turnstileWidgetIdRef.current = window.turnstile.render(turnstileContainerRef.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        callback: (token) => {
+          if (active) setTurnstileToken(token);
+        },
+        'expired-callback': () => {
+          if (active) setTurnstileToken('');
+        },
+        'error-callback': () => {
+          if (active) setTurnstileToken('');
+        },
+      });
+    };
+
+    if (window.turnstile) {
+      mountWidget();
+    } else {
+      const scriptId = 'cf-turnstile-script';
+      let script = document.getElementById(scriptId) as HTMLScriptElement | null;
+      if (!script) {
+        script = document.createElement('script');
+        script.id = scriptId;
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener('load', mountWidget);
+      return () => {
+        active = false;
+        script?.removeEventListener('load', mountWidget);
+      };
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [showContactSection]);
+
+  useEffect(() => {
     if (!prefill) return;
     setSubmittedRef(null);
     setSubmitError(null);
     setErrors({});
+    setTurnstileToken('');
+    if (turnstileWidgetIdRef.current && window.turnstile) {
+      window.turnstile.reset(turnstileWidgetIdRef.current);
+    }
     formStartedAtRef.current = Date.now();
     setForm((prev) => ({
       ...prev,
@@ -157,6 +234,7 @@ export function ContactAndFooter({
           sourcePage: sourcePage || pathname || '/',
           website_url: form.websiteUrl,
           formStartedAt: formStartedAtRef.current,
+          ...(TURNSTILE_SITE_KEY && turnstileToken ? { turnstileToken } : {}),
         }),
       });
 
@@ -198,6 +276,10 @@ export function ContactAndFooter({
     setSubmittedRef(null);
     setSubmitError(null);
     setErrors({});
+    setTurnstileToken('');
+    if (turnstileWidgetIdRef.current && window.turnstile) {
+      window.turnstile.reset(turnstileWidgetIdRef.current);
+    }
     formStartedAtRef.current = Date.now();
     setForm({
       name: '',
@@ -572,6 +654,12 @@ export function ContactAndFooter({
                             </p>
                           )}
                         </div>
+
+                        {TURNSTILE_SITE_KEY && (
+                          <div className="mt-4">
+                            <div ref={turnstileContainerRef} />
+                          </div>
+                        )}
 
                         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
                           <span className="text-xs text-[#3A3F4B]">

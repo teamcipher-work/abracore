@@ -90,3 +90,22 @@ export function attachApiHelpers(
 
   return { apiReq, apiRes };
 }
+
+export function parseJsonBody(
+  rawBody: unknown,
+): { ok: true; data: unknown } | { ok: false; error: string } {
+  if (rawBody === undefined || rawBody === null) {
+    return { ok: true, data: {} };
+  }
+  if (typeof rawBody === 'string') {
+    if (!rawBody.trim()) {
+      return { ok: true, data: {} };
+    }
+    try {
+      return { ok: true, data: JSON.parse(rawBody) };
+    } catch {
+      return { ok: false, error: 'Invalid JSON request body.' };
+    }
+  }
+  return { ok: true, data: rawBody };
+}

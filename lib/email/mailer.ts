@@ -19,11 +19,15 @@ export function resolveEmailProvider(): EmailProvider {
   return 'smtp';
 }
 
+export function stripMailHeaderCrlf(value: string): string {
+  return String(value).replace(/[\r\n\0]+/g, ' ').trim();
+}
+
 function getEmailFrom(): string {
-  return (
+  return stripMailHeaderCrlf(
     process.env.EMAIL_FROM?.trim() ||
-    process.env.SMTP_USER?.trim() ||
-    'ABRACORE GLOBAL <noreply@abracoreglobal.com>'
+      process.env.SMTP_USER?.trim() ||
+      'ABRACORE GLOBAL <noreply@abracoreglobal.com>',
   );
 }
 
@@ -56,11 +60,14 @@ async function sendViaSmtp(params: {
       auth: { user, pass },
     });
 
+    const safeTo = Array.isArray(params.to)
+      ? params.to.map(stripMailHeaderCrlf).filter(Boolean).join(', ')
+      : stripMailHeaderCrlf(params.to);
     const info = await transporter.sendMail({
       from: getEmailFrom(),
-      to: Array.isArray(params.to) ? params.to.join(', ') : params.to,
-      replyTo: params.replyTo,
-      subject: params.subject,
+      to: safeTo,
+      replyTo: params.replyTo ? stripMailHeaderCrlf(params.replyTo) : undefined,
+      subject: stripMailHeaderCrlf(params.subject),
       html: params.html,
       text: params.text,
     });
@@ -100,11 +107,14 @@ async function sendViaResend(params: {
 
   try {
     const resend = new Resend(apiKey);
+    const safeTo = Array.isArray(params.to)
+      ? params.to.map(stripMailHeaderCrlf).filter(Boolean)
+      : [stripMailHeaderCrlf(params.to)];
     const { data, error } = await resend.emails.send({
       from: getEmailFrom(),
-      to: Array.isArray(params.to) ? params.to : [params.to],
-      replyTo: params.replyTo,
-      subject: params.subject,
+      to: safeTo,
+      replyTo: params.replyTo ? stripMailHeaderCrlf(params.replyTo) : undefined,
+      subject: stripMailHeaderCrlf(params.subject),
       html: params.html,
       text: params.text,
     });

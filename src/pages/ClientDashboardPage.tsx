@@ -13,10 +13,10 @@ import {
 } from 'lucide-react';
 import { MotionConfig } from 'motion/react';
 import { SubpageLayout } from '../components/SubpageLayout';
+import { checkAdminSession } from '../lib/adminApi';
 import {
   getIdToken,
   isFirebaseClientConfigured,
-  isStrictAdminEmail,
   logoutAdmin,
   onFirebaseAuthChange,
 } from '../lib/firebase/client';
@@ -67,17 +67,16 @@ export function ClientDashboardPage() {
         return;
       }
 
-      if (isStrictAdminEmail(user.email)) {
-        navigate('/admin', { replace: true });
-        return;
-      }
-
       setUserEmail(user.email || null);
       setLoading(true);
       setError(null);
 
       try {
         const token = await getIdToken(true);
+        if (await checkAdminSession(token)) {
+          navigate('/admin', { replace: true });
+          return;
+        }
         const res = await fetch('/api/leads/mine', {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });

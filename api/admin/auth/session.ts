@@ -1,44 +1,43 @@
-import type { ApiRequest, ApiResponse } from '../../../lib/http.js';
+import { z } from 'zod';
+import { parseJsonBody, type ApiRequest, type ApiResponse } from '../../../lib/http.js';
 import {
   ADMIN_SESSION_COOKIE,
+  buildSecureCookieHeader,
+} from '../../../lib/cookies/sessionCookie.js';
+import {
   requireAdmin,
   verifyAdminRequest,
   writeAuditLog,
 } from '../../../lib/auth/verifyAdmin.js';
 import { getAdminAuth } from '../../../lib/firebase/admin.js';
+import { assertSameOriginCsrf } from '../../../lib/security/csrf.js';
 
 const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
 
-function buildSessionCookieHeader(value: string, maxAgeSeconds: number): string {
-  const isProd = process.env.NODE_ENV === 'production';
-  const parts = [
-    `${ADMIN_SESSION_COOKIE}=${encodeURIComponent(value)}`,
-    'Path=/',
-    'HttpOnly',
-    'SameSite=Lax',
-    `Max-Age=${maxAgeSeconds}`,
-  ];
-  if (isProd) {
-    parts.push('Secure');
-  }
-  return parts.join('; ');
-}
+const CreateSessionSchema = z
+  .object({
+    idToken: z.string().trim().min(10).max(8192).optional(),
+  })
+  .strict();
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method === 'GET') {
-    const admin = await requireAdmin(req, res);
+    const admin = await requireAdmin(req, res, { skipCsrf: true });
     if (!admin) return;
     return res.status(200).json({ admin });
   }
 
   if (req.method === 'POST') {
-    let body = req.body as { idToken?: string } | string | undefined;
-    if (typeof body === 'string') {
-      try {
-        body = JSON.parse(body) as { idToken?: string };
-      } catch {
-        return res.status(400).json({ error: 'Invalid JSON body.' });
-      }
+    if (!assertSameOriginCsrf(req, res)) return;
+
+    const bodyRes = parseJsonBody(req.body);
+    if (!bodyRes.ok) {
+      return res.status(400).json({ error: bodyRes.error });
+    }
+
+    const parsed = CreateSessionSchema.safeParse(bodyRes.data);
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid session request payload.' });
     }
 
     const authHeader = req.headers.authorization;
@@ -46,7 +45,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
         ? authHeader.slice(7).trim()
         : '';
-    const idToken = (typeof body === 'object' && body?.idToken) || bearer;
+    const idToken = parsed.data.idToken || bearer;
 
     if (!idToken) {
       return res.status(400).json({ error: 'Firebase idToken is required.' });
@@ -60,7 +59,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     } catch (err) {
       console.error('[POST /api/admin/auth/session] verifyAdminRequest error:', err);
       return res.status(500).json({
-        error: err instanceof Error ? err.message : 'Failed to verify administrator account.',
+        error: 'Failed to verify administrator account.',
       });
     }
     if (!verified.ok) {
@@ -74,7 +73,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
       res.setHeader(
         'Set-Cookie',
-        buildSessionCookieHeader(sessionCookie, Math.floor(FIVE_DAYS_MS / 1000)),
+        buildSecureCookieHeader({
+          name: ADMIN_SESSION_COOKIE,
+          value: sessionCookie,
+          maxAgeSeconds: Math.floor(FIVE_DAYS_MS / 1000),
+          req,
+        }),
       );
 
       await writeAuditLog({
@@ -95,7 +99,34 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
 
   if (req.method === 'DELETE') {
-    res.setHeader('Set-Cookie', buildSessionCookieHeader('', 0));
+    if (!assertSameOriginCsrf(req, res)) return;
+
+    try {
+      const verified = await verifyAdminRequest(req);
+      if (verified.ok) {
+        await getAdminAuth().revokeRefreshTokens(verified.admin.firebaseUid);
+        await writeAuditLog({
+          req,
+          actorUid: verified.admin.firebaseUid,
+          actorEmail: verified.admin.email,
+          action: 'admin_logout',
+          entityType: 'admin_user',
+          entityId: verified.admin.id,
+        });
+      }
+    } catch (err) {
+      console.error('[DELETE /api/admin/auth/session] Token revocation failed:', err);
+    }
+
+    res.setHeader(
+      'Set-Cookie',
+      buildSecureCookieHeader({
+        name: ADMIN_SESSION_COOKIE,
+        value: '',
+        maxAgeSeconds: 0,
+        req,
+      }),
+    );
     return res.status(200).json({ ok: true });
   }
 

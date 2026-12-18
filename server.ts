@@ -23,6 +23,8 @@ import {
   type ApiRequest,
   type ApiResponse,
 } from './lib/http.js';
+import { getAllowedOrigins } from './lib/security/csrf.js';
+import { isHttpsRequest } from './lib/cookies/sessionCookie.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -59,15 +61,114 @@ const MIME_TYPES: Record<string, string> = {
 
 type ApiHandler = (req: ApiRequest, res: ApiResponse) => Promise<unknown> | unknown;
 
-function applySecurityHeaders(res: http.ServerResponse, pathname: string): void {
+function buildCspHeader(): string {
+  const supabaseOrigin = (() => {
+    const raw = process.env.SUPABASE_URL?.trim();
+    if (!raw) return '';
+    try {
+      return new URL(raw).origin;
+    } catch {
+      return '';
+    }
+  })();
+
+  const connectSrc = [
+    "'self'",
+    'https://identitytoolkit.googleapis.com',
+    'https://securetoken.googleapis.com',
+    'https://www.googleapis.com',
+    'https://challenges.cloudflare.com',
+    supabaseOrigin,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const scriptSrc = [
+    "'self'",
+    'https://apis.google.com',
+    'https://www.gstatic.com',
+    'https://challenges.cloudflare.com',
+  ].join(' ');
+
+  const frameSrc = [
+    "'self'",
+    'https://accounts.google.com',
+    'https://*.firebaseapp.com',
+    'https://challenges.cloudflare.com',
+  ].join(' ');
+
+  return [
+    "default-src 'self'",
+    `script-src ${scriptSrc}`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' blob:",
+    `connect-src ${connectSrc}`,
+    `frame-src ${frameSrc}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join('; ');
+}
+
+function applySecurityHeaders(
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+  pathname: string,
+): void {
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Content-Security-Policy', buildCspHeader());
+
+  if (isHttpsRequest(req as ApiRequest)) {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
 
   if (pathname === '/admin' || pathname.startsWith('/admin/') || pathname.startsWith('/api/')) {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   }
+}
+
+function applyStrictApiCors(req: http.IncomingMessage, res: http.ServerResponse): boolean {
+  res.setHeader('Vary', 'Origin');
+  const originHeader = req.headers.origin;
+  if (!originHeader) {
+    return true;
+  }
+  let normalizedOrigin: string;
+  try {
+    normalizedOrigin = new URL(originHeader).origin.toLowerCase();
+  } catch {
+    res.statusCode = 403;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.end(JSON.stringify({ error: 'Invalid Origin header.' }));
+    return false;
+  }
+
+  const allowed = getAllowedOrigins(req as ApiRequest);
+  if (!allowed.has(normalizedOrigin)) {
+    res.statusCode = 403;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.end(JSON.stringify({ error: 'Origin not permitted by CORS policy.' }));
+    return false;
+  }
+
+  res.setHeader('Access-Control-Allow-Origin', originHeader);
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+
+  if ((req.method || 'GET').toUpperCase() === 'OPTIONS') {
+    res.statusCode = 204;
+    res.end();
+    return false;
+  }
+
+  return true;
 }
 
 function resolveApiRoute(pathname: string): {
@@ -224,9 +325,12 @@ const server = http.createServer(async (req, res) => {
   const parsedUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
   const pathname = parsedUrl.pathname;
 
-  applySecurityHeaders(res, pathname);
+  applySecurityHeaders(req, res, pathname);
 
   if (pathname.startsWith('/api/')) {
+    if (!applyStrictApiCors(req, res)) {
+      return;
+    }
     const match = resolveApiRoute(pathname);
     if (!match) {
       res.statusCode = 404;

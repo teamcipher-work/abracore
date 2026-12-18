@@ -1,4 +1,4 @@
-import type { ApiRequest, ApiResponse } from '../lib/http.js';
+import { parseJsonBody, type ApiRequest, type ApiResponse } from '../lib/http.js';
 import { z } from 'zod';
 import { sendAndLogLeadEmails } from '../lib/email/mailer.js';
 import {
@@ -6,44 +6,52 @@ import {
   normalizeBusinessVertical,
 } from '../lib/leads/helpers.js';
 import {
+  checkDuplicateSubmission,
+  checkMemoryRateLimit,
+  sendRateLimitResponse,
+} from '../lib/rate-limit/limiter.js';
+import {
   extractClientIp,
+  hashIdentifier,
   hashIpAddress,
   verifyTurnstileIfConfigured,
 } from '../lib/security/spam.js';
 import { getSupabaseAdmin } from '../lib/supabase/admin.js';
 import type { LeadRecord } from '../lib/types.js';
 
-const LeadSubmissionSchema = z.object({
-  fullName: z.string().trim().min(2, 'Please enter your full name.').max(120),
-  email: z.string().trim().email('Please provide a valid corporate email address.').max(160),
-  phone: z
-    .string()
-    .trim()
-    .max(40)
-    .optional()
-    .refine(
-      (val) => !val || /^[+\d\s().-]{6,30}$/.test(val),
-      'Please provide a valid phone number.',
-    ),
-  companyName: z
-    .string()
-    .trim()
-    .min(2, 'Please provide your company or PSU name.')
-    .max(160)
-    .optional(),
-  businessVertical: z.string().trim().max(120).optional(),
-  industry: z.string().trim().max(120).optional(),
-  subject: z.string().trim().max(200).optional(),
-  message: z
-    .string()
-    .trim()
-    .min(10, 'Please outline your requirements (at least 10 characters).')
-    .max(4000, 'Enquiry message must be under 4000 characters.'),
-  sourcePage: z.string().trim().max(120).optional(),
-  website_url: z.string().max(200).optional(),
-  formStartedAt: z.number().finite().optional(),
-  turnstileToken: z.string().optional(),
-});
+const LeadSubmissionSchema = z
+  .object({
+    fullName: z.string().trim().min(2, 'Please enter your full name.').max(120),
+    email: z.string().trim().email('Please provide a valid corporate email address.').max(160),
+    phone: z
+      .string()
+      .trim()
+      .max(40)
+      .optional()
+      .refine(
+        (val) => !val || /^[+\d\s().-]{6,30}$/.test(val),
+        'Please provide a valid phone number.',
+      ),
+    companyName: z
+      .string()
+      .trim()
+      .min(2, 'Please provide your company or PSU name.')
+      .max(160)
+      .optional(),
+    businessVertical: z.string().trim().max(120).optional(),
+    industry: z.string().trim().max(120).optional(),
+    subject: z.string().trim().max(200).optional(),
+    message: z
+      .string()
+      .trim()
+      .min(10, 'Please outline your requirements (at least 10 characters).')
+      .max(4000, 'Enquiry message must be under 4000 characters.'),
+    sourcePage: z.string().trim().max(120).optional(),
+    website_url: z.string().max(200).optional(),
+    formStartedAt: z.number().finite().optional(),
+    turnstileToken: z.string().optional(),
+  })
+  .strict();
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'POST') {
@@ -51,16 +59,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(405).json({ error: 'Method not allowed.' });
   }
 
-  let body: unknown = req.body;
-  if (typeof body === 'string') {
-    try {
-      body = JSON.parse(body);
-    } catch {
-      return res.status(400).json({ error: 'Invalid JSON request body.' });
-    }
+  const bodyRes = parseJsonBody(req.body);
+  if (!bodyRes.ok) {
+    return res.status(400).json({ error: bodyRes.error });
   }
 
-  const parsed = LeadSubmissionSchema.safeParse(body);
+  const parsed = LeadSubmissionSchema.safeParse(bodyRes.data);
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
     for (const issue of parsed.error.issues) {
@@ -97,6 +101,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   const clientIp = extractClientIp(req);
   const ipHash = hashIpAddress(clientIp);
+  const normalizedEmail = data.email.toLowerCase();
 
   // Layer 3 (Optional): Cloudflare Turnstile verification if TURNSTILE_SECRET_KEY is configured
   const turnstileCheck = await verifyTurnstileIfConfigured(data.turnstileToken, clientIp);
@@ -104,26 +109,85 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(400).json({ error: turnstileCheck.error || 'Challenge failed.' });
   }
 
+  // Layer 4a: Fast in-memory per-IP (5/15m), per-email (2/15m), and duplicate-payload checks
+  const windowMs = 15 * 60 * 1000;
+  const ipBurst = checkMemoryRateLimit({ key: `leads:ip:${ipHash}`, limit: 5, windowMs });
+  if (!ipBurst.allowed) {
+    sendRateLimitResponse(
+      res,
+      ipBurst.retryAfterSec,
+      'Too many enquiries submitted from your network. Please try again shortly.',
+    );
+    return;
+  }
+
+  const emailBurst = checkMemoryRateLimit({
+    key: `leads:email:${hashIdentifier(normalizedEmail)}`,
+    limit: 2,
+    windowMs,
+  });
+  if (!emailBurst.allowed) {
+    sendRateLimitResponse(
+      res,
+      emailBurst.retryAfterSec,
+      'Multiple enquiries were recently sent for this email address. Please wait before submitting again.',
+    );
+    return;
+  }
+
+  const dupFingerprint = hashIdentifier(`${normalizedEmail}:${data.message.slice(0, 200)}`);
+  const dup = checkDuplicateSubmission({ fingerprint: dupFingerprint, windowMs: 60 * 1000 });
+  if (dup.isDuplicate) {
+    sendRateLimitResponse(
+      res,
+      dup.retryAfterSec,
+      'Duplicate enquiry detected. Please wait a minute before resubmitting.',
+    );
+    return;
+  }
+
   try {
     const supabase = getSupabaseAdmin();
 
-    // Layer 4: Server-side privacy-safe IP rate limiting (max 5 submissions per 15 minutes)
-    const fifteenMinutesAgo = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-    const { count: recentCount, error: rateErr } = await supabase
-      .from('leads')
-      .select('id', { count: 'exact', head: true })
-      .eq('ip_hash', ipHash)
-      .gte('created_at', fifteenMinutesAgo);
+    // Layer 4b: Persistent Supabase per-IP and per-email rate limiting across serverless instances
+    const fifteenMinutesAgo = new Date(Date.now() - windowMs).toISOString();
+    const [ipRateRes, emailRateRes] = await Promise.all([
+      supabase
+        .from('leads')
+        .select('id', { count: 'exact', head: true })
+        .eq('ip_hash', ipHash)
+        .gte('created_at', fifteenMinutesAgo),
+      supabase
+        .from('leads')
+        .select('id', { count: 'exact', head: true })
+        .eq('email', normalizedEmail)
+        .gte('created_at', fifteenMinutesAgo),
+    ]);
 
-    if (rateErr) {
-      console.error('[POST /api/leads] Rate limit check failed:', rateErr.message);
+    if (ipRateRes.error || emailRateRes.error) {
+      console.error(
+        '[POST /api/leads] Rate limit check failed:',
+        ipRateRes.error?.message || emailRateRes.error?.message,
+      );
       return res.status(500).json({ error: 'Unable to process your enquiry right now.' });
     }
 
-    if ((recentCount ?? 0) >= 5) {
-      return res.status(429).json({
-        error: 'Too many enquiries submitted from your network. Please try again in 15 minutes.',
-      });
+    if ((ipRateRes.count ?? 0) >= 5) {
+      sendRateLimitResponse(
+        res,
+        900,
+        'Too many enquiries submitted from your network. Please try again in 15 minutes.',
+      );
+      return;
+    }
+
+    if ((emailRateRes.count ?? 0) >= 2) {
+      sendRateLimitResponse(
+        res,
+        900,
+        'An enquiry for this email address was already logged recently. Please check your inbox or wait 15 minutes.',
+      );
+      return;
     }
 
     const vertical = normalizeBusinessVertical(data.businessVertical);

@@ -1,24 +1,47 @@
 import crypto from 'node:crypto';
 import type { ApiRequest } from '../http.js';
 
+const EPHEMERAL_DEV_SALT = crypto.randomBytes(32).toString('hex');
+let warnedMissingSalt = false;
+
 export function extractClientIp(req: ApiRequest): string {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.trim().length > 0) {
-    return forwarded.split(',')[0].trim();
-  }
-  if (Array.isArray(forwarded) && forwarded.length > 0) {
-    return forwarded[0].split(',')[0].trim();
-  }
-  const realIp = req.headers['x-real-ip'];
-  if (typeof realIp === 'string' && realIp.trim().length > 0) {
-    return realIp.trim();
+  const trustProxy = process.env.TRUST_PROXY === 'true' || process.env.VERCEL === '1';
+  if (trustProxy) {
+    const forwarded = req.headers['x-forwarded-for'];
+    if (typeof forwarded === 'string' && forwarded.trim().length > 0) {
+      const parts = forwarded.split(',').map((s) => s.trim()).filter(Boolean);
+      // On Vercel/trusted reverse proxies, prefer the rightmost untrusted hop or first when single
+      const ip = process.env.VERCEL === '1' && parts.length > 1 ? parts[parts.length - 1] : parts[0];
+      if (ip) return ip;
+    }
+    if (Array.isArray(forwarded) && forwarded.length > 0) {
+      const first = forwarded[0].split(',')[0].trim();
+      if (first) return first;
+    }
+    const realIp = req.headers['x-real-ip'];
+    if (typeof realIp === 'string' && realIp.trim().length > 0) {
+      return realIp.trim();
+    }
   }
   return req.socket?.remoteAddress || 'unknown';
 }
 
 export function hashIpAddress(ip: string): string {
-  const salt = process.env.IP_HASH_SALT?.trim() || 'abracore-global-ip-salt';
+  const envSalt = process.env.IP_HASH_SALT?.trim();
+  if (!envSalt && !warnedMissingSalt) {
+    warnedMissingSalt = true;
+    const level = process.env.NODE_ENV === 'production' ? 'ERROR' : 'WARN';
+    console.warn(
+      `[security:${level}] IP_HASH_SALT is not configured; using ephemeral per-process CSPRNG salt.`,
+    );
+  }
+  const salt = envSalt || EPHEMERAL_DEV_SALT;
   return crypto.createHash('sha256').update(`${salt}:${ip}`).digest('hex');
+}
+
+export function hashIdentifier(value: string): string {
+  const envSalt = process.env.IP_HASH_SALT?.trim() || EPHEMERAL_DEV_SALT;
+  return crypto.createHash('sha256').update(`${envSalt}:id:${value.trim().toLowerCase()}`).digest('hex');
 }
 
 export async function verifyTurnstileIfConfigured(

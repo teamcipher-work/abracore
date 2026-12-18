@@ -15,17 +15,6 @@ import {
   type User,
 } from 'firebase/auth';
 
-const ADMIN_EMAIL_SET = new Set([
-  'nikhil2005114@gmail.com',
-  'abracoreglobal@gmail.com',
-  'nikhil.ng0901@gmail.com',
-]);
-
-export function isStrictAdminEmail(email: string | null | undefined): boolean {
-  if (!email) return false;
-  return ADMIN_EMAIL_SET.has(email.trim().toLowerCase());
-}
-
 const firebaseConfig = {
   apiKey:
     import.meta.env.NEXT_PUBLIC_FIREBASE_API_KEY ||

@@ -1,4 +1,4 @@
-import type { ApiRequest, ApiResponse } from '../../../lib/http.js';
+import { parseJsonBody, type ApiRequest, type ApiResponse } from '../../../lib/http.js';
 import { z } from 'zod';
 import { requireAdmin, writeAuditLog } from '../../../lib/auth/verifyAdmin.js';
 import {
@@ -17,6 +17,7 @@ const PatchLeadSchema = z
     priority: z.enum(LEAD_PRIORITIES as [string, ...string[]]).optional(),
     business_vertical: z.enum(BUSINESS_VERTICALS_ENUM as [string, ...string[]]).optional(),
   })
+  .strict()
   .refine(
     (v) => v.status !== undefined || v.priority !== undefined || v.business_vertical !== undefined,
     'At least one field (status, priority, or business_vertical) is required.',
@@ -76,16 +77,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const admin = await requireAdmin(req, res, { allowedRoles: ['super_admin', 'admin'] });
     if (!admin) return;
 
-    let body: unknown = req.body;
-    if (typeof body === 'string') {
-      try {
-        body = JSON.parse(body);
-      } catch {
-        return res.status(400).json({ error: 'Invalid JSON request body.' });
-      }
+    const bodyRes = parseJsonBody(req.body);
+    if (!bodyRes.ok) {
+      return res.status(400).json({ error: bodyRes.error });
     }
 
-    const parsed = PatchLeadSchema.safeParse(body);
+    const parsed = PatchLeadSchema.safeParse(bodyRes.data);
     if (!parsed.success) {
       return res.status(400).json({
         error: parsed.error.issues[0]?.message || 'Invalid update payload.',

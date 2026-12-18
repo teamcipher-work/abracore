@@ -1,15 +1,25 @@
 import { z } from 'zod';
-import type { ApiRequest, ApiResponse } from '../../lib/http.js';
+import { parseJsonBody, type ApiRequest, type ApiResponse } from '../../lib/http.js';
+import { checkMemoryRateLimit, sendRateLimitResponse } from '../../lib/rate-limit/limiter.js';
+import {
+  extractClientIp,
+  hashIdentifier,
+  hashIpAddress,
+  verifyTurnstileIfConfigured,
+} from '../../lib/security/spam.js';
 import { getSupabaseAdmin } from '../../lib/supabase/admin.js';
 
-const TrackLeadSchema = z.object({
-  email: z.string().trim().email('Please enter a valid corporate email address.'),
-  referenceCode: z
-    .string()
-    .trim()
-    .min(4, 'Please enter your enquiry reference code (e.g. ABR-XXXXXX).')
-    .max(40),
-});
+const TrackLeadSchema = z
+  .object({
+    email: z.string().trim().email('Please enter a valid corporate email address.').max(160),
+    referenceCode: z
+      .string()
+      .trim()
+      .min(4, 'Please enter your enquiry reference code (e.g. ABR-XXXXXX).')
+      .max(40),
+    turnstileToken: z.string().optional(),
+  })
+  .strict();
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'POST') {
@@ -17,24 +27,61 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(405).json({ ok: false, error: 'Method not allowed.' });
   }
 
-  const parsed = TrackLeadSchema.safeParse(req.body ?? {});
+  const bodyRes = parseJsonBody(req.body);
+  if (!bodyRes.ok) {
+    return res.status(400).json({ ok: false, error: bodyRes.error });
+  }
+
+  const parsed = TrackLeadSchema.safeParse(bodyRes.data);
   if (!parsed.success) {
     const firstIssue = parsed.error.issues[0];
     return res.status(400).json({ ok: false, error: firstIssue?.message || 'Invalid tracking request.' });
   }
 
+  const clientIp = extractClientIp(req);
+  const ipHash = hashIpAddress(clientIp);
   const email = parsed.data.email.toLowerCase();
   const referenceCode = parsed.data.referenceCode.toUpperCase();
+
+  const windowMs = 15 * 60 * 1000;
+  const ipLimit = checkMemoryRateLimit({ key: `track:ip:${ipHash}`, limit: 15, windowMs });
+  if (!ipLimit.allowed) {
+    sendRateLimitResponse(
+      res,
+      ipLimit.retryAfterSec,
+      'Too many tracking lookup attempts from your network. Please try again later.',
+    );
+    return;
+  }
+
+  const emailLimit = checkMemoryRateLimit({
+    key: `track:email:${hashIdentifier(email)}`,
+    limit: 8,
+    windowMs,
+  });
+  if (!emailLimit.allowed) {
+    sendRateLimitResponse(
+      res,
+      emailLimit.retryAfterSec,
+      'Too many tracking attempts for this email address. Please wait before retrying.',
+    );
+    return;
+  }
+
+  const turnstileCheck = await verifyTurnstileIfConfigured(parsed.data.turnstileToken, clientIp);
+  if (!turnstileCheck.ok) {
+    return res.status(400).json({ ok: false, error: turnstileCheck.error || 'Challenge failed.' });
+  }
 
   try {
     const supabase = getSupabaseAdmin();
     const { data: lead, error } = await supabase
       .from('leads')
       .select(
-        'id, reference_code, full_name, company_name, email, business_vertical, subject, message, status, priority, created_at, updated_at',
+        'id, reference_code, full_name, company_name, email, business_vertical, subject, message, status, created_at, updated_at',
       )
       .eq('reference_code', referenceCode)
-      .ilike('email', email)
+      .eq('email', email)
       .maybeSingle();
 
     if (error) {
@@ -65,7 +112,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         subject: lead.subject,
         message: lead.message,
         status: lead.status,
-        priority: lead.priority,
         createdAt: lead.created_at,
         updatedAt: lead.updated_at,
       },

@@ -17,7 +17,6 @@ import { COMPANY } from '../../data/abracoreContent';
 import { AdminApiError, adminFetch } from '../../lib/adminApi';
 import {
   isFirebaseClientConfigured,
-  isStrictAdminEmail,
   loginWithEmail,
   loginWithGoogle,
   logoutAdmin,
@@ -27,6 +26,7 @@ import {
   sendAdminPasswordReset,
 } from '../../lib/firebase/client';
 import type { AdminUserProfile } from '../../types/leads';
+import { sanitizeInternalPath } from '../../utils/navigation';
 
 function formatAuthError(err: unknown): string {
   if (err && typeof err === 'object' && 'code' in err) {
@@ -59,7 +59,7 @@ function formatAuthError(err: unknown): string {
 export function AdminLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const returnTo = (location.state as { from?: string } | null)?.from;
+  const safeReturnTo = sanitizeInternalPath((location.state as { from?: string } | null)?.from);
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [email, setEmail] = useState('');
@@ -139,13 +139,6 @@ export function AdminLoginPage() {
         return;
       }
 
-      if (!isStrictAdminEmail(user.email)) {
-        if (active) {
-          navigate(returnTo || '/dashboard', { replace: true });
-        }
-        return;
-      }
-
       try {
         const idToken = await user.getIdToken();
         await adminFetch<{ admin: AdminUserProfile }>('/api/admin/auth/session', {
@@ -157,6 +150,10 @@ export function AdminLoginPage() {
         }
       } catch (err) {
         if (active) {
+          if (err instanceof AdminApiError && err.status === 403) {
+            navigate(safeReturnTo || '/dashboard', { replace: true });
+            return;
+          }
           setCheckingAuth(false);
           if (err instanceof AdminApiError && err.status !== 401) {
             setError(err.message);
@@ -169,19 +166,22 @@ export function AdminLoginPage() {
       active = false;
       unsubscribe();
     };
-  }, [firebaseReady, navigate, returnTo]);
+  }, [firebaseReady, navigate, safeReturnTo]);
 
-  const routeAuthenticatedUser = async (userEmail: string | null | undefined, idToken: string) => {
-    if (!isStrictAdminEmail(userEmail)) {
-      navigate(returnTo || '/dashboard', { replace: true });
-      return;
+  const routeAuthenticatedUser = async (idToken: string) => {
+    try {
+      await adminFetch<{ admin: AdminUserProfile }>('/api/admin/auth/session', {
+        method: 'POST',
+        body: JSON.stringify({ idToken }),
+      });
+      navigate('/admin', { replace: true });
+    } catch (err) {
+      if (err instanceof AdminApiError && err.status === 403) {
+        navigate(safeReturnTo || '/dashboard', { replace: true });
+        return;
+      }
+      throw err;
     }
-
-    await adminFetch<{ admin: AdminUserProfile }>('/api/admin/auth/session', {
-      method: 'POST',
-      body: JSON.stringify({ idToken }),
-    });
-    navigate('/admin', { replace: true });
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -206,7 +206,7 @@ export function AdminLoginPage() {
           ? await registerWithEmail(email, password)
           : await loginWithEmail(email, password);
       const idToken = await credential.user.getIdToken(true);
-      await routeAuthenticatedUser(credential.user.email, idToken);
+      await routeAuthenticatedUser(idToken);
     } catch (err) {
       if (err instanceof AdminApiError) {
         setError(err.message);
@@ -232,7 +232,7 @@ export function AdminLoginPage() {
       const credential = await loginWithGoogle();
       if (!credential) return; // Redirect flow initiated
       const idToken = await credential.user.getIdToken(true);
-      await routeAuthenticatedUser(credential.user.email, idToken);
+      await routeAuthenticatedUser(idToken);
     } catch (err) {
       if (err instanceof AdminApiError) {
         setError(err.message);

@@ -5,9 +5,9 @@ import { useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { COMPANY } from '../data/abracoreContent';
+import { checkAdminSession } from '../lib/adminApi';
 import {
   isFirebaseClientConfigured,
-  isStrictAdminEmail,
   logoutAdmin,
   onFirebaseAuthChange,
 } from '../lib/firebase/client';
@@ -34,6 +34,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [authEmail, setAuthEmail] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const { scrollY } = useScroll();
   const { pathname } = useLocation();
@@ -41,12 +42,21 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
 
   useEffect(() => {
     if (!isFirebaseClientConfigured()) return;
-    return onFirebaseAuthChange((user) => {
-      setAuthEmail(user?.email ?? null);
+    let active = true;
+    return onFirebaseAuthChange(async (user) => {
+      if (!active) return;
+      const nextEmail = user?.email ?? null;
+      setAuthEmail(nextEmail);
+      if (!user) {
+        setIsAdmin(false);
+        return;
+      }
+      const token = await user.getIdToken().catch(() => null);
+      const adminOk = await checkAdminSession(token);
+      if (active) setIsAdmin(adminOk);
     });
   }, []);
 
-  const isAdmin = isStrictAdminEmail(authEmail);
   const portalHref = authEmail ? (isAdmin ? '/admin' : '/dashboard') : '/login';
   const portalLabel = authEmail ? (isAdmin ? 'Admin' : 'My Enquiries') : 'Sign In';
 

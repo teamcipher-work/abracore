@@ -1,10 +1,12 @@
 import type { ApiRequest, ApiResponse } from '../http.js';
+import { ADMIN_SESSION_COOKIE, parseCookies } from '../cookies/sessionCookie.js';
 import { getAdminAuth } from '../firebase/admin.js';
 import { getSupabaseAdmin } from '../supabase/admin.js';
+import { assertSameOriginCsrf } from '../security/csrf.js';
 import { extractClientIp, hashIpAddress } from '../security/spam.js';
 import type { AdminRole, AdminUserRecord } from '../types.js';
 
-export const ADMIN_SESSION_COOKIE = 'abracore_admin_session';
+export { ADMIN_SESSION_COOKIE };
 
 export interface VerifiedAdmin {
   id: string;
@@ -18,31 +20,14 @@ export type VerifyAdminResult =
   | { ok: true; admin: VerifiedAdmin }
   | { ok: false; status: 401 | 403; error: string };
 
-function parseCookies(cookieHeader: string | undefined): Record<string, string> {
-  if (!cookieHeader) return {};
-  const result: Record<string, string> = {};
-  for (const part of cookieHeader.split(';')) {
-    const idx = part.indexOf('=');
-    if (idx <= 0) continue;
-    const key = part.slice(0, idx).trim();
-    const val = part.slice(idx + 1).trim();
-    try {
-      result[key] = decodeURIComponent(val);
-    } catch {
-      result[key] = val;
-    }
-  }
-  return result;
-}
-
-const STRICT_ADMIN_EMAILS = new Set([
-  'nikhil2005114@gmail.com',
-  'abracoreglobal@gmail.com',
-  'nikhil.ng0901@gmail.com',
-]);
-
 function getAllowedEmailsEnv(): Set<string> {
-  return STRICT_ADMIN_EMAILS;
+  const raw = process.env.ADMIN_ALLOWED_EMAILS || '';
+  return new Set(
+    raw
+      .split(',')
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean),
+  );
 }
 
 export async function verifyAdminRequest(
@@ -106,7 +91,7 @@ export async function verifyAdminRequest(
     const { data: existingByEmail, error: emailErr } = await supabase
       .from('admin_users')
       .select('*')
-      .ilike('email', normalizedEmail)
+      .eq('email', normalizedEmail)
       .maybeSingle<AdminUserRecord>();
 
     if (emailErr) {
@@ -191,8 +176,11 @@ export async function verifyAdminRequest(
 export async function requireAdmin(
   req: ApiRequest,
   res: ApiResponse,
-  options?: { allowedRoles?: AdminRole[]; updateLastLogin?: boolean },
+  options?: { allowedRoles?: AdminRole[]; updateLastLogin?: boolean; skipCsrf?: boolean },
 ): Promise<VerifiedAdmin | null> {
+  if (!options?.skipCsrf && !assertSameOriginCsrf(req, res)) {
+    return null;
+  }
   try {
     const result = await verifyAdminRequest(req, options);
     if (!result.ok) {

@@ -1,16 +1,18 @@
-import type { ApiRequest, ApiResponse } from '../../../../lib/http.js';
+import { parseJsonBody, type ApiRequest, type ApiResponse } from '../../../../lib/http.js';
 import { z } from 'zod';
 import { requireAdmin, writeAuditLog } from '../../../../lib/auth/verifyAdmin.js';
 import { isValidUuid, parseSingleParam } from '../../../../lib/leads/helpers.js';
 import { getSupabaseAdmin } from '../../../../lib/supabase/admin.js';
 
-const CreateNoteSchema = z.object({
-  note: z
-    .string()
-    .trim()
-    .min(1, 'Note cannot be empty.')
-    .max(2000, 'Note must be under 2000 characters.'),
-});
+const CreateNoteSchema = z
+  .object({
+    note: z
+      .string()
+      .trim()
+      .min(1, 'Note cannot be empty.')
+      .max(2000, 'Note must be under 2000 characters.'),
+  })
+  .strict();
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'POST') {
@@ -26,16 +28,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(400).json({ error: 'Invalid lead ID format.' });
   }
 
-  let body: unknown = req.body;
-  if (typeof body === 'string') {
-    try {
-      body = JSON.parse(body);
-    } catch {
-      return res.status(400).json({ error: 'Invalid JSON request body.' });
-    }
+  const bodyRes = parseJsonBody(req.body);
+  if (!bodyRes.ok) {
+    return res.status(400).json({ error: bodyRes.error });
   }
 
-  const parsed = CreateNoteSchema.safeParse(body);
+  const parsed = CreateNoteSchema.safeParse(bodyRes.data);
   if (!parsed.success) {
     return res.status(400).json({
       error: parsed.error.issues[0]?.message || 'Invalid note payload.',
