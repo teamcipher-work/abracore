@@ -11,6 +11,8 @@ import {
   Loader2,
   LogOut,
   MailWarning,
+  Megaphone,
+  Plus,
   Search,
   Send,
   Users,
@@ -33,7 +35,31 @@ import {
   type LeadStatus,
 } from '../../types/leads';
 
-type AdminTab = 'leads' | 'email-logs' | 'audit-logs';
+type AdminTab = 'leads' | 'broadcast' | 'email-logs' | 'audit-logs';
+
+interface BroadcastRecipient {
+  email: string;
+  name?: string;
+}
+
+interface BroadcastQuotaResponse {
+  dailyLimit: number;
+  transactionalSent24h: number;
+  broadcastSent24h: number;
+  sentLast24h: number;
+  remainingToday: number;
+  recentBroadcasts: Array<{
+    id: string;
+    actor_email: string | null;
+    created_at: string;
+    metadata: {
+      subject?: string;
+      totalRecipients?: number;
+      sentCount?: number;
+      failedCount?: number;
+    };
+  }>;
+}
 
 function formatLeadAge(isoDate: string): string {
   const diffMs = Date.now() - new Date(isoDate).getTime();
@@ -85,6 +111,19 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
   // Drawer & Toast
   const selectedLeadId = searchParams.get('lead');
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  // Selective Broadcast state
+  const [selectedLeadIds, setSelectedLeadIds] = useState<string[]>([]);
+  const [broadcastRecipients, setBroadcastRecipients] = useState<BroadcastRecipient[]>([]);
+  const [manualEmailsInput, setManualEmailsInput] = useState('');
+  const [broadcastSubject, setBroadcastSubject] = useState('');
+  const [broadcastBody, setBroadcastBody] = useState('');
+  const [sendingBroadcast, setSendingBroadcast] = useState(false);
+  const [broadcastQuota, setBroadcastQuota] = useState<BroadcastQuotaResponse | null>(null);
+  const [loadingBroadcastQuota, setLoadingBroadcastQuota] = useState(false);
+  const [broadcastResults, setBroadcastResults] = useState<
+    Array<{ email: string; name?: string; status: 'sent' | 'failed'; errorMessage: string | null }> | null
+  >(null);
 
   const canEdit = admin.role === 'super_admin' || admin.role === 'admin';
 
@@ -186,6 +225,18 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
     }
   }, [auditPage, auditActionFilter, showToast]);
 
+  const loadBroadcastQuota = useCallback(async () => {
+    setLoadingBroadcastQuota(true);
+    try {
+      const res = await adminFetch<BroadcastQuotaResponse>('/api/admin/broadcast');
+      setBroadcastQuota(res);
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'Failed to load broadcast quota.');
+    } finally {
+      setLoadingBroadcastQuota(false);
+    }
+  }, [showToast]);
+
   useEffect(() => {
     loadStats();
   }, [loadStats]);
@@ -195,12 +246,99 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
   }, [activeTab, loadLeads]);
 
   useEffect(() => {
+    if (activeTab === 'broadcast') loadBroadcastQuota();
+  }, [activeTab, loadBroadcastQuota]);
+
+  useEffect(() => {
     if (activeTab === 'email-logs') loadEmailLogs();
   }, [activeTab, loadEmailLogs]);
 
   useEffect(() => {
     if (activeTab === 'audit-logs') loadAuditLogs();
   }, [activeTab, loadAuditLogs]);
+
+  const addRecipients = useCallback((incoming: BroadcastRecipient[]) => {
+    setBroadcastRecipients((prev) => {
+      const map = new Map<string, BroadcastRecipient>();
+      for (const r of prev) map.set(r.email.toLowerCase(), r);
+      for (const r of incoming) {
+        const clean = r.email.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) continue;
+        if (!map.has(clean)) map.set(clean, { email: clean, name: r.name });
+      }
+      return Array.from(map.values()).slice(0, 100);
+    });
+  }, []);
+
+  const handleLoadSelectedLeadsToBroadcast = () => {
+    const picked = leads
+      .filter((l) => selectedLeadIds.includes(l.id))
+      .map((l) => ({ email: l.email, name: l.full_name }));
+    if (picked.length === 0) {
+      showToast('error', 'Select at least one lead first.');
+      return;
+    }
+    addRecipients(picked);
+    setActiveTab('broadcast');
+    showToast('success', `Added ${picked.length} selected lead(s) to Broadcast.`);
+  };
+
+  const handleAddManualEmails = () => {
+    const tokens = manualEmailsInput
+      .split(/[\s,;]+/)
+      .map((t) => t.trim())
+      .filter(Boolean);
+    if (tokens.length === 0) return;
+    const valid = tokens.filter((t) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t));
+    if (valid.length === 0) {
+      showToast('error', 'No valid email addresses found in input.');
+      return;
+    }
+    addRecipients(valid.map((email) => ({ email })));
+    setManualEmailsInput('');
+    showToast('success', `Added ${valid.length} recipient(s).`);
+  };
+
+  const handleSendBroadcast = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canEdit || sendingBroadcast) return;
+    if (broadcastRecipients.length === 0) {
+      showToast('error', 'Please add at least one recipient.');
+      return;
+    }
+    if (broadcastSubject.trim().length < 3 || broadcastBody.trim().length < 10) {
+      showToast('error', 'Please enter a valid subject and message (min 10 chars).');
+      return;
+    }
+    setSendingBroadcast(true);
+    setBroadcastResults(null);
+    try {
+      const res = await adminFetch<{
+        ok: boolean;
+        sentCount: number;
+        failedCount: number;
+        remainingToday: number;
+        results: Array<{ email: string; name?: string; status: 'sent' | 'failed'; errorMessage: string | null }>;
+      }>('/api/admin/broadcast', {
+        method: 'POST',
+        body: JSON.stringify({
+          subject: broadcastSubject.trim(),
+          body: broadcastBody.trim(),
+          recipients: broadcastRecipients,
+        }),
+      });
+      setBroadcastResults(res.results);
+      showToast(
+        res.failedCount === 0 ? 'success' : 'error',
+        `Broadcast finished: ${res.sentCount} sent, ${res.failedCount} failed. (${res.remainingToday} left in 24h quota)`,
+      );
+      await loadBroadcastQuota();
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'Broadcast failed.');
+    } finally {
+      setSendingBroadcast(false);
+    }
+  };
 
   const handleOpenLead = (id: string) => {
     const next = new URLSearchParams(searchParams);
@@ -300,6 +438,19 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
             >
               <LayoutDashboard className="h-4 w-4 shrink-0" />
               <span>Overview &amp; Leads</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('broadcast')}
+              className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-sm px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                activeTab === 'broadcast'
+                  ? 'bg-[#C89D3C] font-semibold text-[#0F233C]'
+                  : 'text-[#D1D9E6] hover:bg-[#173152] hover:text-white'
+              }`}
+            >
+              <Megaphone className="h-4 w-4 shrink-0" />
+              <span>Broadcast</span>
             </button>
 
             <button
@@ -661,6 +812,16 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                     {LEAD_STATUS_META[st].label} ({stats?.statusCounts[st] ?? 0})
                   </button>
                 ))}
+                {selectedLeadIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleLoadSelectedLeadsToBroadcast}
+                    className="ml-auto inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-sm bg-[#C89D3C] px-3.5 py-1.5 text-xs font-semibold text-[#0F233C] transition-colors hover:bg-[#B0862B]"
+                  >
+                    <Megaphone className="h-3.5 w-3.5" />
+                    <span>Broadcast to Selected ({selectedLeadIds.length})</span>
+                  </button>
+                )}
               </div>
             </div>
 
@@ -735,6 +896,22 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
                     <tr className="border-b border-[#E5E2DC] bg-[#FAF8F5] text-[11px] uppercase tracking-wider text-[#3A3F4B]">
+                      <th className="w-10 px-3 py-3 text-center">
+                        <input
+                          type="checkbox"
+                          aria-label="Select all leads on this page"
+                          checked={leads.length > 0 && leads.every((l) => selectedLeadIds.includes(l.id))}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedLeadIds(Array.from(new Set([...selectedLeadIds, ...leads.map((l) => l.id)])));
+                            } else {
+                              const pageIds = new Set(leads.map((l) => l.id));
+                              setSelectedLeadIds(selectedLeadIds.filter((id) => !pageIds.has(id)));
+                            }
+                          }}
+                          className="h-4 w-4 cursor-pointer accent-[#0F233C]"
+                        />
+                      </th>
                       <th className="sticky left-0 z-10 bg-[#FAF8F5] px-4 py-3 font-semibold">Reference</th>
                       <th className="px-4 py-3 font-semibold">Contact &amp; Organisation</th>
                       <th className="px-4 py-3 font-semibold">Vertical</th>
@@ -746,14 +923,14 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                   <tbody className="divide-y divide-[#E5E2DC]">
                     {loadingLeads ? (
                       <tr>
-                        <td colSpan={6} className="px-4 py-12 text-center text-[#3A3F4B]">
+                        <td colSpan={7} className="px-4 py-12 text-center text-[#3A3F4B]">
                           <Loader2 className="mr-2 inline-block h-4 w-4 animate-spin text-[#C89D3C]" />
                           Loading enquiries...
                         </td>
                       </tr>
                     ) : leads.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="px-4 py-12 text-center text-[#3A3F4B]">
+                        <td colSpan={7} className="px-4 py-12 text-center text-[#3A3F4B]">
                           <FileSpreadsheet className="mx-auto mb-2 h-6 w-6 text-[#C89D3C]" />
                           No leads match the selected filters.
                         </td>
@@ -763,12 +940,31 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
                         const statusMeta = LEAD_STATUS_META[lead.status] || LEAD_STATUS_META.new;
                         const priorityMeta =
                           LEAD_PRIORITY_META[lead.priority] || LEAD_PRIORITY_META.medium;
+                        const isChecked = selectedLeadIds.includes(lead.id);
                         return (
                           <tr
                             key={lead.id}
                             onClick={() => handleOpenLead(lead.id)}
                             className="group cursor-pointer transition-colors hover:bg-[#FAF8F5]"
                           >
+                            <td
+                              className="px-3 py-3.5 text-center"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <input
+                                type="checkbox"
+                                aria-label={`Select ${lead.full_name}`}
+                                checked={isChecked}
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    setSelectedLeadIds((prev) => Array.from(new Set([...prev, lead.id])));
+                                  } else {
+                                    setSelectedLeadIds((prev) => prev.filter((id) => id !== lead.id));
+                                  }
+                                }}
+                                className="h-4 w-4 cursor-pointer accent-[#0F233C]"
+                              />
+                            </td>
                             <td className="sticky left-0 z-10 whitespace-nowrap bg-white px-4 py-3.5 font-mono font-semibold text-[#0F233C] group-hover:bg-[#FAF8F5]">
                               <span className="inline-flex items-center gap-1.5">
                                 {lead.status === 'new' && (
@@ -846,6 +1042,266 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
         )}
 
         {/* EMAIL LOGS TAB */}
+        {activeTab === 'broadcast' && (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-[#E5E2DC] bg-white p-4">
+              <div>
+                <h2 className="font-display text-base font-bold text-[#0F233C]">
+                  Selective Broadcast Email (info@abracoreglobal.com)
+                </h2>
+                <p className="mt-0.5 text-xs text-[#3A3F4B]">
+                  Sends individually with gradual pacing so recipients never see each other&apos;s emails and Hostinger limits are respected.
+                </p>
+              </div>
+              <div className="rounded-sm border border-[#C89D3C]/40 bg-[#FAF8F5] px-3.5 py-2 text-xs font-semibold text-[#0F233C]">
+                {loadingBroadcastQuota ? (
+                  <span>Checking 24h quota…</span>
+                ) : broadcastQuota ? (
+                  <span>
+                    24h Quota: <strong>{broadcastQuota.sentLast24h}</strong> / {broadcastQuota.dailyLimit} sent &middot;{' '}
+                    <span className="text-emerald-700">{broadcastQuota.remainingToday} remaining</span>
+                  </span>
+                ) : (
+                  <span>Limit: 100 / 24h</span>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+              {/* Recipient Selection Panel */}
+              <div className="space-y-4 rounded-sm border border-[#E5E2DC] bg-white p-5 lg:col-span-5">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F233C]">
+                    Recipients ({broadcastRecipients.length} / 100)
+                  </h3>
+                  {broadcastRecipients.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setBroadcastRecipients([])}
+                      className="cursor-pointer text-xs font-semibold text-rose-600 hover:underline"
+                    >
+                      Clear all
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={selectedLeadIds.length === 0}
+                    onClick={handleLoadSelectedLeadsToBroadcast}
+                    className="min-h-[38px] cursor-pointer rounded-sm border border-[#0F233C] bg-[#0F233C] px-3 py-1.5 text-xs font-semibold text-[#FAF8F5] disabled:opacity-40"
+                  >
+                    Load Selected Leads ({selectedLeadIds.length})
+                  </button>
+                  <button
+                    type="button"
+                    disabled={leads.length === 0}
+                    onClick={() => {
+                      addRecipients(leads.map((l) => ({ email: l.email, name: l.full_name })));
+                      showToast('success', `Added ${leads.length} lead(s) from current view.`);
+                    }}
+                    className="min-h-[38px] cursor-pointer rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#0F233C] hover:border-[#0F233C] disabled:opacity-40"
+                  >
+                    Load All Visible Leads ({leads.length})
+                  </button>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#181A1F]">
+                    Add Custom Emails (comma or newline separated)
+                  </label>
+                  <div className="mt-1.5 flex gap-2">
+                    <textarea
+                      rows={2}
+                      value={manualEmailsInput}
+                      onChange={(e) => setManualEmailsInput(e.target.value)}
+                      placeholder="client1@company.com, client2@psu.in"
+                      className="w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] p-2 text-xs text-[#181A1F] focus:border-[#0F233C] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddManualEmails}
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-sm border border-[#C89D3C] bg-[#C89D3C] px-3 text-xs font-semibold text-[#0F233C] hover:bg-[#B0862B]"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Add</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="max-h-60 overflow-y-auto rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] p-2.5">
+                  {broadcastRecipients.length === 0 ? (
+                    <p className="py-4 text-center text-xs text-[#3A3F4B]">
+                      No recipients added yet. Select leads from the Leads tab or paste emails above.
+                    </p>
+                  ) : (
+                    <div className="flex flex-wrap gap-1.5">
+                      {broadcastRecipients.map((r) => (
+                        <span
+                          key={r.email}
+                          className="inline-flex items-center gap-1.5 rounded-sm border border-[#E5E2DC] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0F233C]"
+                        >
+                          <span>{r.name ? `${r.name} (${r.email})` : r.email}</span>
+                          <button
+                            type="button"
+                            aria-label={`Remove ${r.email}`}
+                            onClick={() =>
+                              setBroadcastRecipients((prev) => prev.filter((item) => item.email !== r.email))
+                            }
+                            className="cursor-pointer text-[#3A3F4B] hover:text-rose-600"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Composer Panel */}
+              <form
+                onSubmit={handleSendBroadcast}
+                className="space-y-4 rounded-sm border border-[#E5E2DC] bg-white p-5 lg:col-span-7"
+              >
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F233C]">
+                  Compose Announcement
+                </h3>
+
+                <div>
+                  <label htmlFor="broadcast-subject" className="block text-xs font-semibold text-[#181A1F]">
+                    Subject
+                  </label>
+                  <input
+                    id="broadcast-subject"
+                    type="text"
+                    required
+                    value={broadcastSubject}
+                    onChange={(e) => setBroadcastSubject(e.target.value)}
+                    placeholder="e.g., ABRACORE GLOBAL — HSE & Safety Audit Capabilities Update"
+                    className="mt-1.5 h-10 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 text-xs text-[#181A1F] focus:border-[#0F233C] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between">
+                    <label htmlFor="broadcast-body" className="block text-xs font-semibold text-[#181A1F]">
+                      Message Body
+                    </label>
+                    <span className="text-[11px] text-[#3A3F4B]">
+                      Tip: Use <code className="rounded bg-[#FAF8F5] px-1">{'{{name}}'}</code> for recipient name
+                    </span>
+                  </div>
+                  <textarea
+                    id="broadcast-body"
+                    rows={8}
+                    required
+                    value={broadcastBody}
+                    onChange={(e) => setBroadcastBody(e.target.value)}
+                    placeholder={'Dear {{name}},\n\nWe are pleased to share...'}
+                    className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] p-3 text-xs leading-relaxed text-[#181A1F] focus:border-[#0F233C] focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E2DC] pt-4">
+                  <span className="text-[11px] text-[#3A3F4B]">
+                    Branded ABRACORE GLOBAL footer + opt-out notice are added automatically.
+                  </span>
+                  <button
+                    type="submit"
+                    disabled={!canEdit || sendingBroadcast || broadcastRecipients.length === 0}
+                    className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-sm bg-[#0F233C] px-5 py-2 text-xs font-semibold text-[#FAF8F5] transition-colors hover:bg-[#173152] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {sendingBroadcast ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin text-[#C89D3C]" />
+                        <span>Sending ({broadcastRecipients.length})…</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="h-4 w-4 text-[#C89D3C]" />
+                        <span>Send Broadcast ({broadcastRecipients.length})</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {broadcastResults && (
+                  <div className="rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] p-3 text-xs">
+                    <div className="mb-2 font-semibold text-[#0F233C]">Delivery Results</div>
+                    <div className="max-h-36 space-y-1 overflow-y-auto">
+                      {broadcastResults.map((r) => (
+                        <div key={r.email} className="flex items-center justify-between gap-2">
+                          <span className="truncate font-mono text-[11px] text-[#181A1F]">{r.email}</span>
+                          <span
+                            className={`rounded-sm px-2 py-0.5 text-[10px] font-bold uppercase ${
+                              r.status === 'sent'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-rose-100 text-rose-800'
+                            }`}
+                          >
+                            {r.status}
+                            {r.errorMessage ? ` — ${r.errorMessage}` : ''}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </form>
+            </div>
+
+            {/* Recent Broadcasts History */}
+            <div className="overflow-hidden rounded-sm border border-[#E5E2DC] bg-white">
+              <div className="border-b border-[#E5E2DC] bg-[#FAF8F5] px-4 py-3 text-xs font-bold uppercase tracking-wider text-[#0F233C]">
+                Recent Broadcasts (Last 24h)
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#E5E2DC] bg-[#FAF8F5] text-[11px] uppercase tracking-wider text-[#3A3F4B]">
+                      <th className="px-4 py-2.5 font-semibold">Time</th>
+                      <th className="px-4 py-2.5 font-semibold">Admin</th>
+                      <th className="px-4 py-2.5 font-semibold">Subject</th>
+                      <th className="px-4 py-2.5 font-semibold">Sent / Failed</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E5E2DC]">
+                    {!broadcastQuota || broadcastQuota.recentBroadcasts.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="px-4 py-6 text-center text-[#3A3F4B]">
+                          No broadcasts sent in the last 24 hours.
+                        </td>
+                      </tr>
+                    ) : (
+                      broadcastQuota.recentBroadcasts.map((b) => (
+                        <tr key={b.id} className="hover:bg-[#FAF8F5]">
+                          <td className="whitespace-nowrap px-4 py-2.5 text-[#3A3F4B]">
+                            {new Date(b.created_at).toLocaleString()}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-2.5 font-medium text-[#181A1F]">
+                            {b.actor_email || 'admin'}
+                          </td>
+                          <td className="px-4 py-2.5 font-medium text-[#0F233C]">
+                            {b.metadata?.subject || '—'}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-2.5 font-mono">
+                            <span className="text-emerald-700">{b.metadata?.sentCount ?? 0} sent</span>
+                            {Number(b.metadata?.failedCount || 0) > 0 && (
+                              <span className="ml-2 text-rose-600">{b.metadata?.failedCount} failed</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
         {activeTab === 'email-logs' && (
           <div className="mt-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-[#E5E2DC] bg-white p-4">

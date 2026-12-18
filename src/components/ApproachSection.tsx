@@ -96,7 +96,7 @@ export function ApproachSection() {
       <div className="container-fluid">
         <div className="max-w-3xl">
           <SplitText
-            text="Five-Stage Culture & Assurance Methodology"
+            text="Our Approach: Five Key Pillars"
             as="h2"
             splitBy="words"
             className="fluid-h2 font-display font-bold text-[#181A1F]"

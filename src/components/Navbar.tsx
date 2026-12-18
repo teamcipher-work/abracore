@@ -14,11 +14,11 @@ import {
 import { PerimeterFillButton } from './PerimeterFillButton';
 
 const NAV_LINKS = [
-  { label: 'About', href: '/about', homeAnchor: '#about' },
-  { label: 'Solutions', href: '/solutions', homeAnchor: '#solutions' },
+  { label: 'About Us', href: '/about', homeAnchor: '#about' },
+  { label: 'Our Solutions', href: '/solutions', homeAnchor: '#solutions' },
   { label: 'Industries', href: '/industries', homeAnchor: '#industries' },
-  { label: 'Technology', href: '/technology', homeAnchor: '#facility-blueprint' },
-  { label: 'Partnerships', href: '/partnerships', homeAnchor: '#partnerships' },
+  { label: 'Technology & Innovation', href: '/technology', homeAnchor: '#facility-blueprint' },
+  { label: 'Global Partnerships', href: '/partnerships', homeAnchor: '#partnerships' },
   { label: 'Contact Us', href: '/contact', homeAnchor: '#contact' },
 ];
 

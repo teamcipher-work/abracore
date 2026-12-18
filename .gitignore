@@ -4,6 +4,8 @@ dist-server
 .env
 .env.*
 !.env.example
+*firebase-adminsdk*.json
+*service-account*.json
 /tmp
 *.tsbuildinfo
 .DS_Store

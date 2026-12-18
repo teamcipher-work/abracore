@@ -39,7 +39,7 @@ export function TechnologyPage() {
         activeNav="/technology"
         eyebrow="Technology & Innovation"
         heading="Digitalised Safety & Engineered Facility Architecture"
-        subtitle="Inspect our interactive facility zone blueprint and build a tailored engagement blueprint aligned with OISD, DGFASLI, PESO, and ISO 45001 standards."
+        subtitle="Inspect our interactive facility zone blueprint and build a tailored engagement blueprint designed for industrial safety monitoring, real-time risk visibility, and regulatory compliance."
       >
         <FacilityBlueprint onSelectZoneForInquiry={handlePrefillToContact} />
         <SolutionConfigurator onApplyBlueprint={handlePrefillToContact} />

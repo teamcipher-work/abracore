@@ -9,32 +9,32 @@ import { SpotlightCard } from './motion/SpotlightCard';
 import { ScrollHighlightText } from './motion/ScrollHighlightText';
 
 const DIFF_META: Record<string, { icon: LucideIcon; tint: string; iconColor: string }> = {
-  'Safety Leadership Pedigree': {
-    icon: ShieldCheck,
-    tint: 'from-[#F5C451]/20 to-[#D4942A]/10 border-[#E5A93B]/35',
-    iconColor: 'text-[#B45309]',
-  },
-  'Culture Beyond Compliance': {
+  'Integrated Solutions': {
     icon: Layers,
     tint: 'from-[#10B981]/15 to-[#06B6D4]/10 border-[#10B981]/25',
     iconColor: 'text-[#059669]',
   },
-  'Application-Oriented Training': {
+  'Technology Orientation': {
     icon: Cpu,
     tint: 'from-[#06B6D4]/18 to-[#3B82F6]/10 border-[#06B6D4]/30',
     iconColor: 'text-[#0284C7]',
   },
-  'Risk-Based HSE Assurance': {
+  'Industry Understanding': {
     icon: Factory,
     tint: 'from-[#F59E0B]/18 to-[#E5A93B]/10 border-[#F59E0B]/30',
     iconColor: 'text-[#D97706]',
   },
-  'Integrated Solutions': {
+  'Strategic Partnerships': {
     icon: Globe2,
     tint: 'from-[#3B82F6]/18 to-[#06B6D4]/10 border-[#3B82F6]/30',
     iconColor: 'text-[#2563EB]',
   },
   'Professional Governance': {
+    icon: ShieldCheck,
+    tint: 'from-[#F5C451]/20 to-[#D4942A]/10 border-[#E5A93B]/35',
+    iconColor: 'text-[#B45309]',
+  },
+  'Customer Focus': {
     icon: Handshake,
     tint: 'from-[#10B981]/15 to-[#0F233C]/10 border-[#10B981]/25',
     iconColor: 'text-[#059669]',

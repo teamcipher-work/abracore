@@ -1,79 +1,97 @@
 # ABRACORE GLOBAL PRIVATE LIMITED
 
-Official corporate engineering and industrial solutions website for **ABRACORE GLOBAL PRIVATE LIMITED** (`https://kai-kodes.github.io/Abracore/`).
+**Building Safer Industries. Enabling Smarter Operations. Delivering Sustainable Solutions.**
 
-Designed for procurement leaders, plant engineers, EPC contractors, and PSU stakeholders across heavy industry, the site pairs high-contrast editorial typography with 2D architectural vector schematics, interactive solution tooling, and restrained GSAP ScrollTrigger choreography.
+Official corporate website, lead management platform, and authenticated admin portal for **ABRACORE GLOBAL PRIVATE LIMITED** (`https://abracoreglobal.com`).
 
-## Live Deployment
+---
 
-- **GitHub Pages:** https://kai-kodes.github.io/Abracore/
-- **Repository:** https://github.com/Kai-Kodes/Abracore
+## Architecture & Tech Stack
 
-## Key Architectural Modules
+- **Frontend:** React 19, TypeScript (~5.8), Vite 8, React Router 7, Tailwind CSS v4 (`@tailwindcss/vite`)
+- **Typography & Icons:** Plus Jakarta Sans, IBM Plex Sans, Outfit, Manrope (`@fontsource/*`), Lucide (`lucide-react`)
+- **Motion:** GSAP + ScrollTrigger (`gsap`), Lenis (`lenis`), Motion (`motion/react` with `MotionConfig reducedMotion="user"`)
+- **Backend & API (`server.ts` & `api/`):** Node.js HTTP server (`dist-server/server.js`) & serverless-compatible API handlers (`api/**/*.ts`) with Zod validation
+- **Database:** Supabase PostgreSQL (`leads`, `lead_notes`, `email_logs`, `audit_logs`, `admin_users`) accessed server-side via `SUPABASE_SERVICE_ROLE_KEY`
+- **Authentication:** Firebase Authentication (Email/Password) + server-verified HttpOnly session cookies (`lib/auth/verifyAdmin.ts`)
+- **Email Automation:** Hostinger Business Email SMTP (`nodemailer`) or Resend (`resend`) with automatic Admin Alert + Visitor Auto-Reply and retryable `email_logs`
 
-- **`src/components/PerimeterFillButton.tsx`**: Responsive `ResizeObserver`-backed button/anchor wrapper rendering a bottom-left origin `1.5px` Navy (`#0F233C`) SVG perimeter trace (`0.38s`, `ease-in-out`) followed simultaneously by an interior `#0F233C` fill and `#FAF8F5` text/icon inversion (`0.25s`, `ease-in-out`). Applied consistently across the standardized-width desktop `Navbar`, `VerticalsSection` directory pills, `FacilityBlueprint` zone selector tabs, and `IndustriesSection` 9-sector cards.
-- **`src/components/VerticalsSection.tsx`**: Asymmetric desktop sticky split-screen showcase for the four business verticals (HSE & Safety Consulting, Engineering & EPC Solutions, Safety Technology & Digitalisation, and Industrial Products & Technology Representation). Features tabular numeric indexing (`01` through `04`), selector pills stacked cleanly below the heading, a ScrollTrigger-scrubbed brushed gold vertical progress rail (`scaleY`), continuous vertical `yPercent` parallax image stack (`scrub: 0.3`), and stacked responsive cards on mobile via `src/hooks/useMediaQuery.ts`.
-- **`src/components/FacilityBlueprint.tsx`**: Custom orthographic SVG industrial process plant schematic rendered in `1.5px` Navy (`#0F233C`) and Gold (`#C89D3C`) vector lines with animated circuit signal pulses and four interactive zones (Process & Containment Perimeter, Structural & Piping Infrastructure, Aerial & Control Telemetry Network, and Gas & Fire Detection Manifold) that update an adjacent specification panel and pre-fill the inquiry form.
-- **`src/components/SolutionConfigurator.tsx`**: Three-step interactive engagement configurator (Sector selection across 9 industrial domains, Operational Priority multi-select, and Facility Scale) that synthesizes a Recommended Engagement Blueprint with matched Abracore verticals and applicable standards (OISD, DGFASLI, PESO, ISO 45001, Process Safety Management), wiring directly into `#contact`.
-- **`src/components/GlobalCorridorMap.tsx` & `src/components/PartnershipsSection.tsx`**: Lightweight SVG dot-matrix world map layered over a dark `#0F233C` maritime logistics backdrop (`partnerships-logistics.webp`), with interactive technology corridor hubs (Europe / DACH, North America, East Asia, Middle East), quadratic Bezier flow arcs terminating in India, and synced transfer-focus cards.
-- **`src/components/IndustryIcons.tsx` & `src/components/IndustriesSection.tsx`**: Bespoke `1.5px`-stroke architectural SVG icons tailored to each of the 9 target industrial sectors with CSS stroke-draw hover feedback, paired with an interactive visual preview panel cross-fading across curated sector photography.
-- **`src/components/ContactAndFooter.tsx`**: Validated enterprise inquiry form accepting pre-filled scope payloads (`InquiryPrefill`) from both the Facility Blueprint and the Solution Configurator, paired with corporate contact details and legal documentation modals.
-- **`src/data/abracoreContent.ts`**: Single structured source of truth for corporate copy, vertical deliverables, industry metadata, methodology steps, corridor coordinates, and asset path resolution (`import.meta.env.BASE_URL`).
+---
 
-## Tech Stack
+## Pages & Routes (`src/App.tsx`)
 
-- **Framework:** React 19 + TypeScript + Vite 6
-- **Styling & Typography:** Tailwind CSS v4 (`@tailwindcss/vite`), Plus Jakarta Sans (`@fontsource/plus-jakarta-sans`), IBM Plex Sans (`@fontsource/ibm-plex-sans`), and Lucide icons (`lucide-react`)
-- **Motion & Smooth Scrolling:** GSAP + ScrollTrigger (`gsap`) paired with Lenis (`lenis`) and reduced-motion guards (`src/utils/motion.ts`)
-- **CI/CD:** Automated build and deployment via `.github/workflows/deploy.yml` to GitHub Pages
+| Route | Page | Purpose |
+|---|---|---|
+| `/` | `HomePage` | Overview, Hero, 4 Business Verticals (`A–D`), 9 Industries, 5-Pillar Approach, Global Partnerships, Leadership, Contact |
+| `/about` | `AboutPage` | Company introduction, `SAFETY. INNOVATION. EXCELLENCE.`, Director's Profile (`Mr. Ranjan Srivastava`), Why Choose Us (6 pillars), Vision & Mission, 5-Pillar Approach |
+| `/solutions` | `SolutionsPage` | 4 Core Business Verticals (`A–D`) + 3 Specialised Practices (Training & Capacity Building, Safety Culture Transformation + 5-Step Methodology, Safety Audits & HSE Assurance) |
+| `/industries` | `IndustriesPage` | 9 target sectors (`Oil & Gas`, `Petroleum Refineries`, `Petrochemicals`, `Fertilisers and Chemicals`, `Power Generation`, `Steel and Metals`, `Industrial Manufacturing`, `Infrastructure and EPC`, `Government and Public Sector Undertakings`) |
+| `/technology` | `TechnologyPage` | Interactive Facility Blueprint & Solution Configurator |
+| `/partnerships` | `PartnershipsPage` | Global technology partnerships connecting international solutions with Indian industries |
+| `/contact` | `ContactPage` | Official corporate contact directory + database-backed enquiry form |
+| `/track` & `/dashboard` | `TrackLeadPage` / `ClientDashboardPage` | Client enquiry reference tracking |
+| `/privacy-policy`, `/terms-and-conditions`, `/cookie-policy` | `LegalPage` | Tailored corporate legal policies (IT Act 2000 & DPDP Act 2023) |
+| `/admin/login` & `/admin` | `AdminLoginPage` / `AdminDashboardPage` | Authenticated lead management portal (search, filter, status updates, internal notes, email logs, audit logs, CSV export) |
+| `*` | `NotFoundPage` | Custom 404 recovery page |
 
-## Design System
+---
 
-- **Navy Blue:** `#0F233C` (primary dark anchor sections, footer) and `#173152` (elevated dark cards)
-- **Brushed Gold:** `#C89D3C` (hover `#B0862B` with metallic diagonal `.btn-gold-sheen` hover sweep, structural accents, active progress indicators, and SVG vector highlights)
-- **Off-White & Surface:** `#FAF8F5` (primary editorial background), `#FFFFFF` (elevated light cards), and `#E5E2DC` (hairline borders)
-- **Off-Black & Charcoal:** `#181A1F` (primary headings) and `#3A3F4B` (body text on light surfaces)
+## Lead System, Security & Email Automation
 
-## Local Development & Build
+- **4-Layer Spam Protection (`api/leads.ts`):**
+  1. Honeypot field (`website_url`)
+  2. Minimum 2-second human fill-time check (`formStartedAt`)
+  3. Optional Cloudflare Turnstile verification (`TURNSTILE_SECRET_KEY`)
+  4. Server-side salted SHA-256 IP rate limiting (max 5 enquiries per 15 minutes)
+- **Email Automation (`lib/email/mailer.ts`):**
+  - Sends both an **Admin Alert Email** and a **Visitor Auto-Reply Email** (with `ABR-YYYY-XXXX` reference code) on every valid enquiry, logging delivery status in Supabase `email_logs`.
+  - Works seamlessly with a single Hostinger Business Email mailbox (`info@abracoreglobal.com`) for both sending (`SMTP_USER`, `EMAIL_FROM`) and receiving alerts (`ADMIN_NOTIFICATION_EMAIL`).
+
+---
+
+## Environment Setup
+
+1. Copy `.env.example` to `.env` (or `.env.local`) and fill in all values.
+2. **Hostinger Single-Mailbox SMTP Example (`info@abracoreglobal.com`):**
+
+```env
+EMAIL_PROVIDER=smtp
+SMTP_HOST=smtp.hostinger.com
+SMTP_PORT=465
+SMTP_USER=info@abracoreglobal.com
+SMTP_PASS=your-info-mailbox-password
+EMAIL_FROM="ABRACORE GLOBAL <info@abracoreglobal.com>"
+ADMIN_NOTIFICATION_EMAIL=info@abracoreglobal.com
+```
+
+See [BACKEND_SETUP.md](./BACKEND_SETUP.md) for complete Supabase, Firebase Admin, and deployment instructions.
+
+---
+
+## Local Development & Production Build
 
 ```bash
 # Install dependencies
 npm ci
 
-# Start local development server (base path: /)
+# Start Vite dev server (proxies /api to http://localhost:3000)
 npm run dev
 
-# Type-check and build production bundle
+# Type-check only
+npm run lint
+
+# Full production build (client + server)
 npm run build
 
-# Build with GitHub Pages base path (/Abracore/)
-GITHUB_ACTIONS=true npm run build
-
-# Preview production build locally
-npm run preview
+# Start production Node server (serves dist/ and /api/*)
+npm start
 ```
 
-## Curated Visual & Motion Assets (`public/images/curated/` & `public/videos/`)
+---
 
-Ambient motion video loops are compressed with `ffmpeg` (`-crf 26 -an -movflags +faststart`) for rapid first-frame playback with `hero-refinery.webp` fallback on reduced-motion preferences or failed media load:
+## Corporate Contact
 
-- `public/videos/hero-refinery-loop.mp4` (`1920x1080`, `5.0 MB`, `17.3s`): Viewport-stationary seamless forward-reverse boomerang night industrial complex loop clipped to `#home` (Mixkit Stock Video Free License)
-- `public/videos/about-engineering-loop.mp4` (`1920x1080`, `6.6 MB`, `15.2s`): Seamless forward-reverse boomerang industrial plant engineering loop for About Us (Mixkit Stock Video Free License)
-- `public/videos/plant-infrastructure-loop.mp4` (`1920x1080`, `4.4 MB`): Heavy refinery and power tower atmospheric loop (Mixkit Stock Video Free License)
-- `public/videos/logistics-night-loop.mp4` (`1280x720`, `3.0 MB`): Night maritime container terminal operations loop (Mixkit Stock Video Free License)
-
-All raster imagery is optimized to progressive `.webp` (`<= 1920px` wide, `82` quality) and resolved via `import.meta.env.BASE_URL` for GitHub Pages compatibility (`public/images/curated/MANIFEST.md`):
-
-- `hero-refinery.webp` (Hero Backdrop & Refineries Preview): *Godorf Station at Dusk* by Martin Falbisoner (Wikimedia Commons, CC BY-SA 4.0)
-- `about-engineering.webp` (About Us): *Cologne Petrochemical Distillation Tower* by CEphoto, Uwe Aranas (Wikimedia Commons, CC BY-SA 3.0)
-- `vertical-hse.webp` (Business Vertical A: HSE & Safety Consulting): Fire-protection manifold & safety lockout systems by PEO ACWA (Wikimedia Commons, CC BY 2.0)
-- `vertical-epc.webp` (Business Vertical B: Engineering & EPC Solutions): Night structural EPC erection works by PEO ACWA (Wikimedia Commons / Openverse, CC BY 2.0)
-- `vertical-tech.webp` (Business Vertical C: Safety Technology & Digitalisation): Automated robotic plasma cell by Afiklmem (Wikimedia Commons, CC0)
-- `vertical-products.webp` (Business Vertical D: Industrial Products & Technology Representation): Macro pressure gauge inspection by Mike Peel (Wikimedia Commons, CC BY-SA 4.0)
-- `banner-infrastructure.webp` (Mid-Page Statement Band): *Vantaa Länsisalmi Substation Portal at Night* by Ragnar Ljusström (Wikimedia Commons / Openverse, CC BY-SA 4.0)
-- `partnerships-logistics.webp` (Global Partnerships Backdrop): *Colombo Express Terminal Cranes at Night* by Martin Damboldt (Wikimedia Commons / Openverse, CC0 1.0)
-- `sector-extras/offshore-platform.webp` (Oil & Gas / Offshore Preview): *Seajacks Zaratan Jack-Up Rig* by 掬茶 (Wikimedia Commons, CC BY-SA 4.0)
-- `sector-extras/chemical-plant.webp` (Petrochemicals & Fertilisers Preview): *Kashima-Oil Complex Night View* by MaedaAkihiko (Wikimedia Commons / Openverse, CC BY-SA 4.0)
-- `sector-extras/steel-manufacturing.webp` (Steel & Manufacturing Preview): Molten steel foundry operations by U.S. Navy / Dean Dunwody (Wikimedia Commons, Public Domain)
-- `sector-extras/gas-pipeline.webp` (Power & EPC Pipeline Preview): *Mainline Valve Assembly* by Glen Dillon (Wikimedia Commons, CC BY 3.0)
-
+- **Company:** ABRACORE GLOBAL PRIVATE LIMITED
+- **Email:** `info@abracoreglobal.com`
+- **Phone:** `+(91) 9417200924`
+- **Registered Office:** `C-301, INDOSAM, Sector-75, Noida-201301`

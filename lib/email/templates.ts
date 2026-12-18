@@ -223,3 +223,70 @@ export function buildAdminAlertEmail(lead: LeadRecord): {
 
   return { subject, html, text };
 }
+
+export function buildBroadcastEmail(params: {
+  subject: string;
+  body: string;
+  recipientName?: string;
+}): { subject: string; html: string; text: string } {
+  const contact = getContactDirectory();
+  const cleanName = params.recipientName?.trim();
+  const personalizedBody = cleanName
+    ? params.body.replace(/\{\{\s*name\s*\}\}/gi, cleanName)
+    : params.body.replace(/\{\{\s*name\s*\}\}/gi, 'Partner');
+
+  const safeBodyHtml = escapeHtml(personalizedBody).replace(/\r?\n/g, '<br />');
+  const safeSubject = escapeHtml(params.subject);
+
+  const html = `<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:0;background-color:#FAF8F5;font-family:'IBM Plex Sans',Arial,sans-serif;color:#181A1F;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#FAF8F5;padding:32px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background-color:#FFFFFF;border:1px solid #E5E2DC;border-radius:4px;overflow:hidden;">
+            <tr>
+              <td style="background-color:#0F233C;padding:24px 28px;border-bottom:3px solid #C89D3C;">
+                <div style="font-size:18px;font-weight:700;letter-spacing:0.04em;color:#FAF8F5;">ABRACORE GLOBAL PRIVATE LIMITED</div>
+                <div style="margin-top:4px;font-size:12px;color:#D1D9E6;">Building Safer Industries. Enabling Smarter Operations. Delivering Sustainable Solutions.</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:28px;">
+                <div style="font-size:15px;font-weight:700;color:#0F233C;margin-bottom:16px;">${safeSubject}</div>
+                <div style="font-size:14px;line-height:1.7;color:#3A3F4B;">${safeBodyHtml}</div>
+                <hr style="border:none;border-top:1px solid #E5E2DC;margin:24px 0 18px 0;" />
+                <div style="font-size:12px;line-height:1.6;color:#3A3F4B;">
+                  <strong>ABRACORE GLOBAL PRIVATE LIMITED</strong><br />
+                  ${escapeHtml(contact.office)}<br />
+                  Email: ${escapeHtml(contact.email)} &nbsp;|&nbsp; Phone: ${escapeHtml(contact.phone)}<br />
+                  Website: <a href="${escapeHtml(contact.website)}" style="color:#0F233C;">${escapeHtml(contact.website)}</a>
+                </div>
+                <div style="margin-top:14px;font-size:11px;color:#64748B;">
+                  If you prefer not to receive future updates from ABRACORE GLOBAL, simply reply to ${escapeHtml(contact.email)} with &ldquo;Unsubscribe&rdquo; in the subject line.
+                </div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+
+  const text = [
+    params.subject,
+    '',
+    personalizedBody,
+    '',
+    '---',
+    'ABRACORE GLOBAL PRIVATE LIMITED',
+    contact.office,
+    `Email: ${contact.email} | Phone: ${contact.phone}`,
+    `Website: ${contact.website}`,
+    '',
+    `To opt out of future updates, reply to ${contact.email} with "Unsubscribe".`,
+  ].join('\n');
+
+  return { subject: params.subject, html, text };
+}

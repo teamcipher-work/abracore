@@ -2,7 +2,7 @@ import nodemailer from 'nodemailer';
 import { Resend } from 'resend';
 import { getSupabaseAdmin } from '../supabase/admin.js';
 import type { EmailProvider, EmailType, LeadRecord } from '../types.js';
-import { buildAdminAlertEmail, buildClientAutoReplyEmail } from './templates.js';
+import { buildAdminAlertEmail, buildBroadcastEmail, buildClientAutoReplyEmail } from './templates.js';
 
 interface SendEmailResult {
   provider: EmailProvider;
@@ -279,4 +279,67 @@ export async function sendAndLogLeadEmails(
 
   await Promise.allSettled(tasks);
   return results;
+}
+
+export interface BroadcastRecipientResult {
+  email: string;
+  name?: string;
+  status: 'sent' | 'failed';
+  providerMessageId: string | null;
+  errorMessage: string | null;
+}
+
+/**
+ * Sends a selective broadcast email individually to each recipient with gradual pacing
+ * so Hostinger SMTP never sees a sudden spike and recipients cannot see each other.
+ */
+export async function sendBroadcastEmails(params: {
+  recipients: Array<{ email: string; name?: string }>;
+  subject: string;
+  body: string;
+  delayMs?: number;
+}): Promise<{
+  results: BroadcastRecipientResult[];
+  sentCount: number;
+  failedCount: number;
+}> {
+  const delayMs = Math.max(0, Math.min(3000, params.delayMs ?? 600));
+  const replyTo = getAdminNotificationRecipients()[0] || process.env.SMTP_USER?.trim() || undefined;
+  const results: BroadcastRecipientResult[] = [];
+  let sentCount = 0;
+  let failedCount = 0;
+
+  for (let i = 0; i < params.recipients.length; i += 1) {
+    const rec = params.recipients[i];
+    if (i > 0 && delayMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+
+    const template = buildBroadcastEmail({
+      subject: params.subject,
+      body: params.body,
+      recipientName: rec.name,
+    });
+
+    const res = await dispatchEmail({
+      to: rec.email,
+      subject: template.subject,
+      html: template.html,
+      text: template.text,
+      replyTo,
+    });
+
+    if (res.status === 'sent') sentCount += 1;
+    else failedCount += 1;
+
+    results.push({
+      email: rec.email,
+      name: rec.name,
+      status: res.status,
+      providerMessageId: res.providerMessageId,
+      errorMessage: res.errorMessage,
+    });
+  }
+
+  return { results, sentCount, failedCount };
 }
