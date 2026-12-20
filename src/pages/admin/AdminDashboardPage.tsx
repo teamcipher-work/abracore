@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import { SeoHead } from '../../components/SeoHead';
-import { ActivityLogWorkspace } from '../../components/admin/ActivityLogWorkspace';
 import { AdminAuthGuard } from '../../components/admin/AdminAuthGuard';
 import { AdminKpiStrip } from '../../components/admin/AdminKpiStrip';
 import { AdminSidebar } from '../../components/admin/AdminSidebar';
@@ -22,7 +21,6 @@ import type {
   AdminStatsResponse,
   AdminUserProfile,
   AdminUsersResponse,
-  AuditLogRecord,
   EmailLogRecord,
   EmailType,
   LeadRecord,
@@ -57,13 +55,6 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
   const [emailTotalPages, setEmailTotalPages] = useState(1);
   const [loadingEmails, setLoadingEmails] = useState(false);
   const [retryingLogId, setRetryingLogId] = useState<string | null>(null);
-
-  // Activity / audit logs
-  const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
-  const [auditActionFilter, setAuditActionFilter] = useState('');
-  const [auditPage, setAuditPage] = useState(1);
-  const [auditTotalPages, setAuditTotalPages] = useState(1);
-  const [loadingAudits, setLoadingAudits] = useState(false);
 
   // Website User Logins
   const [usersData, setUsersData] = useState<AdminUsersResponse | null>(null);
@@ -154,23 +145,6 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
     }
   }, [emailPage, emailStatusFilter, showToast]);
 
-  const loadAuditLogs = useCallback(async () => {
-    setLoadingAudits(true);
-    try {
-      const params = new URLSearchParams({ page: String(auditPage), limit: '25' });
-      if (auditActionFilter) params.set('action', auditActionFilter);
-      const res = await adminFetch<{ logs: AuditLogRecord[]; totalPages: number }>(
-        `/api/admin/audit-logs?${params.toString()}`,
-      );
-      setAuditLogs(res.logs);
-      setAuditTotalPages(res.totalPages);
-    } catch (err) {
-      showToast('error', err instanceof Error ? err.message : 'Failed to load activity log.');
-    } finally {
-      setLoadingAudits(false);
-    }
-  }, [auditPage, auditActionFilter, showToast]);
-
   const loadBroadcastQuota = useCallback(async () => {
     setLoadingBroadcastQuota(true);
     try {
@@ -214,10 +188,6 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
   useEffect(() => {
     if (activeTab === 'email-logs') loadEmailLogs();
   }, [activeTab, loadEmailLogs]);
-
-  useEffect(() => {
-    if (activeTab === 'audit-logs') loadAuditLogs();
-  }, [activeTab, loadAuditLogs]);
 
   const addRecipients = useCallback((incoming: BroadcastRecipient[]) => {
     setBroadcastRecipients((prev) => {
@@ -542,21 +512,6 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
             onPageChange={setEmailPage}
             onOpenLead={handleOpenLead}
             onRetryEmail={handleRetryEmail}
-          />
-        )}
-
-        {activeTab === 'audit-logs' && (
-          <ActivityLogWorkspace
-            logs={auditLogs}
-            actionFilter={auditActionFilter}
-            page={auditPage}
-            totalPages={auditTotalPages}
-            loading={loadingAudits}
-            onActionFilterChange={(action) => {
-              setAuditActionFilter(action);
-              setAuditPage(1);
-            }}
-            onPageChange={setAuditPage}
           />
         )}
       </main>
