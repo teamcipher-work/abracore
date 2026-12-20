@@ -95,23 +95,37 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
           expires_at: expiresAt,
         });
 
-        await sendAuthVerificationEmail({
+        const mailRes = await sendAuthVerificationEmail({
           to: email,
           recipientName: user.displayName,
           actionUrl: `${siteUrl}/auth/verify-google-link?token=${encodeURIComponent(rawToken)}`,
           kind: 'google_onboarding',
         });
+        if (mailRes.status === 'failed') {
+          console.error('[POST /api/auth/resend-verification] Google onboarding mail failed:', mailRes.errorMessage);
+          return res.status(502).json({
+            ok: false,
+            error: `Email delivery failed (${mailRes.errorMessage || 'SMTP error'}).`,
+          });
+        }
       } else if (!user.emailVerified) {
         const link = await adminAuth.generateEmailVerificationLink(email, {
           url: `${siteUrl}/auth/verify-email?verified=1`,
           handleCodeInApp: false,
         });
-        await sendAuthVerificationEmail({
+        const mailRes = await sendAuthVerificationEmail({
           to: email,
           recipientName: user.displayName,
           actionUrl: link,
           kind: 'verify_email',
         });
+        if (mailRes.status === 'failed') {
+          console.error('[POST /api/auth/resend-verification] Verification mail failed:', mailRes.errorMessage);
+          return res.status(502).json({
+            ok: false,
+            error: `Email delivery failed (${mailRes.errorMessage || 'SMTP error'}).`,
+          });
+        }
       }
     }
 

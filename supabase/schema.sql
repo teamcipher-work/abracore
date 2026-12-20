@@ -183,4 +183,12 @@ REVOKE ALL ON TABLE public.audit_logs FROM anon, authenticated;
 REVOKE ALL ON TABLE public.user_profiles FROM anon, authenticated;
 REVOKE ALL ON TABLE public.auth_action_tokens FROM anon, authenticated;
 
+GRANT ALL ON TABLE public.admin_users TO service_role;
+GRANT ALL ON TABLE public.leads TO service_role;
+GRANT ALL ON TABLE public.lead_notes TO service_role;
+GRANT ALL ON TABLE public.email_logs TO service_role;
+GRANT ALL ON TABLE public.audit_logs TO service_role;
+GRANT ALL ON TABLE public.user_profiles TO service_role;
+GRANT ALL ON TABLE public.auth_action_tokens TO service_role;
+
 -- Note: service_role bypasses RLS by design in Supabase and is strictly server-only.

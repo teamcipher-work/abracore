@@ -185,12 +185,20 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const siteUrl = getSiteUrl(req);
     const verifyUrl = `${siteUrl}/auth/verify-google-link?token=${encodeURIComponent(rawToken)}`;
 
-    await sendAuthVerificationEmail({
+    const mailRes = await sendAuthVerificationEmail({
       to: email,
       recipientName: typeof decoded.name === 'string' ? decoded.name : null,
       actionUrl: verifyUrl,
       kind: 'google_onboarding',
     });
+
+    if (mailRes.status === 'failed') {
+      console.error('[POST /api/auth/google-init] Verification email failed:', mailRes.errorMessage);
+      return res.status(502).json({
+        ok: false,
+        error: `Failed to send verification email (${mailRes.errorMessage || 'SMTP error'}).`,
+      });
+    }
 
     return res.status(200).json({
       ok: true,
