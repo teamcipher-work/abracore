@@ -420,7 +420,7 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
                 {/* Desktop Showcase Thumbnail Strip */}
                 {activeVertical.gallery.length > 1 && (
                   <div className="grid grid-cols-3 gap-2.5">
-                    {activeVertical.gallery.slice(0, 6).map((item, gIdx) => {
+                    {activeVertical.gallery.slice(0, 3).map((item, gIdx) => {
                       const isCurrent = gIdx === activeStagePhotoIdx;
                       return (
                         <button
