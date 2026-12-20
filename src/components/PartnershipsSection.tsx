@@ -30,20 +30,13 @@ export function PartnershipsSection() {
     <section
       ref={sectionRef}
       id="partnerships"
-      className="section-py relative scroll-mt-16 overflow-hidden bg-gradient-to-b from-[#0A192F] via-[#0F233C] to-[#0A192F] text-[#FAF8F5]"
+      className="section-py relative scroll-mt-16 overflow-hidden bg-[#0B192C] text-[#FAF8F5]"
     >
-      <div className="bg-blueprint-dots pointer-events-none absolute inset-0 opacity-45" />
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(640px circle at 16% 24%, rgba(245, 196, 81, 0.1), transparent 65%), radial-gradient(680px circle at 84% 72%, rgba(14, 165, 233, 0.14), transparent 65%)',
-        }}
-      />
+      <div className="bg-blueprint-dots pointer-events-none absolute inset-0 opacity-30" />
 
       <div className="container-fluid relative z-10">
         <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 lg:gap-14">
-          {/* Narrative & Interactive Glassmorphic Strategic Corridor Cards */}
+          {/* Narrative & Interactive Strategic Corridor Cards */}
           <div className="md:col-span-6 lg:col-span-5">
             <SplitText
               text={PARTNERSHIPS_CONTENT.heading}
@@ -51,7 +44,7 @@ export function PartnershipsSection() {
               splitBy="words"
               className="fluid-h2 font-display font-bold text-[#FAF8F5]"
             />
-            <div className="reveal-rule mt-4 h-[2px] w-16 bg-gradient-to-r from-[#F5C451] to-[#06B6D4]" />
+            <div className="reveal-rule mt-4 h-[2px] w-14 bg-[#C89D3C]" />
 
             <div className="reveal-item prose-measure mt-5 space-y-3.5 text-sm leading-relaxed text-[#D1D9E6] sm:text-base">
               {PARTNERSHIPS_CONTENT.paragraphs.map((para) => (
@@ -71,10 +64,10 @@ export function PartnershipsSection() {
                     onClick={() => setActiveCorridorId(corridor.id)}
                     onMouseEnter={() => handleHoverSelect(corridor.id)}
                     aria-pressed={isSelected}
-                    className={`reveal-item min-h-[76px] cursor-pointer rounded-sm border p-4 text-left backdrop-blur-md transition-all duration-200 ${
+                    className={`reveal-item min-h-[76px] cursor-pointer rounded-sm border p-4 text-left transition-colors duration-200 ${
                       isSelected
-                        ? 'border-[#E5A93B] bg-white/[0.09] shadow-[0_12px_30px_-14px_rgba(245,196,81,0.45)]'
-                        : 'border-white/15 bg-white/[0.04] hover:border-[#06B6D4]/50 hover:bg-white/[0.07]'
+                        ? 'border-[#C89D3C] bg-[#162C47]'
+                        : 'border-white/12 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -82,7 +75,7 @@ export function PartnershipsSection() {
                         {corridor.region}
                       </span>
                       <Globe2
-                        className={`h-4 w-4 shrink-0 ${isSelected ? 'text-[#F5C451]' : 'text-[#38BDF8]'}`}
+                        className={`h-4 w-4 shrink-0 ${isSelected ? 'text-[#E5C168]' : 'text-[#D1D9E6]'}`}
                         aria-hidden="true"
                       />
                     </div>

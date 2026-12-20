@@ -28,7 +28,8 @@ export function LeadershipSection() {
                   width={480}
                   height={480}
                   loading="lazy"
-                  className="img-vibrant h-full w-full object-cover object-[center_12%] transition-transform duration-700 group-hover:scale-[1.03]"
+                  decoding="async"
+                  className="img-vibrant h-full w-full object-cover object-[center_12%] transition-transform duration-700 group-hover:scale-[1.02]"
                 />
                 <div
                   className="pointer-events-none absolute inset-x-0 bottom-0 h-16"
@@ -56,7 +57,7 @@ export function LeadershipSection() {
                       key={item.label}
                       className="rounded-sm border border-white/15 bg-white/[0.06] px-2.5 py-2 backdrop-blur-md transition-colors duration-200 hover:border-[#E5A93B]/55"
                     >
-                      <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#38BDF8]">
+                      <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#E5C168]">
                         {item.label}
                       </dt>
                       <dd className="mt-0.5 text-[11px] font-medium leading-snug text-[#FAF8F5]">
@@ -82,7 +83,7 @@ export function LeadershipSection() {
               splitBy="words"
               className="fluid-h2 mt-2 font-display font-bold text-[#181A1F]"
             />
-            <div className="reveal-rule mt-3.5 h-[2px] w-16 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9]" />
+            <div className="reveal-rule mt-3.5 h-[2px] w-14 bg-[#C89D3C]" />
 
             {/* Areas of Specialisation — Container-Adaptive Priority Grid */}
             <div className="reveal-item mt-5 rounded-sm border border-[#E5E2DC] bg-white p-4 shadow-sm sm:p-5">

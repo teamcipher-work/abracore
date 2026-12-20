@@ -101,6 +101,15 @@ async function resolveMxWithTimeout(domain: string, timeoutMs = 4000): Promise<d
   ]);
 }
 
+async function resolveAWithTimeout(domain: string, timeoutMs = 1500): Promise<string[]> {
+  return Promise.race([
+    dns.promises.resolve4(domain),
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error('DNS_A_TIMEOUT')), timeoutMs),
+    ),
+  ]);
+}
+
 export async function validateSignupEmailServer(
   rawEmail: string,
 ): Promise<{ ok: true; email: string; domain: string } | { ok: false; error: string }> {
@@ -131,9 +140,18 @@ export async function validateSignupEmailServer(
     const code = (err as { code?: string })?.code;
     const message = err instanceof Error ? err.message : '';
     if (message === 'DNS_MX_TIMEOUT') {
-      // Safe timeout fallback: do not block valid domains during transient DNS hiccups,
-      // but require at least an A/AAAA lookup or allow gracefully if DNS timed out.
-      return { ok: true, email, domain };
+      try {
+        const aRecords = await resolveAWithTimeout(domain, 1500);
+        if (aRecords.length > 0) {
+          return { ok: true, email, domain };
+        }
+      } catch {
+        // Fail closed below if A-record fallback also fails or times out
+      }
+      return {
+        ok: false,
+        error: 'Unable to verify email domain right now. Please try again.',
+      };
     }
     if (code === 'ENOTFOUND' || code === 'ENODATA' || code === 'ESERVFAIL' || code === 'EREFUSED') {
       return {

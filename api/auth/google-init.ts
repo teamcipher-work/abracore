@@ -82,18 +82,41 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
 
     const supabase = getSupabaseAdmin();
-    const { data: existingProfile } = await supabase
-      .from('user_profiles')
-      .select('*')
-      .eq('firebase_uid', decoded.uid)
-      .maybeSingle<UserProfileRecord>();
-
-    // Returning completed user -> issue secure session immediately
-    if (existingProfile?.onboarding_complete && existingProfile?.password_set) {
-      await supabase
+    const [firebaseUser, profileRes] = await Promise.all([
+      adminAuth.getUser(decoded.uid),
+      supabase
         .from('user_profiles')
-        .update({ last_login_at: new Date().toISOString() })
-        .eq('firebase_uid', decoded.uid);
+        .select('*')
+        .eq('firebase_uid', decoded.uid)
+        .maybeSingle<UserProfileRecord>(),
+    ]);
+
+    const existingProfile = profileRes.data;
+    const hasPasswordLinked = firebaseUser.providerData.some((p) => p.providerId === 'password');
+    const isCompletedUser =
+      (existingProfile?.onboarding_complete && existingProfile?.password_set) ||
+      hasPasswordLinked ||
+      role === 'admin';
+
+    // Returning completed user (or existing password/admin account) -> issue secure session immediately
+    if (isCompletedUser) {
+      await supabase.from('user_profiles').upsert(
+        {
+          firebase_uid: decoded.uid,
+          email,
+          display_name:
+            existingProfile?.display_name ||
+            firebaseUser.displayName ||
+            (typeof decoded.name === 'string' ? decoded.name : null),
+          role,
+          onboarding_complete: true,
+          email_link_verified: true,
+          password_set: hasPasswordLinked || Boolean(existingProfile?.password_set),
+          auth_provider: existingProfile?.auth_provider || 'google.com',
+          last_login_at: new Date().toISOString(),
+        },
+        { onConflict: 'firebase_uid' },
+      );
 
       const sessionCookie = await adminAuth.createSessionCookie(parsed.data.idToken, {
         expiresIn: FIVE_DAYS_MS,

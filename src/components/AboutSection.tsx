@@ -33,7 +33,7 @@ export function AboutSection() {
               splitBy="words"
               className="fluid-h2 font-display font-bold text-[#181A1F]"
             />
-            <div className="reveal-rule mt-4 h-[2px] w-16 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9]" />
+            <div className="reveal-rule mt-4 h-[2px] w-14 bg-[#C89D3C]" />
 
             <p className="reveal-heading fluid-lead prose-measure mt-5 font-display font-semibold text-[#0F233C]">
               {ABOUT_CONTENT.leadStatement}

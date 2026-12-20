@@ -55,7 +55,7 @@ export function IndustriesSection() {
               splitBy="words"
               className="fluid-h2 font-display font-bold text-[#181A1F]"
             />
-            <div className="reveal-rule mt-4 h-[2px] w-16 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9]" />
+            <div className="reveal-rule mt-4 h-[2px] w-14 bg-[#C89D3C]" />
           </div>
           <div className="reveal-heading md:col-span-5">
             <p className="prose-measure text-sm leading-relaxed text-[#3A3F4B] sm:text-base">
@@ -80,14 +80,14 @@ export function IndustriesSection() {
                   roundedClass="rounded-none"
                   className="group min-h-[112px] p-4 text-left sm:p-5"
                   inactiveClassName="border border-transparent bg-white hover:bg-[#FAF8F5]"
-                  fillClassName="bg-gradient-to-br from-[#0A192F] via-[#0F233C] to-[#0E4D6E]"
+                  fillClassName="bg-[#0F233C]"
                 >
                   <div className="flex h-full w-full flex-col justify-between">
                     <div>
                       <div
                         className={`flex h-10 w-10 items-center justify-center rounded-sm border transition-all duration-200 ${
                           isSelected
-                            ? 'border-[#06B6D4]/60 bg-[#0EA5E9]/20 text-[#38BDF8] shadow-[0_0_16px_-4px_rgba(6,182,212,0.55)]'
+                            ? 'border-[#C89D3C]/60 bg-[#C89D3C]/15 text-[#E5C168]'
                             : 'border-[#E5E2DC] bg-[#FAF8F5] text-[#0F233C] group-hover:border-[#0EA5E9]/50 group-hover:bg-[#0EA5E9]/10 group-hover:text-[#0284C7]'
                         }`}
                       >

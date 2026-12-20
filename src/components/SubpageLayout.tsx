@@ -67,15 +67,8 @@ export function SubpageLayout({
 
       <main className="pt-[65px]">
         {/* Atmospheric Deep-Navy Subpage Header */}
-        <section className="section-py-compact relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#0A192F] via-[#0F233C] to-[#132C4B] text-[#FAF8F5]">
-          <div className="bg-blueprint-dots pointer-events-none absolute inset-0 opacity-40" />
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(560px circle at 85% 25%, rgba(14, 165, 233, 0.16), transparent 65%), radial-gradient(480px circle at 10% 85%, rgba(245, 196, 81, 0.1), transparent 65%)',
-            }}
-          />
+        <section className="section-py-compact relative overflow-hidden border-b border-white/10 bg-[#0B192C] text-[#FAF8F5]">
+          <div className="bg-blueprint-dots pointer-events-none absolute inset-0 opacity-25" />
           <div className="container-fluid relative z-10">
             <nav
               aria-label="Breadcrumb"

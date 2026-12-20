@@ -8,37 +8,13 @@ import { SplitText } from './motion/SplitText';
 import { SpotlightCard } from './motion/SpotlightCard';
 import { ScrollHighlightText } from './motion/ScrollHighlightText';
 
-const DIFF_META: Record<string, { icon: LucideIcon; tint: string; iconColor: string }> = {
-  'Integrated Solutions': {
-    icon: Layers,
-    tint: 'from-[#10B981]/15 to-[#06B6D4]/10 border-[#10B981]/25',
-    iconColor: 'text-[#059669]',
-  },
-  'Technology Orientation': {
-    icon: Cpu,
-    tint: 'from-[#06B6D4]/18 to-[#3B82F6]/10 border-[#06B6D4]/30',
-    iconColor: 'text-[#0284C7]',
-  },
-  'Industry Understanding': {
-    icon: Factory,
-    tint: 'from-[#F59E0B]/18 to-[#E5A93B]/10 border-[#F59E0B]/30',
-    iconColor: 'text-[#D97706]',
-  },
-  'Strategic Partnerships': {
-    icon: Globe2,
-    tint: 'from-[#3B82F6]/18 to-[#06B6D4]/10 border-[#3B82F6]/30',
-    iconColor: 'text-[#2563EB]',
-  },
-  'Professional Governance': {
-    icon: ShieldCheck,
-    tint: 'from-[#F5C451]/20 to-[#D4942A]/10 border-[#E5A93B]/35',
-    iconColor: 'text-[#B45309]',
-  },
-  'Customer Focus': {
-    icon: Handshake,
-    tint: 'from-[#10B981]/15 to-[#0F233C]/10 border-[#10B981]/25',
-    iconColor: 'text-[#059669]',
-  },
+const DIFF_ICONS: Record<string, LucideIcon> = {
+  'Integrated Solutions': Layers,
+  'Technology Orientation': Cpu,
+  'Industry Understanding': Factory,
+  'Strategic Partnerships': Globe2,
+  'Professional Governance': ShieldCheck,
+  'Customer Focus': Handshake,
 };
 
 export function WhyAndVisionSection() {
@@ -59,60 +35,52 @@ export function WhyAndVisionSection() {
             splitBy="words"
             className="fluid-h2 font-display font-bold text-[#181A1F]"
           />
-          <div className="reveal-rule mt-4 h-[2px] w-16 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9]" />
+          <div className="reveal-rule mt-4 h-[2px] w-14 bg-[#C89D3C]" />
         </div>
 
-        {/* 6-Differentiator Clean Architectural Grid with @container awareness */}
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
-          {DIFFERENTIATORS.map((item) => {
-            const meta = DIFF_META[item.title] ?? {
-              icon: Layers,
-              tint: 'from-[#E5A93B]/15 to-[#06B6D4]/10 border-[#E5A93B]/30',
-              iconColor: 'text-[#0F233C]',
-            };
-            const Icon = meta.icon;
+        {/* 6-Differentiator Numbered Architectural Index */}
+        <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
+          {DIFFERENTIATORS.map((item, idx) => {
+            const Icon = DIFF_ICONS[item.title] ?? Layers;
 
             return (
               <SpotlightCard
                 key={item.title}
                 radiusClassName="rounded-sm"
-                spotlightColor="rgba(14, 165, 233, 0.12)"
-                className="@container reveal-item card-elevated-light group border border-[#E5E2DC] bg-white p-6 hover:-translate-y-1 hover:border-[#0F233C]/25 sm:p-7"
+                spotlightColor="rgba(200, 157, 60, 0.08)"
+                className="@container reveal-item card-elevated-light group border border-[#0F233C]/10 bg-white p-6 hover:-translate-y-0.5 hover:border-[#C89D3C]/60 sm:p-7"
               >
                 <div className="flex h-full flex-col justify-between">
                   <div>
-                    <div
-                      className={`inline-flex h-11 w-11 items-center justify-center rounded-sm border bg-gradient-to-br ${meta.tint}`}
-                    >
-                      <Icon className={`h-5 w-5 ${meta.iconColor}`} aria-hidden="true" />
+                    <div className="flex items-center justify-between border-b border-[#0F233C]/8 pb-4">
+                      <span className="font-mono text-xs font-semibold tabular-nums tracking-widest text-[#C89D3C]">
+                        0{idx + 1}
+                      </span>
+                      <Icon
+                        className="h-4 w-4 text-[#0F233C]/70 transition-colors duration-200 group-hover:text-[#0F233C]"
+                        aria-hidden="true"
+                      />
                     </div>
-                    <h3 className="mt-5 font-display text-lg font-semibold text-[#181A1F] transition-colors duration-200 group-hover:text-[#0F233C]">
+                    <h3 className="mt-4 font-display text-lg font-semibold text-[#181A1F] transition-colors duration-200 group-hover:text-[#0F233C]">
                       {item.title}
                     </h3>
                     <p className="mt-2.5 text-sm leading-relaxed text-[#3A3F4B]">
                       {item.description}
                     </p>
                   </div>
-                  <div className="mt-6 h-[2px] w-10 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9] transition-[width] duration-300 group-hover:w-16" />
                 </div>
               </SpotlightCard>
             );
           })}
         </div>
 
-        {/* Vision & Mission Executive Split Block with Atmospheric Gradients */}
-        <div className="reveal-item mt-14 grid grid-cols-1 overflow-hidden rounded-sm border border-[#0F233C]/20 shadow-[0_24px_60px_-24px_rgba(10,25,47,0.45)] lg:grid-cols-2">
-          <div className="relative overflow-hidden border-t-2 border-t-[#F5C451] bg-gradient-to-br from-[#0A192F] via-[#0F233C] to-[#173152] p-8 text-[#FAF8F5] sm:p-10">
-            <div
-              className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full"
-              style={{
-                background: 'radial-gradient(circle, rgba(245, 196, 81, 0.16), transparent 70%)',
-              }}
-            />
-            <h3 className="relative font-display text-2xl font-semibold text-[#FAF8F5]">
+        {/* Vision & Mission Executive Split Block */}
+        <div className="reveal-item mt-14 grid grid-cols-1 overflow-hidden rounded-sm border border-[#0F233C]/15 shadow-lg lg:grid-cols-2">
+          <div className="relative overflow-hidden border-t-2 border-t-[#C89D3C] bg-[#0B192C] p-8 text-[#FAF8F5] sm:p-10">
+            <h3 className="font-display text-2xl font-semibold text-[#FAF8F5]">
               {VISION_MISSION.vision.label}
             </h3>
-            <div className="relative mt-3 h-[2px] w-12 bg-gradient-to-r from-[#F5C451] to-[#D4942A]" />
+            <div className="mt-3 h-[2px] w-12 bg-[#C89D3C]" />
             <p className="relative mt-5 text-base leading-relaxed text-[#D1D9E6] sm:text-lg">
               To help organisations move beyond compliance towards a{' '}
               <ScrollHighlightText tone="cyan">

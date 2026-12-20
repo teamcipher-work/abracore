@@ -3,6 +3,9 @@ import { parseJsonBody, type ApiRequest, type ApiResponse } from '../../../lib/h
 import {
   ADMIN_SESSION_COOKIE,
   buildSecureCookieHeader,
+  clearCookieHeader,
+  ONBOARDING_COOKIE,
+  USER_SESSION_COOKIE,
 } from '../../../lib/cookies/sessionCookie.js';
 import {
   requireAdmin,
@@ -118,15 +121,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       console.error('[DELETE /api/admin/auth/session] Token revocation failed:', err);
     }
 
-    res.setHeader(
-      'Set-Cookie',
-      buildSecureCookieHeader({
-        name: ADMIN_SESSION_COOKIE,
-        value: '',
-        maxAgeSeconds: 0,
-        req,
-      }),
-    );
+    res.setHeader('Set-Cookie', [
+      clearCookieHeader(ADMIN_SESSION_COOKIE, req),
+      clearCookieHeader(USER_SESSION_COOKIE, req),
+      clearCookieHeader(ONBOARDING_COOKIE, req),
+    ]);
     return res.status(200).json({ ok: true });
   }
 

@@ -96,6 +96,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       emailVerified: true,
     });
 
+    // Revoke any prior refresh tokens before minting the post-onboarding custom token
+    await adminAuth.revokeRefreshTokens(onboarding.uid);
+
     if (firebaseUser.customClaims?.role !== existingRole) {
       await adminAuth.setCustomUserClaims(onboarding.uid, {
         ...(firebaseUser.customClaims || {}),

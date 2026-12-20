@@ -118,19 +118,24 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, { href: '/', homeAnchor: '#home' })}
-          className="flex h-11 shrink-0 items-center gap-2.5 rounded-sm border border-[#E5A93B]/35 bg-gradient-to-r from-[#0A192F] to-[#0F233C] px-2.5 sm:px-3 text-[#FAF8F5] shadow-[0_4px_14px_-4px_rgba(15,35,60,0.45)] transition-colors duration-200 hover:border-[#F5C451]/65"
+          className="group flex h-11 shrink-0 items-center gap-2.5 rounded-sm px-1 text-[#0F233C] transition-opacity duration-200 hover:opacity-85"
           aria-label={COMPANY.name}
         >
           <img
             src="/images/logo.jpg"
             alt={COMPANY.name}
-            width={32}
-            height={32}
-            className="h-8 w-8 shrink-0 rounded-full bg-white object-cover ring-1 ring-[#F5C451]/60"
+            width={34}
+            height={34}
+            className="h-8 w-8 shrink-0 rounded-full bg-white object-cover ring-1 ring-[#0F233C]/15 transition-transform duration-200 group-hover:scale-[1.03]"
           />
-          <span className="font-display text-sm font-bold tracking-tight text-[#FAF8F5] whitespace-nowrap">
-            Abracore Global
-          </span>
+          <div className="flex flex-col leading-none">
+            <span className="font-display text-sm font-bold tracking-tight text-[#0F233C] whitespace-nowrap">
+              Abracore Global
+            </span>
+            <span className="hidden text-[9px] font-semibold uppercase tracking-[0.14em] text-[#3A3F4B] sm:block">
+              Safety &amp; Engineering
+            </span>
+          </div>
         </a>
 
         {/* Desktop Nav */}

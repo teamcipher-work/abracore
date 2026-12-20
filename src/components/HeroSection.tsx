@@ -91,20 +91,13 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(108deg, rgba(10, 25, 47, 0.94) 0%, rgba(15, 35, 60, 0.8) 50%, rgba(10, 25, 47, 0.6) 100%)',
-          }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(680px circle at 82% 24%, rgba(14, 165, 233, 0.16), transparent 65%), radial-gradient(560px circle at 18% 82%, rgba(245, 196, 81, 0.11), transparent 65%)',
+              'linear-gradient(108deg, rgba(11, 25, 44, 0.94) 0%, rgba(15, 35, 60, 0.84) 55%, rgba(11, 25, 44, 0.72) 100%)',
           }}
         />
 
         <svg
           aria-hidden="true"
-          className="absolute inset-0 hidden h-full w-full opacity-25 sm:block"
+          className="absolute inset-0 hidden h-full w-full opacity-20 sm:block"
           preserveAspectRatio="none"
           viewBox="0 0 1440 860"
         >
@@ -119,25 +112,6 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
             </pattern>
           </defs>
           <rect width="1440" height="860" fill="url(#hero-blueprint-grid)" />
-          <path
-            d="M 860 180 L 1080 180 L 1180 280 L 1360 280"
-            fill="none"
-            stroke="#06B6D4"
-            strokeWidth="1.2"
-            strokeOpacity="0.45"
-            className={reducedMotion ? undefined : 'svg-signal-flow'}
-          />
-          <path
-            d="M 940 520 L 1140 520 L 1220 420 L 1380 420"
-            fill="none"
-            stroke="#F5C451"
-            strokeWidth="1.2"
-            strokeOpacity="0.4"
-            className={reducedMotion ? undefined : 'svg-signal-flow'}
-          />
-          <circle cx="1080" cy="180" r="3.5" fill="#06B6D4" />
-          <circle cx="1180" cy="280" r="3.5" fill="#F5C451" />
-          <circle cx="1140" cy="520" r="3.5" fill="#10B981" />
         </svg>
 
         <div
@@ -155,10 +129,10 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           <div className="md:col-span-7">
             <div
               data-hero-enter-left
-              className="mb-3.5 inline-flex max-w-full items-center gap-2 rounded-full border border-[#06B6D4]/30 bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium text-[#D1D9E6] backdrop-blur-md sm:mb-4 sm:px-3.5 sm:text-xs"
+              className="mb-4 inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E5C168] sm:mb-5 sm:text-xs"
             >
-              <span className="h-2 w-2 shrink-0 rounded-full bg-[#10B981] shadow-[0_0_8px_#10B981]" />
-              <span className="truncate">Safety Leadership • HSE Training • Safety Culture • Audits</span>
+              <span className="h-[1px] w-6 bg-[#C89D3C]" aria-hidden="true" />
+              <span>Safety Leadership &middot; HSE Assurance &middot; Audits</span>
             </div>
 
             <h1
@@ -166,9 +140,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               className="fluid-hero-title font-display font-semibold text-[#FAF8F5]"
             >
               <span>{HERO_CONTENT.headlinePrefix} </span>
-              <span className="bg-gradient-to-r from-[#FAF8F5] via-[#F5C451] to-[#38BDF8] bg-clip-text text-transparent">
-                {HERO_CONTENT.headlineHighlight}
-              </span>
+              <span className="text-[#E5C168]">{HERO_CONTENT.headlineHighlight}</span>
             </h1>
 
             <p
@@ -221,55 +193,41 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
             </div>
           </div>
 
-          {/* Right: Container-Adaptive Glassmorphic Command Card */}
+          {/* Right: Editorial Executive Brief Card */}
           <div data-hero-fade className="md:col-span-5">
-            <div className="@container relative overflow-hidden rounded-sm border border-white/15 bg-white/[0.06] p-4 shadow-[0_24px_60px_-20px_rgba(6,182,212,0.22)] backdrop-blur-md sm:p-6">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute left-0 top-0 h-5 w-5 border-l-2 border-t-2 border-[#06B6D4]"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2 border-[#F5C451]"
-              />
-
-              <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-3">
+            <div className="@container relative overflow-hidden rounded-sm border border-white/12 bg-[#0F233C]/80 p-4 shadow-2xl backdrop-blur-md sm:p-6">
+              <div className="flex items-center justify-between gap-2 border-b border-white/12 pb-3">
                 <div className="flex min-w-0 items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#F5C451]" aria-hidden="true" />
-                  <span className="truncate font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FAF8F5] sm:text-xs">
-                    Abracore Command Overview
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#C89D3C]" aria-hidden="true" />
+                  <span className="truncate font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FAF8F5] sm:text-xs">
+                    Executive Assurance Brief
                   </span>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#10B981]/35 bg-[#10B981]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#6EE7B7]">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-75 motion-reduce:animate-none" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[#10B981]" />
-                  </span>
-                  Active
+                <span className="shrink-0 font-mono text-[10px] uppercase tracking-widest text-[#E5C168]">
+                  PAN-INDIA
                 </span>
               </div>
 
-              <div className="group relative mt-3.5 aspect-[16/9] overflow-hidden rounded-sm border border-white/15 bg-[#0A192F]">
+              <div className="group relative mt-3.5 aspect-[16/9] overflow-hidden rounded-sm border border-white/12 bg-[#0B192C]">
                 <img
                   src={HERO_CONTENT.image}
                   alt={HERO_CONTENT.imageAlt}
                   width={1280}
                   height={720}
-                  className="img-vibrant h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                  fetchPriority="high"
+                  decoding="async"
+                  className="img-vibrant h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.02]"
                 />
                 <div
                   className="pointer-events-none absolute inset-0"
                   style={{
                     background:
-                      'linear-gradient(to top, rgba(10, 25, 47, 0.88) 0%, rgba(10, 25, 47, 0.15) 60%, transparent 100%)',
+                      'linear-gradient(to top, rgba(11, 25, 44, 0.88) 0%, rgba(11, 25, 44, 0.15) 60%, transparent 100%)',
                   }}
                 />
                 <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
                   <span className="truncate font-medium text-[#FAF8F5]">
-                    OISD • Safety Culture • HSE Assurance
-                  </span>
-                  <span className="shrink-0 font-mono text-[10px] text-[#38BDF8] sm:text-[11px]">
-                    PAN-INDIA
+                    OISD &middot; Safety Culture &middot; HSE Assurance
                   </span>
                 </div>
               </div>
@@ -278,9 +236,9 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 {HERO_CONTENT.commandMetrics.map((metric) => (
                   <div
                     key={metric.label}
-                    className="rounded-sm border border-white/12 bg-white/[0.04] p-2.5 transition-colors duration-200 hover:border-[#E5A93B]/45 sm:p-3"
+                    className="rounded-sm border border-white/10 bg-white/[0.03] p-2.5 transition-colors duration-200 hover:border-[#C89D3C]/45 sm:p-3"
                   >
-                    <dt className="font-display text-xl font-bold text-[#F5C451] @xs:text-2xl">
+                    <dt className="font-display text-xl font-bold tabular-nums text-[#E5C168] @xs:text-2xl">
                       <CountUpNumber target={metric.value} suffix={metric.suffix} />
                     </dt>
                     <dd className="mt-1 text-[11px] leading-snug text-[#D1D9E6] sm:text-xs">

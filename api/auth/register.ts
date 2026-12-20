@@ -86,14 +86,17 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   try {
     const adminAuth = getAdminAuth();
 
-    // Anti-enumeration check: return generic message if email already exists
+    const genericSuccessPayload = {
+      ok: true,
+      email: emailCheck.email,
+      message: 'If this email is eligible, a verification link has been sent.',
+    };
+
+    // Anti-enumeration check: return identical 201 status & payload if email already exists
     const existing = await adminAuth.getUserByEmail(emailCheck.email).catch(() => null);
     if (existing) {
-      return res.status(400).json({
-        ok: false,
-        error:
-          'Unable to register with this email address. If you already have an account, please sign in or reset your password.',
-      });
+      await new Promise((resolve) => setTimeout(resolve, 180));
+      return res.status(201).json(genericSuccessPayload);
     }
 
     const userRecord = await adminAuth.createUser({
@@ -141,11 +144,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       console.error('[POST /api/auth/register] Verification email failed:', mailRes.errorMessage);
     }
 
-    return res.status(201).json({
-      ok: true,
-      email: emailCheck.email,
-      message: 'Account created. Please check your inbox and verify your email address before signing in.',
-    });
+    return res.status(201).json(genericSuccessPayload);
   } catch (err) {
     console.error('[POST /api/auth/register] Error:', err);
     return res.status(500).json({ ok: false, error: 'Failed to create account. Please try again.' });
