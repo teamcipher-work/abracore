@@ -1,6 +1,6 @@
 import type { AuditLogRecord } from '../../types/leads';
 
-export type AdminTab = 'leads' | 'broadcast' | 'email-logs' | 'audit-logs';
+export type AdminTab = 'leads' | 'users' | 'broadcast' | 'email-logs' | 'audit-logs';
 
 export interface BroadcastRecipient {
   email: string;

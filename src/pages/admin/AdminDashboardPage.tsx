@@ -10,6 +10,7 @@ import { BroadcastWorkspace } from '../../components/admin/BroadcastWorkspace';
 import { EmailDeliveryWorkspace } from '../../components/admin/EmailDeliveryWorkspace';
 import { LeadDetailDrawer } from '../../components/admin/LeadDetailDrawer';
 import { LeadsWorkspace } from '../../components/admin/LeadsWorkspace';
+import { UserLoginsWorkspace } from '../../components/admin/UserLoginsWorkspace';
 import type {
   AdminTab,
   BroadcastQuotaResponse,
@@ -20,6 +21,7 @@ import { logoutAdmin } from '../../lib/firebase/client';
 import type {
   AdminStatsResponse,
   AdminUserProfile,
+  AdminUsersResponse,
   AuditLogRecord,
   EmailLogRecord,
   EmailType,
@@ -62,6 +64,11 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
   const [auditPage, setAuditPage] = useState(1);
   const [auditTotalPages, setAuditTotalPages] = useState(1);
   const [loadingAudits, setLoadingAudits] = useState(false);
+
+  // Website User Logins
+  const [usersData, setUsersData] = useState<AdminUsersResponse | null>(null);
+  const [loadingUsers, setLoadingUsers] = useState(false);
+  const [usersSearch, setUsersSearch] = useState('');
 
   // Drawer & Toast
   const selectedLeadId = searchParams.get('lead');
@@ -176,6 +183,18 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
     }
   }, [showToast]);
 
+  const loadWebsiteUsers = useCallback(async () => {
+    setLoadingUsers(true);
+    try {
+      const res = await adminFetch<AdminUsersResponse>('/api/admin/users');
+      setUsersData(res);
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'Failed to load website users.');
+    } finally {
+      setLoadingUsers(false);
+    }
+  }, [showToast]);
+
   useEffect(() => {
     loadStats();
   }, [loadStats]);
@@ -183,6 +202,10 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
   useEffect(() => {
     if (activeTab === 'leads') loadLeads();
   }, [activeTab, loadLeads]);
+
+  useEffect(() => {
+    if (activeTab === 'users') loadWebsiteUsers();
+  }, [activeTab, loadWebsiteUsers]);
 
   useEffect(() => {
     if (activeTab === 'broadcast') loadBroadcastQuota();
@@ -460,6 +483,16 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
               onSendBroadcastToSelected={handleLoadSelectedLeadsToBroadcast}
             />
           </div>
+        )}
+
+        {activeTab === 'users' && (
+          <UserLoginsWorkspace
+            data={usersData}
+            loading={loadingUsers}
+            searchQuery={usersSearch}
+            onSearchChange={setUsersSearch}
+            onRefresh={loadWebsiteUsers}
+          />
         )}
 
         {activeTab === 'broadcast' && (

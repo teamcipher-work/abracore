@@ -6,6 +6,7 @@ import {
   LogOut,
   MailCheck,
   Megaphone,
+  Users,
 } from 'lucide-react';
 import type { AdminUserProfile } from '../../types/leads';
 import type { AdminTab } from './adminFormatters';
@@ -24,6 +25,7 @@ const NAV_ITEMS: Array<{
   icon: typeof Inbox;
 }> = [
   { id: 'leads', label: 'Enquiries', icon: Inbox },
+  { id: 'users', label: 'User Logins', icon: Users },
   { id: 'broadcast', label: 'Send Update', icon: Megaphone },
   { id: 'email-logs', label: 'Email Delivery', icon: MailCheck },
   { id: 'audit-logs', label: 'Activity Log', icon: History },

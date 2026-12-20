@@ -91,6 +91,24 @@ export interface AdminStatsResponse {
   failedEmailsCount: number;
 }
 
+export interface WebsiteUserRecord {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  providers: string[];
+  createdAt: string | null;
+  lastSignInAt: string | null;
+  emailVerified: boolean;
+  disabled: boolean;
+}
+
+export interface AdminUsersResponse {
+  totalUsers: number;
+  activeTodayCount: number;
+  activeLast7DaysCount: number;
+  users: WebsiteUserRecord[];
+}
+
 export const LEAD_STATUS_META: Record<
   LeadStatus,
   { label: string; badgeClass: string }

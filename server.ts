@@ -11,6 +11,7 @@ import adminBroadcastHandler from './api/admin/broadcast.js';
 import adminSessionHandler from './api/admin/auth/session.js';
 import adminEmailLogsHandler from './api/admin/email-logs.js';
 import adminAuditLogsHandler from './api/admin/audit-logs.js';
+import adminUsersHandler from './api/admin/users.js';
 import adminLeadsIndexHandler from './api/admin/leads/index.js';
 import adminLeadsExportHandler from './api/admin/leads/export.js';
 import adminLeadByIdHandler from './api/admin/leads/[id].js';
@@ -192,6 +193,8 @@ function resolveApiRoute(pathname: string): {
       return { handler: adminEmailLogsHandler };
     case '/api/admin/audit-logs':
       return { handler: adminAuditLogsHandler };
+    case '/api/admin/users':
+      return { handler: adminUsersHandler };
     case '/api/admin/leads':
       return { handler: adminLeadsIndexHandler };
     case '/api/admin/leads/export':
