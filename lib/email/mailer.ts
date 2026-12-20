@@ -25,11 +25,27 @@ export function stripMailHeaderCrlf(value: string): string {
 }
 
 function getEmailFrom(): string {
-  return stripMailHeaderCrlf(
+  const raw = stripMailHeaderCrlf(
     process.env.EMAIL_FROM?.trim() ||
       process.env.SMTP_USER?.trim() ||
       'ABRACORE GLOBAL <noreply@abracoreglobal.com>',
-  );
+  ).replace(/^["']|["']$/g, '');
+
+  const smtpUser = stripMailHeaderCrlf(process.env.SMTP_USER?.trim() || '');
+  const emailMatch = raw.match(/([a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+)/i);
+  const extractedEmail = emailMatch ? emailMatch[1] : smtpUser || 'noreply@abracoreglobal.com';
+  const finalEmail =
+    smtpUser && extractedEmail.toLowerCase() !== smtpUser.toLowerCase()
+      ? smtpUser
+      : extractedEmail;
+
+  const displayName = raw
+    .replace(extractedEmail, '')
+    .replace(/[<>"']/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  return displayName ? `${displayName} <${finalEmail}>` : finalEmail;
 }
 
 async function sendViaSmtp(params: {
