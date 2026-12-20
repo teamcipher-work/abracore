@@ -14,6 +14,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { adminFetch } from '../../lib/adminApi';
+import { formatAuditAction, formatAuditSummary } from './adminFormatters';
 import {
   BUSINESS_VERTICAL_OPTIONS,
   LEAD_PRIORITY_META,
@@ -59,6 +60,7 @@ export function LeadDetailDrawer({
   const [noteInput, setNoteInput] = useState('');
   const [addingNote, setAddingNote] = useState(false);
   const [resendingType, setResendingType] = useState<EmailType | null>(null);
+  const [drawerTab, setDrawerTab] = useState<'notes' | 'activity'>('notes');
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const drawerPanelRef = useRef<HTMLDivElement>(null);
@@ -421,168 +423,194 @@ export function LeadDetailDrawer({
                 </div>
               </div>
 
-              {/* Email Delivery Panel */}
-              <div className="rounded-sm border border-[#E5E2DC] bg-white p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E2DC] pb-3">
-                  <h3 className="font-display text-sm font-semibold text-[#0F233C]">
-                    Email Automation &amp; Delivery Status
-                  </h3>
-                  {canEdit && (
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        disabled={resendingType !== null}
-                        onClick={() => handleResendEmail('client_auto_reply')}
-                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2 text-xs font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C] disabled:opacity-60"
-                      >
-                        {resendingType === 'client_auto_reply' ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <RefreshCw className="h-3.5 w-3.5 text-[#C89D3C]" />
-                        )}
-                        <span>Resend Auto-Reply</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={resendingType !== null}
-                        onClick={() => handleResendEmail('admin_alert')}
-                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2 text-xs font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C] disabled:opacity-60"
-                      >
-                        {resendingType === 'admin_alert' ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <RefreshCw className="h-3.5 w-3.5 text-[#C89D3C]" />
-                        )}
-                        <span>Resend Admin Alert</span>
-                      </button>
-                    </div>
-                  )}
+              {/* Sub-Tabs for Notes vs Emails & Activity */}
+              <div className="rounded-sm border border-[#E5E2DC] bg-white">
+                <div className="flex border-b border-[#E5E2DC] bg-[#FAF8F5] px-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setDrawerTab('notes')}
+                    className={`min-h-[40px] cursor-pointer rounded-t-sm px-4 py-2 text-xs font-semibold transition-colors ${
+                      drawerTab === 'notes'
+                        ? 'border border-b-0 border-[#E5E2DC] bg-white text-[#0F233C]'
+                        : 'text-[#3A3F4B] hover:text-[#0F233C]'
+                    }`}
+                  >
+                    Team Notes ({detail.notes.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDrawerTab('activity')}
+                    className={`min-h-[40px] cursor-pointer rounded-t-sm px-4 py-2 text-xs font-semibold transition-colors ${
+                      drawerTab === 'activity'
+                        ? 'border border-b-0 border-[#E5E2DC] bg-white text-[#0F233C]'
+                        : 'text-[#3A3F4B] hover:text-[#0F233C]'
+                    }`}
+                  >
+                    Emails &amp; History ({detail.emailLogs.length + detail.auditLogs.length})
+                  </button>
                 </div>
 
-                {detail.emailLogs.length === 0 ? (
-                  <p className="mt-3 text-xs text-[#3A3F4B]">No email logs recorded yet.</p>
+                {drawerTab === 'notes' ? (
+                  <div className="p-5">
+                    {canEdit && (
+                      <form onSubmit={handleAddNote} className="space-y-2.5">
+                        <textarea
+                          rows={3}
+                          value={noteInput}
+                          onChange={(e) => setNoteInput(e.target.value)}
+                          placeholder="Log call summary, technical follow-up, or quotation status..."
+                          className="w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-2 text-base text-[#181A1F] focus:border-[#0F233C] focus:bg-white focus:outline-none sm:text-sm"
+                        />
+                        <div className="flex justify-end">
+                          <button
+                            type="submit"
+                            disabled={addingNote || !noteInput.trim()}
+                            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm bg-[#0F233C] px-4 py-2 text-xs font-semibold text-[#FAF8F5] transition-colors hover:bg-[#173152] disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {addingNote ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <MessageSquarePlus className="h-3.5 w-3.5 text-[#C89D3C]" />
+                            )}
+                            <span>Add Note</span>
+                          </button>
+                        </div>
+                      </form>
+                    )}
+
+                    <div className="mt-4 space-y-2.5">
+                      {detail.notes.length === 0 ? (
+                        <p className="text-xs text-[#3A3F4B]">No internal notes added yet.</p>
+                      ) : (
+                        detail.notes.map((n) => (
+                          <div
+                            key={n.id}
+                            className="rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] p-3 text-xs"
+                          >
+                            <div className="flex items-center justify-between gap-2 text-[11px] text-[#3A3F4B]">
+                              <span className="font-semibold text-[#0F233C]">{n.author_email}</span>
+                              <span>{new Date(n.created_at).toLocaleString()}</span>
+                            </div>
+                            <p className="mt-1.5 whitespace-pre-wrap text-sm text-[#181A1F]">
+                              {n.note}
+                            </p>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
                 ) : (
-                  <ul className="mt-3 space-y-2.5">
-                    {detail.emailLogs.map((log) => (
-                      <li
-                        key={log.id}
-                        className="rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] p-3 text-xs"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`rounded-sm border px-2 py-0.5 text-[11px] font-semibold uppercase ${
-                                log.status === 'sent'
-                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                                  : 'border-rose-200 bg-rose-50 text-rose-900'
-                              }`}
+                  <div className="space-y-5 p-5">
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E2DC] pb-3">
+                        <h3 className="font-display text-sm font-semibold text-[#0F233C]">
+                          Automated Emails
+                        </h3>
+                        {canEdit && (
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              disabled={resendingType !== null}
+                              onClick={() => handleResendEmail('client_auto_reply')}
+                              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C] disabled:opacity-60"
                             >
-                              {log.status}
-                            </span>
-                            <span className="font-semibold text-[#0F233C]">
-                              {log.email_type === 'client_auto_reply'
-                                ? 'Client Auto-Reply'
-                                : 'Admin Alert'}
-                            </span>
-                            <span className="font-mono text-[11px] text-[#3A3F4B]">
-                              ({log.provider})
-                            </span>
-                          </div>
-                          <span className="text-[11px] text-[#3A3F4B]">
-                            {new Date(log.created_at).toLocaleString()}
-                          </span>
-                        </div>
-                        <div className="mt-1 text-[#3A3F4B]">To: {log.recipient_email}</div>
-                        {log.error_message && (
-                          <div className="mt-1 font-medium text-rose-800">
-                            Error: {log.error_message}
+                              {resendingType === 'client_auto_reply' ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <RefreshCw className="h-3.5 w-3.5 text-[#C89D3C]" />
+                              )}
+                              <span>Resend Confirmation</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={resendingType !== null}
+                              onClick={() => handleResendEmail('admin_alert')}
+                              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C] disabled:opacity-60"
+                            >
+                              {resendingType === 'admin_alert' ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <RefreshCw className="h-3.5 w-3.5 text-[#C89D3C]" />
+                              )}
+                              <span>Resend Team Alert</span>
+                            </button>
                           </div>
                         )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              {/* Internal Notes Panel */}
-              <div className="rounded-sm border border-[#E5E2DC] bg-white p-5">
-                <h3 className="font-display text-sm font-semibold text-[#0F233C]">
-                  Internal Team Notes ({detail.notes.length})
-                </h3>
-
-                {canEdit && (
-                  <form onSubmit={handleAddNote} className="mt-3 space-y-2.5">
-                    <textarea
-                      rows={3}
-                      value={noteInput}
-                      onChange={(e) => setNoteInput(e.target.value)}
-                      placeholder="Log call summary, technical follow-up, or quotation status..."
-                      className="w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-2 text-base text-[#181A1F] focus:border-[#0F233C] focus:bg-white focus:outline-none sm:text-sm"
-                    />
-                    <div className="flex justify-end">
-                      <button
-                        type="submit"
-                        disabled={addingNote || !noteInput.trim()}
-                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm bg-[#0F233C] px-4 py-2 text-xs font-semibold text-[#FAF8F5] transition-colors hover:bg-[#173152] disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        {addingNote ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <MessageSquarePlus className="h-3.5 w-3.5 text-[#C89D3C]" />
-                        )}
-                        <span>Add Note</span>
-                      </button>
-                    </div>
-                  </form>
-                )}
-
-                <div className="mt-4 space-y-2.5">
-                  {detail.notes.length === 0 ? (
-                    <p className="text-xs text-[#3A3F4B]">No internal notes added yet.</p>
-                  ) : (
-                    detail.notes.map((n) => (
-                      <div
-                        key={n.id}
-                        className="rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] p-3 text-xs"
-                      >
-                        <div className="flex items-center justify-between gap-2 text-[11px] text-[#3A3F4B]">
-                          <span className="font-semibold text-[#0F233C]">{n.author_email}</span>
-                          <span>{new Date(n.created_at).toLocaleString()}</span>
-                        </div>
-                        <p className="mt-1.5 whitespace-pre-wrap text-sm text-[#181A1F]">
-                          {n.note}
-                        </p>
                       </div>
-                    ))
-                  )}
-                </div>
-              </div>
 
-              {/* Lead Audit Activity */}
-              {detail.auditLogs.length > 0 && (
-                <div className="rounded-sm border border-[#E5E2DC] bg-white p-5">
-                  <h3 className="flex items-center gap-2 font-display text-sm font-semibold text-[#0F233C]">
-                    <Clock className="h-4 w-4 text-[#C89D3C]" />
-                    <span>Activity History</span>
-                  </h3>
-                  <ul className="mt-3 space-y-2 text-xs text-[#3A3F4B]">
-                    {detail.auditLogs.map((a) => (
-                      <li
-                        key={a.id}
-                        className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E2DC] pb-2 last:border-b-0 last:pb-0"
-                      >
-                        <span>
-                          <strong className="font-mono text-[#0F233C]">{a.action}</strong> by{' '}
-                          {a.actor_email || 'system'}
-                        </span>
-                        <span className="text-[11px]">
-                          {new Date(a.created_at).toLocaleString()}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+                      {detail.emailLogs.length === 0 ? (
+                        <p className="mt-3 text-xs text-[#3A3F4B]">No email logs recorded yet.</p>
+                      ) : (
+                        <ul className="mt-3 space-y-2.5">
+                          {detail.emailLogs.map((log) => (
+                            <li
+                              key={log.id}
+                              className="rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] p-3 text-xs"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex items-center gap-2">
+                                  <span
+                                    className={`rounded-sm border px-2 py-0.5 text-[11px] font-semibold uppercase ${
+                                      log.status === 'sent'
+                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                                        : 'border-rose-200 bg-rose-50 text-rose-900'
+                                    }`}
+                                  >
+                                    {log.status}
+                                  </span>
+                                  <span className="font-semibold text-[#0F233C]">
+                                    {log.email_type === 'client_auto_reply'
+                                      ? 'Customer Confirmation'
+                                      : 'Team Lead Alert'}
+                                  </span>
+                                </div>
+                                <span className="text-[11px] text-[#3A3F4B]">
+                                  {new Date(log.created_at).toLocaleString()}
+                                </span>
+                              </div>
+                              <div className="mt-1 text-[#3A3F4B]">To: {log.recipient_email}</div>
+                              {log.error_message && (
+                                <div className="mt-1 font-medium text-rose-800">
+                                  Error: {log.error_message}
+                                </div>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+
+                    {detail.auditLogs.length > 0 && (
+                      <div className="border-t border-[#E5E2DC] pt-4">
+                        <h3 className="flex items-center gap-2 font-display text-sm font-semibold text-[#0F233C]">
+                          <Clock className="h-4 w-4 text-[#C89D3C]" />
+                          <span>Activity History</span>
+                        </h3>
+                        <ul className="mt-3 space-y-2 text-xs text-[#3A3F4B]">
+                          {detail.auditLogs.map((a) => (
+                            <li
+                              key={a.id}
+                              className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E2DC] pb-2 last:border-b-0 last:pb-0"
+                            >
+                              <div>
+                                <div className="font-semibold text-[#0F233C]">
+                                  {formatAuditAction(a.action)}
+                                </div>
+                                <div className="text-[11px]">
+                                  {a.actor_email || 'System'} &middot; {formatAuditSummary(a)}
+                                </div>
+                              </div>
+                              <span className="text-[11px]">
+                                {new Date(a.created_at).toLocaleString()}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
 
               {/* Archive / Delete Footer Actions */}
               {canEdit && (
