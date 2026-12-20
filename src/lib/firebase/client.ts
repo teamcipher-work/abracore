@@ -1,15 +1,18 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import {
   createUserWithEmailAndPassword,
+  EmailAuthProvider,
   getAuth,
   getRedirectResult,
   GoogleAuthProvider,
+  linkWithCredential,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signInWithRedirect,
   signOut,
+  updateProfile,
   type Auth,
   type Unsubscribe,
   type User,
@@ -71,9 +74,30 @@ export async function loginWithEmail(email: string, password: string) {
   return signInWithEmailAndPassword(auth, email.trim(), password);
 }
 
-export async function registerWithEmail(email: string, password: string) {
+export async function registerWithEmail(email: string, password: string, displayName?: string) {
   const auth = getFirebaseAuth();
-  return createUserWithEmailAndPassword(auth, email.trim(), password);
+  const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  const trimmedName = displayName?.trim();
+  if (trimmedName) {
+    await updateProfile(credential.user, { displayName: trimmedName });
+  }
+  return credential;
+}
+
+export async function completeGoogleSignupProfile(
+  user: User,
+  displayName: string,
+  password: string,
+) {
+  const trimmedName = displayName.trim();
+  if (trimmedName && trimmedName !== user.displayName) {
+    await updateProfile(user, { displayName: trimmedName });
+  }
+  const hasPasswordProvider = user.providerData.some((p) => p.providerId === 'password');
+  if (!hasPasswordProvider && user.email) {
+    const emailCred = EmailAuthProvider.credential(user.email, password);
+    await linkWithCredential(user, emailCred);
+  }
 }
 
 export async function loginWithGoogle() {

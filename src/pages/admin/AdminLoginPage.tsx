@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import type { User } from 'firebase/auth';
 import {
   AlertCircle,
   ArrowLeft,
@@ -10,12 +11,14 @@ import {
   Loader2,
   Lock,
   Mail,
+  User as UserIcon,
   X,
 } from 'lucide-react';
 import { SeoHead } from '../../components/SeoHead';
 import { COMPANY } from '../../data/abracoreContent';
 import { AdminApiError, adminFetch } from '../../lib/adminApi';
 import {
+  completeGoogleSignupProfile,
   isFirebaseClientConfigured,
   loginWithEmail,
   loginWithGoogle,
@@ -62,11 +65,14 @@ export function AdminLoginPage() {
   const safeReturnTo = sanitizeInternalPath((location.state as { from?: string } | null)?.from);
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [checkingAuth, setCheckingAuth] = useState(true);
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [googlePendingUser, setGooglePendingUser] = useState<User | null>(null);
+  const googleSignupPendingRef = useRef(false);
 
   // Forgot password modal state & focus management
   const [resetOpen, setResetOpen] = useState(false);
@@ -134,7 +140,7 @@ export function AdminLoginPage() {
 
     const unsubscribe = onFirebaseAuthChange(async (user) => {
       if (!active) return;
-      if (!user) {
+      if (!user || googleSignupPendingRef.current) {
         setCheckingAuth(false);
         return;
       }
@@ -194,8 +200,16 @@ export function AdminLoginPage() {
       );
       return;
     }
+    if (mode === 'signup' && !fullName.trim()) {
+      setError('Please enter your full name.');
+      return;
+    }
     if (!email.trim() || !password) {
       setError('Please enter both your email address and password.');
+      return;
+    }
+    if (mode === 'signup' && password.length < 6) {
+      setError('Password must be at least 6 characters long.');
       return;
     }
 
@@ -203,7 +217,7 @@ export function AdminLoginPage() {
     try {
       const credential =
         mode === 'signup'
-          ? await registerWithEmail(email, password)
+          ? await registerWithEmail(email, password, fullName)
           : await loginWithEmail(email, password);
       const idToken = await credential.user.getIdToken(true);
       await routeAuthenticatedUser(idToken);
@@ -228,10 +242,58 @@ export function AdminLoginPage() {
       return;
     }
     setSubmitting(true);
+    if (mode === 'signup') {
+      googleSignupPendingRef.current = true;
+    }
     try {
       const credential = await loginWithGoogle();
       if (!credential) return; // Redirect flow initiated
+
+      if (mode === 'signup') {
+        const hasPassword = credential.user.providerData.some((p) => p.providerId === 'password');
+        if (!hasPassword) {
+          setFullName(credential.user.displayName || '');
+          setEmail(credential.user.email || '');
+          setPassword('');
+          setGooglePendingUser(credential.user);
+          return;
+        }
+      }
+
+      googleSignupPendingRef.current = false;
       const idToken = await credential.user.getIdToken(true);
+      await routeAuthenticatedUser(idToken);
+    } catch (err) {
+      googleSignupPendingRef.current = false;
+      if (err instanceof AdminApiError) {
+        setError(err.message);
+      } else {
+        setError(formatAuthError(err));
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCompleteGoogleSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!googlePendingUser) return;
+    if (!fullName.trim()) {
+      setError('Please enter your full name.');
+      return;
+    }
+    if (password.length < 6) {
+      setError('Please create a password (at least 6 characters).');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await completeGoogleSignupProfile(googlePendingUser, fullName, password);
+      googleSignupPendingRef.current = false;
+      const idToken = await googlePendingUser.getIdToken(true);
+      setGooglePendingUser(null);
       await routeAuthenticatedUser(idToken);
     } catch (err) {
       if (err instanceof AdminApiError) {
@@ -242,6 +304,14 @@ export function AdminLoginPage() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleCancelGoogleSignup = async () => {
+    googleSignupPendingRef.current = false;
+    setGooglePendingUser(null);
+    setPassword('');
+    setError(null);
+    await logoutAdmin().catch(() => {});
   };
 
   const handlePasswordReset = async (e: React.FormEvent) => {
@@ -305,42 +375,48 @@ export function AdminLoginPage() {
             />
             <div>
               <h1 className="font-display text-xl font-bold text-[#0F233C]">
-                Abracore Portal Sign In
+                {mode === 'signin' ? 'Abracore Portal Login' : 'Create Abracore Account'}
               </h1>
-              <p className="text-xs text-[#3A3F4B]">Client Enquiries &amp; Admin Console</p>
+              <p className="text-xs text-[#3A3F4B]">
+                {mode === 'signin'
+                  ? 'Login with Email & Password or Google'
+                  : 'Register with your Name, Email & Password'}
+              </p>
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-sm border border-[#E5E2DC] bg-white p-1">
-            <button
-              type="button"
-              onClick={() => {
-                setMode('signin');
-                setError(null);
-              }}
-              className={`min-h-[40px] cursor-pointer rounded-sm text-xs font-semibold transition-colors ${
-                mode === 'signin'
-                  ? 'bg-[#0F233C] text-[#FAF8F5]'
-                  : 'text-[#3A3F4B] hover:text-[#0F233C]'
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('signup');
-                setError(null);
-              }}
-              className={`min-h-[40px] cursor-pointer rounded-sm text-xs font-semibold transition-colors ${
-                mode === 'signup'
-                  ? 'bg-[#0F233C] text-[#FAF8F5]'
-                  : 'text-[#3A3F4B] hover:text-[#0F233C]'
-              }`}
-            >
-              Create Account
-            </button>
-          </div>
+          {!googlePendingUser && (
+            <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-sm border border-[#E5E2DC] bg-white p-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signin');
+                  setError(null);
+                }}
+                className={`min-h-[40px] cursor-pointer rounded-sm text-xs font-semibold transition-colors ${
+                  mode === 'signin'
+                    ? 'bg-[#0F233C] text-[#FAF8F5]'
+                    : 'text-[#3A3F4B] hover:text-[#0F233C]'
+                }`}
+              >
+                Login
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signup');
+                  setError(null);
+                }}
+                className={`min-h-[40px] cursor-pointer rounded-sm text-xs font-semibold transition-colors ${
+                  mode === 'signup'
+                    ? 'bg-[#0F233C] text-[#FAF8F5]'
+                    : 'text-[#3A3F4B] hover:text-[#0F233C]'
+                }`}
+              >
+                Create Account
+              </button>
+            </div>
+          )}
 
           {!firebaseReady && (
             <div className="mt-5 rounded-sm border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900">
@@ -359,13 +435,128 @@ export function AdminLoginPage() {
             </div>
           )}
 
+          {googlePendingUser ? (
+            <form onSubmit={handleCompleteGoogleSignup} className="mt-6 space-y-4" noValidate>
+              <div className="rounded-sm border border-[#C89D3C]/40 bg-white px-3.5 py-2.5 text-xs text-[#3A3F4B]">
+                Google verified: <strong className="text-[#0F233C]">{googlePendingUser.email}</strong>
+                <br />
+                Set your name and password so you can also login with Email &amp; Password.
+              </div>
+
+              <div>
+                <label
+                  htmlFor="google-signup-name"
+                  className="block text-xs font-semibold text-[#0F233C]"
+                >
+                  Full Name
+                </label>
+                <div className="relative mt-1.5">
+                  <UserIcon
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3A3F4B]/60"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="google-signup-name"
+                    type="text"
+                    autoComplete="name"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Enter your full name"
+                    className="min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-white py-2.5 pl-9 pr-3.5 text-base text-[#181A1F] focus:border-[#0F233C] focus:outline-none sm:text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="google-signup-password"
+                  className="block text-xs font-semibold text-[#0F233C]"
+                >
+                  Create Password
+                </label>
+                <div className="relative mt-1.5">
+                  <Lock
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3A3F4B]/60"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="google-signup-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="At least 6 characters"
+                    className="min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-white py-2.5 pl-9 pr-12 text-base text-[#181A1F] focus:border-[#0F233C] focus:outline-none sm:text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center text-[#3A3F4B] hover:text-[#0F233C]"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="btn-gold-sheen mt-2 inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-sm px-5 py-3 text-sm font-semibold text-[#0F233C] disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Saving Account...</span>
+                  </>
+                ) : (
+                  <span>Complete Account &amp; Continue</span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={handleCancelGoogleSignup}
+                className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center text-xs font-medium text-[#3A3F4B] underline hover:text-[#0F233C]"
+              >
+                Cancel &amp; use a different account
+              </button>
+            </form>
+          ) : (
           <form onSubmit={handleLogin} className="mt-6 space-y-4" noValidate>
+            {mode === 'signup' && (
+              <div>
+                <label
+                  htmlFor="signup-name"
+                  className="block text-xs font-semibold text-[#0F233C]"
+                >
+                  Full Name
+                </label>
+                <div className="relative mt-1.5">
+                  <UserIcon
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3A3F4B]/60"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="signup-name"
+                    type="text"
+                    autoComplete="name"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Enter your full name"
+                    className="min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-white py-2.5 pl-9 pr-3.5 text-base text-[#181A1F] focus:border-[#0F233C] focus:outline-none sm:text-sm"
+                  />
+                </div>
+              </div>
+            )}
+
             <div>
               <label
                 htmlFor="admin-email"
                 className="block text-xs font-semibold text-[#0F233C]"
               >
-                Administrator Email
+                Email Address
               </label>
               <div className="relative mt-1.5">
                 <Mail
@@ -378,7 +569,7 @@ export function AdminLoginPage() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@abracoreglobal.com"
+                  placeholder="you@example.com"
                   className="min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-white py-2.5 pl-9 pr-3.5 text-base text-[#181A1F] focus:border-[#0F233C] focus:outline-none sm:text-sm"
                 />
               </div>
@@ -392,19 +583,21 @@ export function AdminLoginPage() {
                 >
                   Password
                 </label>
-                <button
-                  ref={resetTriggerRef}
-                  type="button"
-                  onClick={() => {
-                    setResetEmail(email);
-                    setResetMessage(null);
-                    setResetError(null);
-                    setResetOpen(true);
-                  }}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center text-xs font-medium text-[#0F233C] underline decoration-[#C89D3C] hover:text-[#B0862B]"
-                >
-                  Forgot password?
-                </button>
+                {mode === 'signin' && (
+                  <button
+                    ref={resetTriggerRef}
+                    type="button"
+                    onClick={() => {
+                      setResetEmail(email);
+                      setResetMessage(null);
+                      setResetError(null);
+                      setResetOpen(true);
+                    }}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center text-xs font-medium text-[#0F233C] underline decoration-[#C89D3C] hover:text-[#B0862B]"
+                  >
+                    Forgot password?
+                  </button>
+                )}
               </div>
               <div className="relative mt-1">
                 <Lock
@@ -414,10 +607,10 @@ export function AdminLoginPage() {
                 <input
                   id="admin-password"
                   type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
+                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
+                  placeholder={mode === 'signup' ? 'At least 6 characters' : 'Enter password'}
                   className="min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-white py-2.5 pl-9 pr-12 text-base text-[#181A1F] focus:border-[#0F233C] focus:outline-none sm:text-sm"
                 />
                 <button
@@ -439,10 +632,10 @@ export function AdminLoginPage() {
               {submitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>{mode === 'signup' ? 'Creating Account...' : 'Signing In...'}</span>
+                  <span>{mode === 'signup' ? 'Creating Account...' : 'Logging In...'}</span>
                 </>
               ) : (
-                <span>{mode === 'signup' ? 'Create Account & Continue' : 'Sign In with Email'}</span>
+                <span>{mode === 'signup' ? 'Create Account & Continue' : 'Login with Email'}</span>
               )}
             </button>
 
@@ -478,9 +671,10 @@ export function AdminLoginPage() {
                   d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
                 />
               </svg>
-              <span>Continue with Google</span>
+              <span>{mode === 'signup' ? 'Sign up with Google' : 'Continue with Google'}</span>
             </button>
           </form>
+          )}
         </div>
       </main>
 
