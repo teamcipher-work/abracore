@@ -88,34 +88,16 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
         );
       }
 
-      BUSINESS_VERTICALS.forEach((vertical, idx) => {
+      BUSINESS_VERTICALS.forEach((vertical) => {
         const cardEl = document.getElementById(vertical.id);
         if (!cardEl) return;
-
-        const layerEl = layerRefs.current[idx];
-        if (idx > 0 && layerEl) {
-          gsap.fromTo(
-            layerEl,
-            { clipPath: 'inset(100% 0% 0% 0%)' },
-            {
-              clipPath: 'inset(0% 0% 0% 0%)',
-              ease: 'none',
-              scrollTrigger: {
-                trigger: cardEl,
-                start: 'top 78%',
-                end: targetFocusViewport,
-                scrub: true,
-              },
-            }
-          );
-        }
 
         ScrollTrigger.create({
           trigger: cardEl,
           start: 'top 52%',
           end: 'bottom 42%',
-          onEnter: () => setActiveIndex(idx),
-          onEnterBack: () => setActiveIndex(idx),
+          onEnter: () => setActiveIndex(BUSINESS_VERTICALS.indexOf(vertical)),
+          onEnterBack: () => setActiveIndex(BUSINESS_VERTICALS.indexOf(vertical)),
         });
       });
     }, sectionRef.current || undefined);
@@ -364,30 +346,32 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
           {isDesktop && (
             <div className="hidden lg:col-span-6 lg:block">
               <div
-                className="sticky space-y-3 pb-6"
+                className="sticky space-y-2.5 pb-3"
                 style={{ top: `${desktopStickyTop}px` }}
               >
                 <div
-                  className="group reveal-media relative min-h-[300px] overflow-hidden rounded-sm border bg-[#0A192F] shadow-[0_24px_60px_-24px_rgba(10,25,47,0.45)]"
+                  className="group reveal-media relative min-h-[250px] overflow-hidden rounded-sm border bg-[#0B192C] shadow-lg"
                   style={{
-                    height: `clamp(300px, calc(100dvh - ${desktopStickyTop + 150}px), 460px)`,
+                    height: `clamp(250px, calc(100dvh - ${desktopStickyTop + 215}px), 420px)`,
                     borderColor: `${activeVertical.accentHex}55`,
                   }}
                 >
                   {BUSINESS_VERTICALS.map((vertical, idx) => {
                     const photoIdx = gallerySelection[vertical.id] ?? 0;
                     const activePhoto = vertical.gallery[photoIdx] ?? vertical.gallery[0];
+                    const isStageActive = idx === activeIndex;
                     return (
                       <div
                         key={vertical.id}
                         ref={(el) => {
                           layerRefs.current[idx] = el;
                         }}
-                        className="absolute inset-0 overflow-hidden"
-                        style={{
-                          zIndex: idx + 1,
-                          clipPath: idx === 0 ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)',
-                        }}
+                        aria-hidden={!isStageActive}
+                        className={`absolute inset-0 overflow-hidden transition-opacity duration-300 ease-out ${
+                          isStageActive
+                            ? 'z-10 opacity-100'
+                            : 'pointer-events-none z-0 opacity-0'
+                        }`}
                       >
                         <img
                           src={activePhoto?.image ?? vertical.image}
@@ -455,16 +439,18 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
                           }`}
                           style={isCurrent ? { borderColor: activeVertical.accentHex } : undefined}
                         >
-                          <div className="aspect-[16/10] overflow-hidden rounded-[2px] bg-[#0A192F]">
+                          <div className="aspect-[16/9] overflow-hidden rounded-[2px] bg-[#0B192C]">
                             <img
                               src={item.image}
                               alt={item.alt}
                               width={320}
-                              height={200}
-                              className="img-vibrant h-full w-full object-cover transition-transform duration-500 group-hover/thumb:scale-105"
+                              height={180}
+                              loading="lazy"
+                              decoding="async"
+                              className="img-vibrant h-full w-full object-cover object-center transition-transform duration-500 group-hover/thumb:scale-105"
                             />
                           </div>
-                          <span className="mt-1.5 block truncate text-[11px] font-medium">
+                          <span className="mt-1.5 block truncate pb-0.5 text-[11px] font-medium leading-tight">
                             {item.label}
                           </span>
                         </button>
