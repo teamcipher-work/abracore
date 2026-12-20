@@ -20,6 +20,21 @@ const AdminLoginPage = lazy(() =>
 const AdminDashboardPage = lazy(() =>
   import('./pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })),
 );
+const CheckEmailPage = lazy(() =>
+  import('./pages/auth/CheckEmailPage').then((m) => ({ default: m.CheckEmailPage })),
+);
+const VerifyEmailPage = lazy(() =>
+  import('./pages/auth/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })),
+);
+const VerifyGoogleLinkPage = lazy(() =>
+  import('./pages/auth/VerifyGoogleLinkPage').then((m) => ({ default: m.VerifyGoogleLinkPage })),
+);
+const CompleteProfilePage = lazy(() =>
+  import('./pages/auth/CompleteProfilePage').then((m) => ({ default: m.CompleteProfilePage })),
+);
+const ForbiddenPage = lazy(() =>
+  import('./pages/auth/ForbiddenPage').then((m) => ({ default: m.ForbiddenPage })),
+);
 
 function AdminLoadingFallback() {
   return (
@@ -47,6 +62,46 @@ export function App() {
         element={
           <Suspense fallback={<AdminLoadingFallback />}>
             <AdminLoginPage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/auth/check-email"
+        element={
+          <Suspense fallback={<AdminLoadingFallback />}>
+            <CheckEmailPage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/auth/verify-email"
+        element={
+          <Suspense fallback={<AdminLoadingFallback />}>
+            <VerifyEmailPage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/auth/verify-google-link"
+        element={
+          <Suspense fallback={<AdminLoadingFallback />}>
+            <VerifyGoogleLinkPage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/auth/complete-profile"
+        element={
+          <Suspense fallback={<AdminLoadingFallback />}>
+            <CompleteProfilePage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/403"
+        element={
+          <Suspense fallback={<AdminLoadingFallback />}>
+            <ForbiddenPage />
           </Suspense>
         }
       />

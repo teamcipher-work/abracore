@@ -12,6 +12,13 @@ import adminSessionHandler from './api/admin/auth/session.js';
 import adminEmailLogsHandler from './api/admin/email-logs.js';
 import adminAuditLogsHandler from './api/admin/audit-logs.js';
 import adminUsersHandler from './api/admin/users.js';
+import authRegisterHandler from './api/auth/register.js';
+import authResendVerificationHandler from './api/auth/resend-verification.js';
+import authSessionHandler from './api/auth/session.js';
+import authGoogleInitHandler from './api/auth/google-init.js';
+import authVerifyGoogleLinkHandler from './api/auth/verify-google-link.js';
+import authCompleteProfileHandler from './api/auth/complete-profile.js';
+import authPasswordResetHandler from './api/auth/password-reset.js';
 import adminLeadsIndexHandler from './api/admin/leads/index.js';
 import adminLeadsExportHandler from './api/admin/leads/export.js';
 import adminLeadByIdHandler from './api/admin/leads/[id].js';
@@ -25,7 +32,13 @@ import {
   type ApiResponse,
 } from './lib/http.js';
 import { getAllowedOrigins } from './lib/security/csrf.js';
-import { isHttpsRequest } from './lib/cookies/sessionCookie.js';
+import {
+  isHttpsRequest,
+  ONBOARDING_COOKIE,
+  parseCookies,
+  verifyOnboardingToken,
+} from './lib/cookies/sessionCookie.js';
+import { verifyAdminRequest } from './lib/auth/verifyAdmin.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -183,6 +196,20 @@ function resolveApiRoute(pathname: string): {
       return { handler: trackLeadHandler };
     case '/api/leads/mine':
       return { handler: myLeadsHandler };
+    case '/api/auth/register':
+      return { handler: authRegisterHandler };
+    case '/api/auth/resend-verification':
+      return { handler: authResendVerificationHandler };
+    case '/api/auth/session':
+      return { handler: authSessionHandler };
+    case '/api/auth/google-init':
+      return { handler: authGoogleInitHandler };
+    case '/api/auth/verify-google-link':
+      return { handler: authVerifyGoogleLinkHandler };
+    case '/api/auth/complete-profile':
+      return { handler: authCompleteProfileHandler };
+    case '/api/auth/password-reset':
+      return { handler: authPasswordResetHandler };
     case '/api/admin/stats':
       return { handler: adminStatsHandler };
     case '/api/admin/broadcast':
@@ -381,6 +408,35 @@ const server = http.createServer(async (req, res) => {
       }
     }
     return;
+  }
+
+  // Server-side zero-trust guard for /admin/** (excluding /admin/login) and /auth/complete-profile
+  if (pathname === '/admin' || (pathname.startsWith('/admin/') && pathname !== '/admin/login')) {
+    try {
+      const result = await verifyAdminRequest(req as ApiRequest);
+      if (!result.ok) {
+        res.statusCode = 302;
+        res.setHeader('Location', result.status === 403 ? '/403' : '/login?next=%2Fadmin');
+        res.end();
+        return;
+      }
+    } catch {
+      res.statusCode = 302;
+      res.setHeader('Location', '/login?next=%2Fadmin');
+      res.end();
+      return;
+    }
+  }
+
+  if (pathname === '/auth/complete-profile') {
+    const cookies = parseCookies(req.headers.cookie);
+    const onboarding = verifyOnboardingToken(cookies[ONBOARDING_COOKIE]);
+    if (!onboarding) {
+      res.statusCode = 302;
+      res.setHeader('Location', '/login');
+      res.end();
+      return;
+    }
   }
 
   try {

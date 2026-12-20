@@ -1,12 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { Loader2, ShieldCheck } from 'lucide-react';
-import {
-  isFirebaseClientConfigured,
-  logoutAdmin,
-  onFirebaseAuthChange,
-} from '../../lib/firebase/client';
-import { adminFetch } from '../../lib/adminApi';
+import { AdminApiError, adminFetch } from '../../lib/adminApi';
+import { logoutAdmin } from '../../lib/firebase/client';
 import type { AdminUserProfile } from '../../types/leads';
 
 interface AdminAuthGuardProps {
@@ -14,59 +10,33 @@ interface AdminAuthGuardProps {
 }
 
 export function AdminAuthGuard({ children }: AdminAuthGuardProps) {
-  const [status, setStatus] = useState<'loading' | 'authorized' | 'unauthorized'>('loading');
+  const [status, setStatus] = useState<'loading' | 'authorized' | 'unauthenticated' | 'forbidden'>(
+    'loading',
+  );
   const [admin, setAdmin] = useState<AdminUserProfile | null>(null);
 
   useEffect(() => {
     let active = true;
-    const configured = isFirebaseClientConfigured();
 
-    const verifySession = async () => {
-      try {
-        const res = await adminFetch<{ admin: AdminUserProfile }>('/api/admin/auth/session');
+    adminFetch<{ admin: AdminUserProfile }>('/api/admin/auth/session')
+      .then((res) => {
         if (!active) return;
         setAdmin(res.admin);
         setStatus('authorized');
-      } catch {
+      })
+      .catch(async (err) => {
         if (!active) return;
         setAdmin(null);
-        setStatus('unauthorized');
-      }
-    };
-
-    if (!configured) {
-      verifySession();
-      return () => {
-        active = false;
-      };
-    }
-
-    const unsubscribe = onFirebaseAuthChange(async (user) => {
-      if (!active) return;
-      if (!user) {
-        // Also verify if a valid HttpOnly session cookie exists
-        await verifySession();
-        return;
-      }
-      try {
-        const token = await user.getIdToken();
-        const res = await adminFetch<{ admin: AdminUserProfile }>('/api/admin/auth/session', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!active) return;
-        setAdmin(res.admin);
-        setStatus('authorized');
-      } catch {
+        if (err instanceof AdminApiError && err.status === 403) {
+          setStatus('forbidden');
+          return;
+        }
         await logoutAdmin().catch(() => {});
-        if (!active) return;
-        setAdmin(null);
-        setStatus('unauthorized');
-      }
-    });
+        if (active) setStatus('unauthenticated');
+      });
 
     return () => {
       active = false;
-      unsubscribe();
     };
   }, []);
 
@@ -84,8 +54,12 @@ export function AdminAuthGuard({ children }: AdminAuthGuardProps) {
     );
   }
 
-  if (status === 'unauthorized' || !admin) {
-    return <Navigate to="/admin/login" replace />;
+  if (status === 'forbidden') {
+    return <Navigate to="/403" replace />;
+  }
+
+  if (status === 'unauthenticated' || !admin) {
+    return <Navigate to="/login?next=%2Fadmin" replace />;
   }
 
   return <>{children(admin)}</>;

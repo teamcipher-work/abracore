@@ -6,5 +6,5 @@
     "outDir": "dist-server",
     "rootDir": "."
   },
-  "include": ["api", "lib", "server.ts"]
+  "include": ["api", "lib", "scripts", "server.ts"]
 }

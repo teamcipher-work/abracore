@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { Resend } from 'resend';
+import { escapeHtml } from '../security/spam.js';
 import { getSupabaseAdmin } from '../supabase/admin.js';
 import type { EmailProvider, EmailType, LeadRecord } from '../types.js';
 import { buildAdminAlertEmail, buildBroadcastEmail, buildClientAutoReplyEmail } from './templates.js';
@@ -352,4 +353,83 @@ export async function sendBroadcastEmails(params: {
   }
 
   return { results, sentCount, failedCount };
+}
+
+/**
+ * Sends a branded transactional verification email (Email/Password verification
+ * or 15-minute Google Onboarding confirmation link) via noreply@abracoreglobal.com.
+ */
+export async function sendAuthVerificationEmail(params: {
+  to: string;
+  recipientName?: string | null;
+  actionUrl: string;
+  kind: 'verify_email' | 'google_onboarding' | 'password_reset';
+}): Promise<SendEmailResult> {
+  const safeName = escapeHtml(params.recipientName?.trim() || 'there');
+  const safeUrl = escapeHtml(params.actionUrl);
+
+  const copy =
+    params.kind === 'google_onboarding'
+      ? {
+          subject: 'Confirm your email to finish your Abracore account setup',
+          heading: 'Confirm Your Email Address',
+          body: 'You recently started setting up an ABRACORE GLOBAL account with Google. Click the button below within <strong>15 minutes</strong> to verify your email and set your name and password.',
+          cta: 'Verify Email & Finish Setup',
+          expiryNote: 'This single-use link expires in 15 minutes.',
+        }
+      : params.kind === 'password_reset'
+        ? {
+            subject: 'Reset your Abracore account password',
+            heading: 'Password Reset Request',
+            body: 'We received a request to reset the password for your ABRACORE GLOBAL account. Click the button below to choose a new password.',
+            cta: 'Reset Password',
+            expiryNote: 'If you did not request a password reset, you can safely ignore this email.',
+          }
+        : {
+            subject: 'Verify your email address — ABRACORE GLOBAL',
+            heading: 'Verify Your Email Address',
+            body: 'Thank you for creating an account with ABRACORE GLOBAL. Please confirm your email address by clicking the button below to activate your account.',
+            cta: 'Verify Email Address',
+            expiryNote: 'Once verified, you can sign in to access your portal.',
+          };
+
+  const html = `<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:0;background-color:#FAF8F5;font-family:'IBM Plex Sans',Arial,sans-serif;color:#181A1F;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#FAF8F5;padding:32px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="max-width:560px;width:100%;background-color:#FFFFFF;border:1px solid #E5E2DC;border-radius:4px;overflow:hidden;">
+            <tr>
+              <td style="background-color:#0F233C;padding:22px 28px;border-bottom:3px solid #C89D3C;">
+                <div style="font-size:17px;font-weight:700;letter-spacing:0.04em;color:#FAF8F5;">ABRACORE GLOBAL PRIVATE LIMITED</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:28px;">
+                <h1 style="margin:0 0 14px 0;font-size:18px;color:#0F233C;">${copy.heading}</h1>
+                <p style="margin:0 0 14px 0;font-size:14px;line-height:1.6;color:#181A1F;">Hello ${safeName},</p>
+                <p style="margin:0 0 22px 0;font-size:14px;line-height:1.65;color:#3A3F4B;">${copy.body}</p>
+                <p style="margin:0 0 24px 0;">
+                  <a href="${safeUrl}" style="display:inline-block;background-color:#C89D3C;color:#0F233C;font-size:13px;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:4px;">${copy.cta}</a>
+                </p>
+                <p style="margin:0 0 12px 0;font-size:12px;color:#3A3F4B;">${copy.expiryNote}</p>
+                <p style="margin:0;font-size:11px;color:#6B7280;word-break:break-all;">Or copy this link into your browser:<br />${safeUrl}</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+
+  const text = `${copy.heading}\n\nHello ${params.recipientName?.trim() || 'there'},\n\nOpen this link to continue:\n${params.actionUrl}\n\n${copy.expiryNote}`;
+
+  return dispatchEmail({
+    to: params.to,
+    subject: copy.subject,
+    html,
+    text,
+  });
 }

@@ -1,10 +1,14 @@
 import type { ApiRequest, ApiResponse } from '../http.js';
-import { ADMIN_SESSION_COOKIE, parseCookies } from '../cookies/sessionCookie.js';
+import {
+  ADMIN_SESSION_COOKIE,
+  parseCookies,
+  USER_SESSION_COOKIE,
+} from '../cookies/sessionCookie.js';
 import { getAdminAuth } from '../firebase/admin.js';
 import { getSupabaseAdmin } from '../supabase/admin.js';
 import { assertSameOriginCsrf } from '../security/csrf.js';
 import { extractClientIp, hashIpAddress } from '../security/spam.js';
-import type { AdminRole, AdminUserRecord } from '../types.js';
+import type { AdminRole, AdminUserRecord, UserProfileRecord } from '../types.js';
 
 export { ADMIN_SESSION_COOKIE };
 
@@ -41,7 +45,7 @@ export async function verifyAdminRequest(
       : null;
 
   const cookies = parseCookies(req.headers.cookie);
-  const sessionCookie = cookies[ADMIN_SESSION_COOKIE] || null;
+  const sessionCookie = cookies[ADMIN_SESSION_COOKIE] || cookies[USER_SESSION_COOKIE] || null;
 
   if (!bearerToken && !sessionCookie) {
     return { ok: false, status: 401, error: 'Authentication token or session is missing.' };
@@ -70,9 +74,41 @@ export async function verifyAdminRequest(
     return { ok: false, status: 401, error: 'Verified token is missing an email address.' };
   }
 
+  if (decoded.email_verified !== true) {
+    return {
+      ok: false,
+      status: 403,
+      error: 'Email verification is required for administrative access.',
+    };
+  }
+
   const normalizedEmail = decoded.email.trim().toLowerCase();
   const firebaseUid = decoded.uid;
   const supabase = getSupabaseAdmin();
+
+  // Zero-trust RBAC: primary source of truth is Firebase Custom Claim { role: 'admin' }.
+  if (decoded.role !== 'admin') {
+    return {
+      ok: false,
+      status: 403,
+      error: 'Access denied. Administrator role claim is required.',
+    };
+  }
+
+  // Enforce onboarding completion when a user_profiles record exists
+  const { data: userProfile } = await supabase
+    .from('user_profiles')
+    .select('onboarding_complete')
+    .eq('firebase_uid', firebaseUid)
+    .maybeSingle<Pick<UserProfileRecord, 'onboarding_complete'>>();
+
+  if (userProfile && !userProfile.onboarding_complete) {
+    return {
+      ok: false,
+      status: 403,
+      error: 'Administrator onboarding is incomplete.',
+    };
+  }
 
   // Look up existing admin record by firebase_uid or email
   const { data: existingByUid, error: uidErr } = await supabase

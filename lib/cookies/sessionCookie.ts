@@ -1,6 +1,9 @@
+import crypto from 'node:crypto';
 import type { ApiRequest } from '../http.js';
 
 export const ADMIN_SESSION_COOKIE = 'abracore_admin_session';
+export const USER_SESSION_COOKIE = 'abracore_session';
+export const ONBOARDING_COOKIE = 'abracore_onboarding';
 
 export function parseCookies(cookieHeader: string | undefined): Record<string, string> {
   if (!cookieHeader) return {};
@@ -65,4 +68,65 @@ export function buildSecureCookieHeader(options: {
   }
 
   return parts.join('; ');
+}
+
+export function clearCookieHeader(name: string, req?: ApiRequest): string {
+  return buildSecureCookieHeader({
+    name,
+    value: '',
+    maxAgeSeconds: 0,
+    req,
+  });
+}
+
+function getSigningSecret(): string {
+  const secret =
+    process.env.AUTH_TOKEN_SECRET?.trim() ||
+    process.env.IP_HASH_SALT?.trim() ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!secret) {
+    throw new Error('Missing server signing secret for onboarding session.');
+  }
+  return secret;
+}
+
+export interface OnboardingTokenPayload {
+  uid: string;
+  email: string;
+  exp: number;
+}
+
+export function signOnboardingToken(payload: OnboardingTokenPayload): string {
+  const data = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', getSigningSecret())
+    .update(data)
+    .digest('base64url');
+  return `${data}.${sig}`;
+}
+
+export function verifyOnboardingToken(token: string | undefined): OnboardingTokenPayload | null {
+  if (!token || !token.includes('.')) return null;
+  const [data, sig] = token.split('.');
+  if (!data || !sig) return null;
+
+  const expectedSig = crypto
+    .createHmac('sha256', getSigningSecret())
+    .update(data)
+    .digest('base64url');
+
+  const sigBuf = Buffer.from(sig);
+  const expectedBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(Buffer.from(data, 'base64url').toString('utf8')) as OnboardingTokenPayload;
+    if (!parsed.uid || !parsed.email || typeof parsed.exp !== 'number') return null;
+    if (Date.now() > parsed.exp) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
 }

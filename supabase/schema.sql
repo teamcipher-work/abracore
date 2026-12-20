@@ -115,6 +115,46 @@ CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at_desc ON public.audit_logs (
 CREATE INDEX IF NOT EXISTS idx_audit_logs_action ON public.audit_logs (action);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_entity ON public.audit_logs (entity_type, entity_id);
 
+-- 6. Website User Profiles & Onboarding State
+CREATE TABLE IF NOT EXISTS public.user_profiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  firebase_uid TEXT UNIQUE NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  display_name TEXT,
+  role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+  onboarding_complete BOOLEAN NOT NULL DEFAULT false,
+  email_link_verified BOOLEAN NOT NULL DEFAULT false,
+  password_set BOOLEAN NOT NULL DEFAULT false,
+  auth_provider TEXT NOT NULL DEFAULT 'password',
+  last_login_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_profiles_firebase_uid ON public.user_profiles (firebase_uid);
+CREATE INDEX IF NOT EXISTS idx_user_profiles_email ON public.user_profiles (LOWER(email));
+
+DROP TRIGGER IF EXISTS trg_user_profiles_updated_at ON public.user_profiles;
+CREATE TRIGGER trg_user_profiles_updated_at
+  BEFORE UPDATE ON public.user_profiles
+  FOR EACH ROW
+  EXECUTE FUNCTION public.set_updated_at();
+
+-- 7. Single-Use Auth Action Tokens (15-min Google onboarding verification links)
+CREATE TABLE IF NOT EXISTS public.auth_action_tokens (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  firebase_uid TEXT NOT NULL,
+  email TEXT NOT NULL,
+  token_hash TEXT UNIQUE NOT NULL,
+  purpose TEXT NOT NULL CHECK (purpose IN ('google_onboarding_link')),
+  expires_at TIMESTAMPTZ NOT NULL,
+  consumed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_auth_action_tokens_hash ON public.auth_action_tokens (token_hash);
+CREATE INDEX IF NOT EXISTS idx_auth_action_tokens_email ON public.auth_action_tokens (LOWER(email), created_at DESC);
+
 -- ============================================================================
 -- Row Level Security (RLS) — Deny-All for anon & authenticated client roles
 -- ============================================================================
@@ -123,6 +163,8 @@ ALTER TABLE public.leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.lead_notes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.email_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.user_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.auth_action_tokens ENABLE ROW LEVEL SECURITY;
 
 -- Force RLS and explicitly revoke direct PostgREST privileges from anon & authenticated
 ALTER TABLE public.admin_users FORCE ROW LEVEL SECURITY;
@@ -130,11 +172,15 @@ ALTER TABLE public.leads FORCE ROW LEVEL SECURITY;
 ALTER TABLE public.lead_notes FORCE ROW LEVEL SECURITY;
 ALTER TABLE public.email_logs FORCE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs FORCE ROW LEVEL SECURITY;
+ALTER TABLE public.user_profiles FORCE ROW LEVEL SECURITY;
+ALTER TABLE public.auth_action_tokens FORCE ROW LEVEL SECURITY;
 
 REVOKE ALL ON TABLE public.admin_users FROM anon, authenticated;
 REVOKE ALL ON TABLE public.leads FROM anon, authenticated;
 REVOKE ALL ON TABLE public.lead_notes FROM anon, authenticated;
 REVOKE ALL ON TABLE public.email_logs FROM anon, authenticated;
 REVOKE ALL ON TABLE public.audit_logs FROM anon, authenticated;
+REVOKE ALL ON TABLE public.user_profiles FROM anon, authenticated;
+REVOKE ALL ON TABLE public.auth_action_tokens FROM anon, authenticated;
 
 -- Note: service_role bypasses RLS by design in Supabase and is strictly server-only.

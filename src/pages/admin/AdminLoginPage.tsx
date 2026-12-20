@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import type { User } from 'firebase/auth';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
@@ -11,24 +10,21 @@ import {
   Loader2,
   Lock,
   Mail,
+  RefreshCw,
   User as UserIcon,
   X,
 } from 'lucide-react';
+import { validateStrongPassword } from '../../../lib/security/passwordPolicy';
 import { SeoHead } from '../../components/SeoHead';
+import { PasswordStrengthMeter } from '../../components/auth/PasswordStrengthMeter';
 import { COMPANY } from '../../data/abracoreContent';
-import { AdminApiError, adminFetch } from '../../lib/adminApi';
 import {
-  completeGoogleSignupProfile,
   isFirebaseClientConfigured,
   loginWithEmail,
   loginWithGoogle,
   logoutAdmin,
-  onFirebaseAuthChange,
-  registerWithEmail,
   resolveGoogleRedirect,
-  sendAdminPasswordReset,
 } from '../../lib/firebase/client';
-import type { AdminUserProfile } from '../../types/leads';
 import { sanitizeInternalPath } from '../../utils/navigation';
 
 function formatAuthError(err: unknown): string {
@@ -38,19 +34,16 @@ function formatAuthError(err: unknown): string {
       case 'auth/invalid-credential':
       case 'auth/wrong-password':
       case 'auth/user-not-found':
+      case 'auth/invalid-email':
         return 'Invalid email address or password.';
       case 'auth/too-many-requests':
         return 'Too many failed login attempts. Please wait a few minutes and try again.';
       case 'auth/user-disabled':
-        return 'This Firebase account has been disabled.';
-      case 'auth/invalid-email':
-        return 'Please enter a valid email address.';
-      case 'auth/email-already-in-use':
-        return 'An account with this email already exists. Please sign in instead.';
-      case 'auth/weak-password':
-        return 'Password must be at least 6 characters long.';
+        return 'This account has been disabled.';
       case 'auth/popup-closed-by-user':
         return 'Google sign-in popup was closed before completing.';
+      case 'auth/account-exists-with-different-credential':
+        return 'An account already exists with this email using a different sign-in method. Please sign in with your original method.';
       default:
         break;
     }
@@ -62,19 +55,27 @@ function formatAuthError(err: unknown): string {
 export function AdminLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const safeReturnTo = sanitizeInternalPath((location.state as { from?: string } | null)?.from);
+  const [searchParams] = useSearchParams();
+  const safeReturnTo =
+    sanitizeInternalPath(searchParams.get('next')) ||
+    sanitizeInternalPath((location.state as { from?: string } | null)?.from);
+
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [googlePendingUser, setGooglePendingUser] = useState<User | null>(null);
-  const googleSignupPendingRef = useRef(false);
+  const [unverifiedKind, setUnverifiedKind] = useState<'verify_email' | 'google_onboarding' | null>(
+    null,
+  );
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resending, setResending] = useState(false);
 
-  // Forgot password modal state & focus management
+  // Forgot password modal
   const [resetOpen, setResetOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
   const [resetBusy, setResetBusy] = useState(false);
@@ -82,6 +83,16 @@ export function AdminLoginPage() {
   const [resetError, setResetError] = useState<string | null>(null);
   const resetTriggerRef = useRef<HTMLButtonElement>(null);
   const resetModalRef = useRef<HTMLDivElement>(null);
+
+  const firebaseReady = isFirebaseClientConfigured();
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setResendCooldown((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
 
   useEffect(() => {
     if (!resetOpen) return;
@@ -97,24 +108,6 @@ export function AdminLoginPage() {
       if (e.key === 'Escape') {
         setResetOpen(false);
         resetTriggerRef.current?.focus();
-        return;
-      }
-      if (e.key === 'Tab' && resetModalRef.current) {
-        const focusables = Array.from(
-          resetModalRef.current.querySelectorAll<HTMLElement>(
-            'button:not(:disabled), input:not(:disabled), a[href]',
-          ),
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
       }
     };
 
@@ -126,108 +119,157 @@ export function AdminLoginPage() {
     };
   }, [resetOpen]);
 
-  const firebaseReady = isFirebaseClientConfigured();
-
+  // Check if user already has a valid HttpOnly session cookie
   useEffect(() => {
     let active = true;
 
-    if (!firebaseReady) {
-      setCheckingAuth(false);
-      return;
-    }
-
     resolveGoogleRedirect().catch(() => null);
 
-    const unsubscribe = onFirebaseAuthChange(async (user) => {
-      if (!active) return;
-      if (!user || googleSignupPendingRef.current) {
-        setCheckingAuth(false);
-        return;
-      }
-
-      try {
-        const idToken = await user.getIdToken();
-        await adminFetch<{ admin: AdminUserProfile }>('/api/admin/auth/session', {
-          method: 'POST',
-          body: JSON.stringify({ idToken }),
-        });
-        if (active) {
-          navigate('/admin', { replace: true });
+    fetch('/api/auth/session', { credentials: 'include' })
+      .then(async (res) => {
+        if (!active || !res.ok) return;
+        const data = (await res.json().catch(() => ({}))) as {
+          authenticated?: boolean;
+          onboardingPending?: boolean;
+          role?: 'admin' | 'user';
+        };
+        if (!active) return;
+        if (data.onboardingPending) {
+          navigate('/auth/complete-profile', { replace: true });
+          return;
         }
-      } catch (err) {
-        if (active) {
-          if (err instanceof AdminApiError && err.status === 403) {
-            navigate(safeReturnTo || '/dashboard', { replace: true });
-            return;
-          }
-          setCheckingAuth(false);
-          if (err instanceof AdminApiError && err.status !== 401) {
-            setError(err.message);
-          }
+        if (data.authenticated) {
+          const fallback = data.role === 'admin' ? '/admin' : '/dashboard';
+          navigate(safeReturnTo || fallback, { replace: true });
         }
-      }
-    });
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setCheckingAuth(false);
+      });
 
     return () => {
       active = false;
-      unsubscribe();
     };
-  }, [firebaseReady, navigate, safeReturnTo]);
+  }, [navigate, safeReturnTo]);
 
-  const routeAuthenticatedUser = async (idToken: string) => {
-    try {
-      await adminFetch<{ admin: AdminUserProfile }>('/api/admin/auth/session', {
-        method: 'POST',
-        body: JSON.stringify({ idToken }),
-      });
-      navigate('/admin', { replace: true });
-    } catch (err) {
-      if (err instanceof AdminApiError && err.status === 403) {
-        navigate(safeReturnTo || '/dashboard', { replace: true });
-        return;
+  const establishServerSession = async (idToken: string) => {
+    const res = await fetch('/api/auth/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ idToken }),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      code?: string;
+      email?: string;
+      role?: 'admin' | 'user';
+      redirectTo?: string;
+      error?: string;
+    };
+
+    if (!res.ok || !data.ok) {
+      await logoutAdmin().catch(() => {});
+      if (data.code === 'EMAIL_NOT_VERIFIED') {
+        setUnverifiedKind('verify_email');
+      } else if (data.code === 'ONBOARDING_INCOMPLETE') {
+        setUnverifiedKind('google_onboarding');
       }
-      throw err;
+      throw new Error(data.error || 'Unable to sign in.');
     }
+
+    const target =
+      safeReturnTo && (safeReturnTo.startsWith('/admin') ? data.role === 'admin' : true)
+        ? safeReturnTo
+        : data.redirectTo || '/dashboard';
+
+    navigate(target, { replace: true });
   };
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setUnverifiedKind(null);
 
     if (!firebaseReady) {
-      setError(
-        'Firebase Web configuration (NEXT_PUBLIC_FIREBASE_*) is not configured in this environment.',
-      );
+      setError('Firebase Web configuration is not set in this environment.');
       return;
     }
-    if (mode === 'signup' && !fullName.trim()) {
-      setError('Please enter your full name.');
+
+    if (mode === 'signup') {
+      if (fullName.trim().length < 2) {
+        setError('Please enter your full name.');
+        return;
+      }
+      if (!email.trim()) {
+        setError('Please enter your email address.');
+        return;
+      }
+      const pwCheck = validateStrongPassword(password);
+      if (!pwCheck.valid) {
+        setError(pwCheck.error || 'Please enter a stronger password.');
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError('Passwords do not match.');
+        return;
+      }
+
+      setSubmitting(true);
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            fullName: fullName.trim(),
+            email: email.trim().toLowerCase(),
+            password,
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          email?: string;
+          error?: string;
+        };
+        if (!res.ok || !data.ok) {
+          setError(data.error || 'Registration failed.');
+          return;
+        }
+        await logoutAdmin().catch(() => {});
+        navigate(
+          `/auth/check-email?mode=email&email=${encodeURIComponent(data.email || email.trim())}`,
+          { replace: true },
+        );
+      } catch (err) {
+        setError(formatAuthError(err));
+      } finally {
+        setSubmitting(false);
+      }
       return;
     }
+
+    // Login mode
     if (!email.trim() || !password) {
       setError('Please enter both your email address and password.');
-      return;
-    }
-    if (mode === 'signup' && password.length < 6) {
-      setError('Password must be at least 6 characters long.');
       return;
     }
 
     setSubmitting(true);
     try {
-      const credential =
-        mode === 'signup'
-          ? await registerWithEmail(email, password, fullName)
-          : await loginWithEmail(email, password);
-      const idToken = await credential.user.getIdToken(true);
-      await routeAuthenticatedUser(idToken);
-    } catch (err) {
-      if (err instanceof AdminApiError) {
-        setError(err.message);
-      } else {
+      const credential = await loginWithEmail(email.trim(), password);
+      if (!credential.user.emailVerified) {
         await logoutAdmin().catch(() => {});
-        setError(formatAuthError(err));
+        setUnverifiedKind('verify_email');
+        setError('Your email address is not verified yet. Please check your inbox.');
+        return;
       }
+      const idToken = await credential.user.getIdToken(true);
+      await establishServerSession(idToken);
+    } catch (err) {
+      await logoutAdmin().catch(() => {});
+      setError(formatAuthError(err));
     } finally {
       setSubmitting(false);
     }
@@ -235,83 +277,89 @@ export function AdminLoginPage() {
 
   const handleGoogleLogin = async () => {
     setError(null);
+    setUnverifiedKind(null);
     if (!firebaseReady) {
-      setError(
-        'Firebase Web configuration (NEXT_PUBLIC_FIREBASE_*) is not configured in this environment.',
-      );
+      setError('Firebase Web configuration is not set in this environment.');
       return;
     }
+
     setSubmitting(true);
-    if (mode === 'signup') {
-      googleSignupPendingRef.current = true;
-    }
     try {
       const credential = await loginWithGoogle();
-      if (!credential) return; // Redirect flow initiated
-
-      if (mode === 'signup') {
-        const hasPassword = credential.user.providerData.some((p) => p.providerId === 'password');
-        if (!hasPassword) {
-          setFullName(credential.user.displayName || '');
-          setEmail(credential.user.email || '');
-          setPassword('');
-          setGooglePendingUser(credential.user);
-          return;
-        }
-      }
-
-      googleSignupPendingRef.current = false;
+      if (!credential) return;
       const idToken = await credential.user.getIdToken(true);
-      await routeAuthenticatedUser(idToken);
-    } catch (err) {
-      googleSignupPendingRef.current = false;
-      if (err instanceof AdminApiError) {
-        setError(err.message);
-      } else {
-        setError(formatAuthError(err));
+
+      const res = await fetch('/api/auth/google-init', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ idToken }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        status?: 'authenticated' | 'verification_required';
+        email?: string;
+        role?: 'admin' | 'user';
+        redirectTo?: string;
+        error?: string;
+      };
+
+      if (!res.ok || !data.ok) {
+        await logoutAdmin().catch(() => {});
+        setError(data.error || 'Google sign-in failed.');
+        return;
       }
+
+      if (data.status === 'verification_required') {
+        await logoutAdmin().catch(() => {});
+        navigate(
+          `/auth/check-email?mode=google&email=${encodeURIComponent(data.email || credential.user.email || '')}`,
+          { replace: true },
+        );
+        return;
+      }
+
+      const target =
+        safeReturnTo && (safeReturnTo.startsWith('/admin') ? data.role === 'admin' : true)
+          ? safeReturnTo
+          : data.redirectTo || '/dashboard';
+      navigate(target, { replace: true });
+    } catch (err) {
+      await logoutAdmin().catch(() => {});
+      setError(formatAuthError(err));
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleCompleteGoogleSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    if (!googlePendingUser) return;
-    if (!fullName.trim()) {
-      setError('Please enter your full name.');
-      return;
-    }
-    if (password.length < 6) {
-      setError('Please create a password (at least 6 characters).');
-      return;
-    }
-
-    setSubmitting(true);
+  const handleResendVerification = async () => {
+    if (!email.trim() || !unverifiedKind || resendCooldown > 0 || resending) return;
+    setResending(true);
     try {
-      await completeGoogleSignupProfile(googlePendingUser, fullName, password);
-      googleSignupPendingRef.current = false;
-      const idToken = await googlePendingUser.getIdToken(true);
-      setGooglePendingUser(null);
-      await routeAuthenticatedUser(idToken);
-    } catch (err) {
-      if (err instanceof AdminApiError) {
-        setError(err.message);
+      const res = await fetch('/api/auth/resend-verification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email: email.trim(), kind: unverifiedKind }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        message?: string;
+        error?: string;
+        retryAfterSeconds?: number;
+      };
+      if (!res.ok) {
+        if (data.retryAfterSeconds) setResendCooldown(data.retryAfterSeconds);
+        setError(data.error || 'Unable to resend link.');
       } else {
-        setError(formatAuthError(err));
+        setResendCooldown(60);
+        setError(null);
+        navigate(
+          `/auth/check-email?mode=${unverifiedKind === 'google_onboarding' ? 'google' : 'email'}&email=${encodeURIComponent(email.trim())}`,
+        );
       }
     } finally {
-      setSubmitting(false);
+      setResending(false);
     }
-  };
-
-  const handleCancelGoogleSignup = async () => {
-    googleSignupPendingRef.current = false;
-    setGooglePendingUser(null);
-    setPassword('');
-    setError(null);
-    await logoutAdmin().catch(() => {});
   };
 
   const handlePasswordReset = async (e: React.FormEvent) => {
@@ -319,17 +367,27 @@ export function AdminLoginPage() {
     setResetError(null);
     setResetMessage(null);
     if (!resetEmail.trim()) {
-      setResetError('Enter your administrator email address.');
+      setResetError('Enter your email address.');
       return;
     }
     setResetBusy(true);
     try {
-      await sendAdminPasswordReset(resetEmail);
-      setResetMessage(
-        'If an account exists for that email, a password reset link has been sent.',
-      );
-    } catch (err) {
-      setResetError(formatAuthError(err));
+      const res = await fetch('/api/auth/password-reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email: resetEmail.trim() }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+      if (!res.ok) {
+        setResetError(data.error || 'Unable to send reset email.');
+      } else {
+        setResetMessage(
+          data.message || 'If an account exists for that email, a password reset link has been sent.',
+        );
+      }
+    } catch {
+      setResetError('Network error while requesting password reset.');
     } finally {
       setResetBusy(false);
     }
@@ -346,9 +404,9 @@ export function AdminLoginPage() {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#0F233C] px-4 py-8 text-[#FAF8F5] sm:px-6 lg:px-10">
       <SeoHead
-        title="Admin Sign In | ABRACORE GLOBAL"
-        description="Restricted administrative portal for ABRACORE GLOBAL PRIVATE LIMITED."
-        canonicalPath="/admin/login"
+        title="Portal Sign In | ABRACORE GLOBAL"
+        description="Secure client and administrator authentication for ABRACORE GLOBAL PRIVATE LIMITED."
+        canonicalPath="/login"
         noIndex
       />
 
@@ -360,7 +418,7 @@ export function AdminLoginPage() {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back to Corporate Website</span>
         </Link>
-        <span className="font-mono text-xs text-[#C89D3C]">RESTRICTED ADMIN PORTAL</span>
+        <span className="font-mono text-xs text-[#C89D3C]">VERIFIED ACCESS PORTAL</span>
       </div>
 
       <main className="mx-auto my-10 w-full max-w-md">
@@ -379,165 +437,84 @@ export function AdminLoginPage() {
               </h1>
               <p className="text-xs text-[#3A3F4B]">
                 {mode === 'signin'
-                  ? 'Login with Email & Password or Google'
-                  : 'Register with your Name, Email & Password'}
+                  ? 'Login with verified Email & Password or Google'
+                  : 'Verified email required before portal access'}
               </p>
             </div>
           </div>
 
-          {!googlePendingUser && (
-            <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-sm border border-[#E5E2DC] bg-white p-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('signin');
-                  setError(null);
-                }}
-                className={`min-h-[40px] cursor-pointer rounded-sm text-xs font-semibold transition-colors ${
-                  mode === 'signin'
-                    ? 'bg-[#0F233C] text-[#FAF8F5]'
-                    : 'text-[#3A3F4B] hover:text-[#0F233C]'
-                }`}
-              >
-                Login
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('signup');
-                  setError(null);
-                }}
-                className={`min-h-[40px] cursor-pointer rounded-sm text-xs font-semibold transition-colors ${
-                  mode === 'signup'
-                    ? 'bg-[#0F233C] text-[#FAF8F5]'
-                    : 'text-[#3A3F4B] hover:text-[#0F233C]'
-                }`}
-              >
-                Create Account
-              </button>
-            </div>
-          )}
-
-          {!firebaseReady && (
-            <div className="mt-5 rounded-sm border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900">
-              Firebase client environment variables (<code>NEXT_PUBLIC_FIREBASE_*</code>) are not
-              configured yet. See <code>BACKEND_SETUP.md</code>.
-            </div>
-          )}
+          <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-sm border border-[#E5E2DC] bg-white p-1">
+            <button
+              type="button"
+              onClick={() => {
+                setMode('signin');
+                setError(null);
+                setUnverifiedKind(null);
+              }}
+              className={`min-h-[40px] cursor-pointer rounded-sm text-xs font-semibold transition-colors ${
+                mode === 'signin'
+                  ? 'bg-[#0F233C] text-[#FAF8F5]'
+                  : 'text-[#3A3F4B] hover:text-[#0F233C]'
+              }`}
+            >
+              Login
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('signup');
+                setError(null);
+                setUnverifiedKind(null);
+              }}
+              className={`min-h-[40px] cursor-pointer rounded-sm text-xs font-semibold transition-colors ${
+                mode === 'signup'
+                  ? 'bg-[#0F233C] text-[#FAF8F5]'
+                  : 'text-[#3A3F4B] hover:text-[#0F233C]'
+              }`}
+            >
+              Create Account
+            </button>
+          </div>
 
           {error && (
             <div
               role="alert"
-              className="mt-5 flex items-start gap-2.5 rounded-sm border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs font-medium text-rose-900"
+              className="mt-5 space-y-2 rounded-sm border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs font-medium text-rose-900"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
-              <span>{error}</span>
+              <div className="flex items-start gap-2.5">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
+                <span>{error}</span>
+              </div>
+              {unverifiedKind && email.trim() && (
+                <button
+                  type="button"
+                  disabled={resendCooldown > 0 || resending}
+                  onClick={handleResendVerification}
+                  className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-sm border border-rose-300 bg-white px-3 py-1 text-[11px] font-semibold text-rose-900 hover:bg-rose-100 disabled:opacity-60"
+                >
+                  {resending ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : (
+                    <RefreshCw className="h-3 w-3" />
+                  )}
+                  <span>
+                    {resendCooldown > 0
+                      ? `Resend in ${resendCooldown}s`
+                      : 'Resend Verification Link'}
+                  </span>
+                </button>
+              )}
             </div>
           )}
 
-          {googlePendingUser ? (
-            <form onSubmit={handleCompleteGoogleSignup} className="mt-6 space-y-4" noValidate>
-              <div className="rounded-sm border border-[#C89D3C]/40 bg-white px-3.5 py-2.5 text-xs text-[#3A3F4B]">
-                Google verified: <strong className="text-[#0F233C]">{googlePendingUser.email}</strong>
-                <br />
-                Set your name and password so you can also login with Email &amp; Password.
-              </div>
-
-              <div>
-                <label
-                  htmlFor="google-signup-name"
-                  className="block text-xs font-semibold text-[#0F233C]"
-                >
-                  Full Name
-                </label>
-                <div className="relative mt-1.5">
-                  <UserIcon
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3A3F4B]/60"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="google-signup-name"
-                    type="text"
-                    autoComplete="name"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Enter your full name"
-                    className="min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-white py-2.5 pl-9 pr-3.5 text-base text-[#181A1F] focus:border-[#0F233C] focus:outline-none sm:text-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="google-signup-password"
-                  className="block text-xs font-semibold text-[#0F233C]"
-                >
-                  Create Password
-                </label>
-                <div className="relative mt-1.5">
-                  <Lock
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3A3F4B]/60"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="google-signup-password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="At least 6 characters"
-                    className="min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-white py-2.5 pl-9 pr-12 text-base text-[#181A1F] focus:border-[#0F233C] focus:outline-none sm:text-sm"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center text-[#3A3F4B] hover:text-[#0F233C]"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="btn-gold-sheen mt-2 inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-sm px-5 py-3 text-sm font-semibold text-[#0F233C] disabled:cursor-not-allowed disabled:opacity-70"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>Saving Account...</span>
-                  </>
-                ) : (
-                  <span>Complete Account &amp; Continue</span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={handleCancelGoogleSignup}
-                className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center text-xs font-medium text-[#3A3F4B] underline hover:text-[#0F233C]"
-              >
-                Cancel &amp; use a different account
-              </button>
-            </form>
-          ) : (
-          <form onSubmit={handleLogin} className="mt-6 space-y-4" noValidate>
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
             {mode === 'signup' && (
               <div>
-                <label
-                  htmlFor="signup-name"
-                  className="block text-xs font-semibold text-[#0F233C]"
-                >
+                <label htmlFor="signup-name" className="block text-xs font-semibold text-[#0F233C]">
                   Full Name
                 </label>
                 <div className="relative mt-1.5">
-                  <UserIcon
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3A3F4B]/60"
-                    aria-hidden="true"
-                  />
+                  <UserIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3A3F4B]/60" />
                   <input
                     id="signup-name"
                     type="text"
@@ -552,24 +529,18 @@ export function AdminLoginPage() {
             )}
 
             <div>
-              <label
-                htmlFor="admin-email"
-                className="block text-xs font-semibold text-[#0F233C]"
-              >
+              <label htmlFor="admin-email" className="block text-xs font-semibold text-[#0F233C]">
                 Email Address
               </label>
               <div className="relative mt-1.5">
-                <Mail
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3A3F4B]/60"
-                  aria-hidden="true"
-                />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3A3F4B]/60" />
                 <input
                   id="admin-email"
                   type="email"
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
+                  placeholder="you@company.com"
                   className="min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-white py-2.5 pl-9 pr-3.5 text-base text-[#181A1F] focus:border-[#0F233C] focus:outline-none sm:text-sm"
                 />
               </div>
@@ -593,24 +564,21 @@ export function AdminLoginPage() {
                       setResetError(null);
                       setResetOpen(true);
                     }}
-                    className="inline-flex min-h-[44px] cursor-pointer items-center text-xs font-medium text-[#0F233C] underline decoration-[#C89D3C] hover:text-[#B0862B]"
+                    className="inline-flex min-h-[40px] cursor-pointer items-center text-xs font-medium text-[#0F233C] underline decoration-[#C89D3C] hover:text-[#B0862B]"
                   >
                     Forgot password?
                   </button>
                 )}
               </div>
               <div className="relative mt-1">
-                <Lock
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3A3F4B]/60"
-                  aria-hidden="true"
-                />
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3A3F4B]/60" />
                 <input
                   id="admin-password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={mode === 'signup' ? 'At least 6 characters' : 'Enter password'}
+                  placeholder={mode === 'signup' ? 'Minimum 10 characters' : 'Enter password'}
                   className="min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-white py-2.5 pl-9 pr-12 text-base text-[#181A1F] focus:border-[#0F233C] focus:outline-none sm:text-sm"
                 />
                 <button
@@ -622,7 +590,31 @@ export function AdminLoginPage() {
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
+              {mode === 'signup' && <PasswordStrengthMeter password={password} />}
             </div>
+
+            {mode === 'signup' && (
+              <div>
+                <label
+                  htmlFor="signup-confirm-password"
+                  className="block text-xs font-semibold text-[#0F233C]"
+                >
+                  Confirm Password
+                </label>
+                <div className="relative mt-1.5">
+                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3A3F4B]/60" />
+                  <input
+                    id="signup-confirm-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter password"
+                    className="min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-white py-2.5 pl-9 pr-3.5 text-base text-[#181A1F] focus:border-[#0F233C] focus:outline-none sm:text-sm"
+                  />
+                </div>
+              </div>
+            )}
 
             <button
               type="submit"
@@ -635,7 +627,7 @@ export function AdminLoginPage() {
                   <span>{mode === 'signup' ? 'Creating Account...' : 'Logging In...'}</span>
                 </>
               ) : (
-                <span>{mode === 'signup' ? 'Create Account & Continue' : 'Login with Email'}</span>
+                <span>{mode === 'signup' ? 'Create Account & Verify Email' : 'Login with Email'}</span>
               )}
             </button>
 
@@ -674,7 +666,6 @@ export function AdminLoginPage() {
               <span>{mode === 'signup' ? 'Sign up with Google' : 'Continue with Google'}</span>
             </button>
           </form>
-          )}
         </div>
       </main>
 
@@ -682,7 +673,6 @@ export function AdminLoginPage() {
         {COMPANY.copyright}
       </footer>
 
-      {/* Forgot Password Modal */}
       {resetOpen && (
         <div
           className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0F233C]/80 p-4 backdrop-blur-xs"
@@ -703,7 +693,7 @@ export function AdminLoginPage() {
               <div className="flex items-center gap-2">
                 <KeyRound className="h-4 w-4 text-[#C89D3C]" aria-hidden="true" />
                 <h2 id="reset-pw-title" className="font-display text-base font-semibold text-[#0F233C]">
-                  Reset Administrator Password
+                  Reset Account Password
                 </h2>
               </div>
               <button
@@ -712,69 +702,46 @@ export function AdminLoginPage() {
                   setResetOpen(false);
                   resetTriggerRef.current?.focus();
                 }}
-                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-sm text-[#3A3F4B] hover:text-[#0F233C]"
-                aria-label="Close password reset dialog"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm text-[#3A3F4B] hover:text-[#0F233C]"
+                aria-label="Close modal"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <form onSubmit={handlePasswordReset} className="mt-4 space-y-4">
-              <p className="text-xs leading-relaxed text-[#3A3F4B]">
-                Enter your registered administrator email address to receive a Firebase password
-                reset link.
-              </p>
-
-              {resetError && (
-                <div className="rounded-sm border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-900">
-                  {resetError}
-                </div>
-              )}
-
               {resetMessage && (
-                <div className="flex items-start gap-2 rounded-sm border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                <div className="flex items-start gap-2 rounded-sm border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
                   <span>{resetMessage}</span>
                 </div>
               )}
-
+              {resetError && (
+                <div className="rounded-sm border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+                  {resetError}
+                </div>
+              )}
               <div>
-                <label
-                  htmlFor="reset-email"
-                  className="block text-xs font-semibold text-[#0F233C]"
-                >
-                  Administrator Email
+                <label htmlFor="reset-email" className="block text-xs font-semibold text-[#0F233C]">
+                  Email Address
                 </label>
                 <input
                   id="reset-email"
                   type="email"
                   value={resetEmail}
                   onChange={(e) => setResetEmail(e.target.value)}
-                  placeholder="admin@abracoreglobal.com"
-                  className="mt-1.5 min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-base text-[#181A1F] focus:border-[#0F233C] focus:outline-none sm:text-sm"
+                  placeholder="you@company.com"
+                  className="mt-1.5 min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-white px-3.5 py-2 text-sm text-[#181A1F] focus:border-[#0F233C] focus:outline-none"
                 />
               </div>
-
-              <div className="flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setResetOpen(false);
-                    resetTriggerRef.current?.focus();
-                  }}
-                  className="min-h-[44px] cursor-pointer rounded-sm border border-[#E5E2DC] bg-white px-4 py-2 text-xs font-semibold text-[#3A3F4B] hover:border-[#0F233C]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={resetBusy}
-                  className="btn-gold-sheen inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-sm px-4 py-2 text-xs font-semibold text-[#0F233C] disabled:opacity-70"
-                >
-                  {resetBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  <span>Send Reset Link</span>
-                </button>
-              </div>
+              <button
+                type="submit"
+                disabled={resetBusy}
+                className="btn-gold-sheen inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-sm px-4 py-2 text-xs font-semibold text-[#0F233C] disabled:opacity-60"
+              >
+                {resetBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                <span>Send Reset Link</span>
+              </button>
             </form>
           </div>
         </div>

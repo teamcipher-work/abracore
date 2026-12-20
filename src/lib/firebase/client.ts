@@ -8,6 +8,7 @@ import {
   linkWithCredential,
   onAuthStateChanged,
   sendPasswordResetEmail,
+  signInWithCustomToken,
   signInWithEmailAndPassword,
   signInWithPopup,
   signInWithRedirect,
@@ -98,6 +99,11 @@ export async function completeGoogleSignupProfile(
     const emailCred = EmailAuthProvider.credential(user.email, password);
     await linkWithCredential(user, emailCred);
   }
+}
+
+export async function loginWithCustomToken(customToken: string) {
+  const auth = getFirebaseAuth();
+  return signInWithCustomToken(auth, customToken);
 }
 
 export async function loginWithGoogle() {

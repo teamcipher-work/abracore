@@ -13,13 +13,7 @@ import {
 } from 'lucide-react';
 import { MotionConfig } from 'motion/react';
 import { SubpageLayout } from '../components/SubpageLayout';
-import { checkAdminSession } from '../lib/adminApi';
-import {
-  getIdToken,
-  isFirebaseClientConfigured,
-  logoutAdmin,
-  onFirebaseAuthChange,
-} from '../lib/firebase/client';
+import { logoutAdmin } from '../lib/firebase/client';
 import { LEAD_STATUS_META, type LeadStatus } from '../types/leads';
 
 interface ClientLeadItem {
@@ -46,61 +40,75 @@ const PROGRESS_STAGES: LeadStatus[] = ['new', 'contacted', 'qualified', 'proposa
 
 export function ClientDashboardPage() {
   const navigate = useNavigate();
-  const [authReady, setAuthReady] = useState(!isFirebaseClientConfigured());
+  const [authReady, setAuthReady] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [leads, setLeads] = useState<ClientLeadItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isFirebaseClientConfigured()) {
-      setLoading(false);
-      return;
-    }
+    let active = true;
 
-    const unsub = onFirebaseAuthChange(async (user) => {
-      setAuthReady(true);
-      if (!user) {
-        setUserEmail(null);
-        setLoading(false);
-        navigate('/login', { replace: true, state: { from: '/dashboard' } });
-        return;
-      }
-
-      setUserEmail(user.email || null);
-      setLoading(true);
-      setError(null);
-
+    const loadSessionAndLeads = async () => {
       try {
-        const token = await getIdToken(true);
-        if (await checkAdminSession(token)) {
+        const sessionRes = await fetch('/api/auth/session', { credentials: 'include' });
+        if (!active) return;
+        const sessionData = (await sessionRes.json().catch(() => ({}))) as {
+          authenticated?: boolean;
+          onboardingPending?: boolean;
+          role?: 'admin' | 'user';
+          user?: { email?: string };
+        };
+
+        if (sessionData.onboardingPending) {
+          navigate('/auth/complete-profile', { replace: true });
+          return;
+        }
+
+        if (!sessionRes.ok || !sessionData.authenticated) {
+          setAuthReady(true);
+          setLoading(false);
+          navigate('/login?next=%2Fdashboard', { replace: true });
+          return;
+        }
+
+        if (sessionData.role === 'admin') {
           navigate('/admin', { replace: true });
           return;
         }
-        const res = await fetch('/api/leads/mine', {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
+
+        setAuthReady(true);
+        setUserEmail(sessionData.user?.email || null);
+
+        const res = await fetch('/api/leads/mine', { credentials: 'include' });
         const data = (await res.json().catch(() => ({}))) as {
           ok?: boolean;
           leads?: ClientLeadItem[];
           error?: string;
         };
+        if (!active) return;
         if (!res.ok || !data.ok) {
           setError(data.error || 'Unable to load your enquiries.');
         } else {
           setLeads(data.leads || []);
         }
       } catch {
-        setError('Network error while loading your enquiries.');
+        if (active) setError('Network error while loading your enquiries.');
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
-    });
+    };
 
-    return () => unsub();
+    loadSessionAndLeads();
+    return () => {
+      active = false;
+    };
   }, [navigate]);
 
   const handleSignOut = async () => {
+    await fetch('/api/auth/session', { method: 'DELETE', credentials: 'include' }).catch(
+      () => {},
+    );
     await logoutAdmin().catch(() => {});
     navigate('/', { replace: true });
   };

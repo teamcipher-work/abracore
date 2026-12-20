@@ -373,11 +373,12 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
   };
 
   const handleLogout = async () => {
-    await fetch('/api/admin/auth/session', { method: 'DELETE', credentials: 'include' }).catch(
-      () => {},
-    );
+    await Promise.allSettled([
+      fetch('/api/auth/session', { method: 'DELETE', credentials: 'include' }),
+      fetch('/api/admin/auth/session', { method: 'DELETE', credentials: 'include' }),
+    ]);
     await logoutAdmin().catch(() => {});
-    navigate('/admin/login', { replace: true });
+    navigate('/login', { replace: true });
   };
 
   return (

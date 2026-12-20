@@ -1,4 +1,20 @@
 export type AdminRole = 'super_admin' | 'admin' | 'viewer';
+export type UserClaimRole = 'user' | 'admin';
+
+export interface UserProfileRecord {
+  id: string;
+  firebase_uid: string;
+  email: string;
+  display_name: string | null;
+  role: UserClaimRole;
+  onboarding_complete: boolean;
+  email_link_verified: boolean;
+  password_set: boolean;
+  auth_provider: string;
+  last_login_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
 
 export type BusinessVertical =
   | 'HSE'

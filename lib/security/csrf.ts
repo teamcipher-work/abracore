@@ -1,5 +1,10 @@
 import type { ApiRequest, ApiResponse } from '../http.js';
-import { ADMIN_SESSION_COOKIE, parseCookies } from '../cookies/sessionCookie.js';
+import {
+  ADMIN_SESSION_COOKIE,
+  ONBOARDING_COOKIE,
+  parseCookies,
+  USER_SESSION_COOKIE,
+} from '../cookies/sessionCookie.js';
 
 function normalizeOrigin(raw: string | undefined): string | null {
   if (!raw) return null;
@@ -63,7 +68,9 @@ export function assertSameOriginCsrf(req: ApiRequest, res?: ApiResponse): boolea
   const originHeader = normalizeOrigin(req.headers.origin as string | undefined);
   const refererHeader = normalizeOrigin(req.headers.referer as string | undefined);
   const cookies = parseCookies(req.headers.cookie);
-  const hasSessionCookie = Boolean(cookies[ADMIN_SESSION_COOKIE]);
+  const hasSessionCookie = Boolean(
+    cookies[ADMIN_SESSION_COOKIE] || cookies[USER_SESSION_COOKIE] || cookies[ONBOARDING_COOKIE],
+  );
 
   if (originHeader) {
     if (!allowed.has(originHeader)) {
