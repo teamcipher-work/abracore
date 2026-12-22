@@ -21,31 +21,28 @@ import type { LeadRecord } from '../lib/types.js';
 
 const LeadSubmissionSchema = z
   .object({
-    fullName: z.string().trim().min(2, 'Please enter your full name.').max(120),
-    email: z.string().trim().email('Please provide a valid corporate email address.').max(160),
+    fullName: z.string().trim().min(2, 'Please enter your name.').max(120),
+    email: z.string().trim().email('Please provide a valid email address.').max(160),
     phone: z
       .string()
       .trim()
-      .max(40)
-      .optional()
-      .refine(
-        (val) => !val || /^[+\d\s().-]{6,30}$/.test(val),
-        'Please provide a valid phone number.',
-      ),
+      .min(6, 'Please enter a valid contact number.')
+      .max(30)
+      .regex(/^[+\d\s().-]{6,30}$/, 'Please enter a valid contact number.'),
     companyName: z
       .string()
       .trim()
-      .min(2, 'Please provide your company or PSU name.')
-      .max(160)
-      .optional(),
+      .min(2, 'Please provide your company name.')
+      .max(160),
     businessVertical: z.string().trim().max(120).optional(),
     industry: z.string().trim().max(120).optional(),
     subject: z.string().trim().max(200).optional(),
     message: z
       .string()
       .trim()
-      .min(10, 'Please outline your requirements (at least 10 characters).')
-      .max(4000, 'Enquiry message must be under 4000 characters.'),
+      .max(4000, 'Reason must be under 4000 characters.')
+      .optional()
+      .default(''),
     sourcePage: z.string().trim().max(120).optional(),
     website_url: z.string().max(200).optional(),
     formStartedAt: z.number().finite().optional(),
@@ -135,7 +132,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return;
   }
 
-  const dupFingerprint = hashIdentifier(`${normalizedEmail}:${data.message.slice(0, 200)}`);
+  const dupFingerprint = hashIdentifier(`${normalizedEmail}:${(data.message || '').slice(0, 200)}`);
   const dup = checkDuplicateSubmission({ fingerprint: dupFingerprint, windowMs: 60 * 1000 });
   if (dup.isDuplicate) {
     sendRateLimitResponse(
@@ -206,12 +203,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
           reference_code: referenceCode,
           full_name: data.fullName,
           email: data.email.toLowerCase(),
-          phone: data.phone || null,
-          company_name: data.companyName || null,
+          phone: data.phone,
+          company_name: data.companyName,
           business_vertical: vertical,
           industry: data.industry || null,
           subject: data.subject || `${vertical} Corporate Enquiry`,
-          message: data.message,
+          message: data.message || '—',
           status: 'new',
           priority: 'medium',
           source_page: data.sourcePage || '/contact',

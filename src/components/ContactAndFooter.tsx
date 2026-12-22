@@ -195,19 +195,16 @@ export function ContactAndFooter({
   const validate = () => {
     const nextErrors: Partial<Record<keyof FormState, string>> = {};
     if (!form.name.trim() || form.name.trim().length < 2) {
-      nextErrors.name = 'Please enter your full name.';
+      nextErrors.name = 'Please enter your name.';
     }
-    if (!form.organisation.trim() || form.organisation.trim().length < 2) {
-      nextErrors.organisation = 'Please provide your company or PSU name.';
-    }
-    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      nextErrors.email = 'Please enter a valid corporate email address.';
-    }
-    if (form.phone.trim() && !/^[+\d\s().-]{6,30}$/.test(form.phone.trim())) {
+    if (!form.phone.trim() || !/^[+\d\s().-]{6,30}$/.test(form.phone.trim())) {
       nextErrors.phone = 'Please enter a valid contact number.';
     }
-    if (!form.message.trim() || form.message.trim().length < 10) {
-      nextErrors.message = 'Please outline your site requirements or partnership scope (min 10 characters).';
+    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+      nextErrors.email = 'Please enter a valid email address.';
+    }
+    if (!form.organisation.trim() || form.organisation.trim().length < 2) {
+      nextErrors.organisation = 'Please provide your company name.';
     }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -227,7 +224,7 @@ export function ContactAndFooter({
           fullName: form.name.trim(),
           companyName: form.organisation.trim(),
           email: form.email.trim(),
-          phone: form.phone.trim() || undefined,
+          phone: form.phone.trim(),
           businessVertical: mapInquiryTypeToVertical(form.inquiryType),
           subject: `${form.inquiryType} — ${form.organisation.trim()}`,
           message: form.message.trim(),
@@ -547,11 +544,12 @@ export function ContactAndFooter({
                               htmlFor="contact-name"
                               className="block text-xs font-semibold text-[#181A1F]"
                             >
-                              Full Name *
+                              Name *
                             </label>
                             <input
                               id="contact-name"
                               type="text"
+                              required
                               value={form.name}
                               onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
                               placeholder="e.g. Rajesh Sharma"
@@ -566,24 +564,23 @@ export function ContactAndFooter({
 
                           <div>
                             <label
-                              htmlFor="contact-org"
+                              htmlFor="contact-phone"
                               className="block text-xs font-semibold text-[#181A1F]"
                             >
-                              Organisation / PSU *
+                              Contact *
                             </label>
                             <input
-                              id="contact-org"
-                              type="text"
-                              value={form.organisation}
-                              onChange={(e) =>
-                                setForm((p) => ({ ...p, organisation: e.target.value }))
-                              }
-                              placeholder="Company or Plant Name"
+                              id="contact-phone"
+                              type="tel"
+                              required
+                              value={form.phone}
+                              onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+                              placeholder="+91 98765 43210"
                               className="mt-1.5 min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-base text-[#181A1F] placeholder:text-[#3A3F4B]/70 focus:border-[#0F233C] focus:bg-white focus:outline-none sm:text-sm"
                             />
-                            {errors.organisation && (
+                            {errors.phone && (
                               <p className="mt-1 text-xs font-medium text-[#9B1C1C]">
-                                {errors.organisation}
+                                {errors.phone}
                               </p>
                             )}
                           </div>
@@ -593,11 +590,12 @@ export function ContactAndFooter({
                               htmlFor="contact-email"
                               className="block text-xs font-semibold text-[#181A1F]"
                             >
-                              Corporate Email *
+                              Email *
                             </label>
                             <input
                               id="contact-email"
                               type="email"
+                              required
                               value={form.email}
                               onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
                               placeholder="name@company.com"
@@ -612,22 +610,25 @@ export function ContactAndFooter({
 
                           <div>
                             <label
-                              htmlFor="contact-phone"
+                              htmlFor="contact-org"
                               className="block text-xs font-semibold text-[#181A1F]"
                             >
-                              Direct Phone / Extension
+                              Company *
                             </label>
                             <input
-                              id="contact-phone"
-                              type="tel"
-                              value={form.phone}
-                              onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-                              placeholder="+91 ..."
+                              id="contact-org"
+                              type="text"
+                              required
+                              value={form.organisation}
+                              onChange={(e) =>
+                                setForm((p) => ({ ...p, organisation: e.target.value }))
+                              }
+                              placeholder="Company or Organisation Name"
                               className="mt-1.5 min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-base text-[#181A1F] placeholder:text-[#3A3F4B]/70 focus:border-[#0F233C] focus:bg-white focus:outline-none sm:text-sm"
                             />
-                            {errors.phone && (
+                            {errors.organisation && (
                               <p className="mt-1 text-xs font-medium text-[#9B1C1C]">
-                                {errors.phone}
+                                {errors.organisation}
                               </p>
                             )}
                           </div>
@@ -638,14 +639,14 @@ export function ContactAndFooter({
                             htmlFor="contact-message"
                             className="block text-xs font-semibold text-[#181A1F]"
                           >
-                            Project Scope / Operational Requirements *
+                            Reason (Optional)
                           </label>
                           <textarea
                             id="contact-message"
-                            rows={4}
+                            rows={3}
                             value={form.message}
                             onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
-                            placeholder="Describe your plant facility, training workshop, safety audit scope, or partnership objectives..."
+                            placeholder="Briefly share your reason for reaching out (optional)..."
                             className="mt-1.5 w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-base text-[#181A1F] placeholder:text-[#3A3F4B]/70 focus:border-[#0F233C] focus:bg-white focus:outline-none sm:text-sm"
                           />
                           {errors.message && (
