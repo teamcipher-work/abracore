@@ -216,11 +216,18 @@ async function logEmailAttempt(params: {
 }
 
 export function getAdminNotificationRecipients(): string[] {
-  const raw = process.env.ADMIN_NOTIFICATION_EMAIL || '';
-  return raw
+  const infoSender = (process.env.INFO_SMTP_USER || 'info@abracoreglobal.com').trim().toLowerCase();
+  const explicit = (process.env.ADMIN_NOTIFICATION_EMAIL || '')
+    .split(',')
+    .map((email) => email.trim())
+    .filter((email) => email && email.toLowerCase() !== infoSender);
+  if (explicit.length > 0) return explicit;
+
+  const allowed = (process.env.ADMIN_ALLOWED_EMAILS || '')
     .split(',')
     .map((email) => email.trim())
     .filter(Boolean);
+  return allowed;
 }
 
 /**
@@ -301,7 +308,7 @@ export async function sendAndLogLeadEmails(
           html: template.html,
           text: template.text,
           replyTo: lead.email,
-          senderRole: 'noreply',
+          senderRole: 'info',
         });
         await logEmailAttempt({
           leadId: lead.id,
