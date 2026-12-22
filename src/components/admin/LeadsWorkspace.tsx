@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import {
+  AlertTriangle,
   Download,
   FileSpreadsheet,
   Loader2,
   Megaphone,
   Search,
   SlidersHorizontal,
+  Trash2,
   X,
 } from 'lucide-react';
 import {
@@ -45,6 +47,8 @@ interface LeadsWorkspaceProps {
   onOpenLead: (id: string) => void;
   onSelectedLeadIdsChange: (ids: string[]) => void;
   onSendBroadcastToSelected: () => void;
+  canEdit: boolean;
+  onDeleteLeads: (ids: string[]) => Promise<void>;
 }
 
 export function LeadsWorkspace({
@@ -74,8 +78,23 @@ export function LeadsWorkspace({
   onOpenLead,
   onSelectedLeadIdsChange,
   onSendBroadcastToSelected,
+  canEdit,
+  onDeleteLeads,
 }: LeadsWorkspaceProps) {
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [pendingDeleteIds, setPendingDeleteIds] = useState<string[] | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const confirmDelete = async () => {
+    if (!pendingDeleteIds?.length || deleting) return;
+    setDeleting(true);
+    try {
+      await onDeleteLeads(pendingDeleteIds);
+      setPendingDeleteIds(null);
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const activeAdvancedFilterCount = [verticalFilter, priorityFilter, dateFrom, dateTo].filter(
     Boolean,
@@ -237,6 +256,16 @@ export function LeadsWorkspace({
               <Megaphone className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Send Email Update</span>
             </button>
+            {canEdit && (
+              <button
+                type="button"
+                onClick={() => setPendingDeleteIds(selectedLeadIds)}
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-sm border border-rose-400/50 bg-rose-900/50 px-3 py-1.5 font-semibold text-rose-100 transition-colors hover:bg-rose-800"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Delete Selected</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => onSelectedLeadIdsChange([])}
@@ -288,20 +317,43 @@ export function LeadsWorkspace({
                   <div className="mt-0.5 truncate text-xs text-[#3A3F4B]">
                     {lead.company_name || 'No company'} &middot; {lead.email}
                   </div>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-2 py-0.5 text-[11px] font-medium text-[#0F233C]">
-                      {lead.business_vertical}
-                    </span>
-                    <span
-                      className={`inline-block rounded-sm border px-2 py-0.5 text-[11px] font-semibold ${statusMeta.badgeClass}`}
-                    >
-                      {statusMeta.label}
-                    </span>
-                    <span
-                      className={`inline-block rounded-sm border px-2 py-0.5 text-[11px] font-semibold ${priorityMeta.badgeClass}`}
-                    >
-                      {priorityMeta.label}
-                    </span>
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-2 py-0.5 text-[11px] font-medium text-[#0F233C]">
+                        {lead.business_vertical}
+                      </span>
+                      <span
+                        className={`inline-block rounded-sm border px-2 py-0.5 text-[11px] font-semibold ${statusMeta.badgeClass}`}
+                      >
+                        {statusMeta.label}
+                      </span>
+                      <span
+                        className={`inline-block rounded-sm border px-2 py-0.5 text-[11px] font-semibold ${priorityMeta.badgeClass}`}
+                      >
+                        {priorityMeta.label}
+                      </span>
+                    </div>
+                    {canEdit && (
+                      <span
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Delete ${lead.full_name}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPendingDeleteIds([lead.id]);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setPendingDeleteIds([lead.id]);
+                          }
+                        }}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                    )}
                   </div>
                 </button>
               );
@@ -337,19 +389,20 @@ export function LeadsWorkspace({
                 <th className="px-4 py-3 font-semibold">Status</th>
                 <th className="px-4 py-3 font-semibold">Priority</th>
                 <th className="px-4 py-3 font-semibold">Submitted</th>
+                {canEdit && <th className="px-4 py-3 text-right font-semibold">Action</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5E2DC]">
               {loadingLeads ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-[#3A3F4B]">
+                  <td colSpan={canEdit ? 8 : 7} className="px-4 py-12 text-center text-[#3A3F4B]">
                     <Loader2 className="mr-2 inline-block h-4 w-4 animate-spin text-[#C89D3C]" />
                     Loading enquiries...
                   </td>
                 </tr>
               ) : leads.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-[#3A3F4B]">
+                  <td colSpan={canEdit ? 8 : 7} className="px-4 py-12 text-center text-[#3A3F4B]">
                     <FileSpreadsheet className="mx-auto mb-2 h-6 w-6 text-[#C89D3C]" />
                     No enquiries match your current filters.
                   </td>
@@ -422,6 +475,21 @@ export function LeadsWorkspace({
                           {formatLeadAge(lead.created_at)}
                         </div>
                       </td>
+                      {canEdit && (
+                        <td
+                          className="whitespace-nowrap px-4 py-3.5 text-right"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            aria-label={`Delete enquiry ${lead.reference_code}`}
+                            onClick={() => setPendingDeleteIds([lead.id])}
+                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-rose-200 bg-rose-50 text-rose-700 transition-colors hover:bg-rose-100"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   );
                 })
@@ -455,6 +523,55 @@ export function LeadsWorkspace({
           </div>
         </div>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {pendingDeleteIds && pendingDeleteIds.length > 0 && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="bulk-delete-title"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0F233C]/80 p-4"
+          onClick={() => !deleting && setPendingDeleteIds(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-sm border border-[#E5E2DC] bg-white p-6 text-[#181A1F] shadow-2xl"
+          >
+            <div className="flex items-center gap-2.5 text-rose-900">
+              <AlertTriangle className="h-5 w-5 text-rose-700" aria-hidden="true" />
+              <h3 id="bulk-delete-title" className="font-display text-base font-semibold">
+                Delete {pendingDeleteIds.length === 1 ? 'Enquiry' : `${pendingDeleteIds.length} Enquiries`}
+              </h3>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-[#3A3F4B]">
+              Are you sure you want to permanently delete{' '}
+              {pendingDeleteIds.length === 1
+                ? 'this enquiry'
+                : `these ${pendingDeleteIds.length} selected enquiries`}
+              ? This action cannot be undone.
+            </p>
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setPendingDeleteIds(null)}
+                className="min-h-[44px] cursor-pointer rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-4 py-2 text-xs font-semibold text-[#3A3F4B]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={confirmDelete}
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-60"
+              >
+                {deleting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+                <span>Yes, Delete</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -331,6 +331,27 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
     }
   };
 
+  const handleDeleteLeads = async (ids: string[]) => {
+    if (!ids.length) return;
+    try {
+      await Promise.all(
+        ids.map((id) =>
+          adminFetch(`/api/admin/leads/${id}?mode=permanent`, { method: 'DELETE' }),
+        ),
+      );
+      const idSet = new Set(ids);
+      setLeads((prev) => prev.filter((l) => !idSet.has(l.id)));
+      setSelectedLeadIds((prev) => prev.filter((id) => !idSet.has(id)));
+      showToast(
+        'success',
+        `Deleted ${ids.length} ${ids.length === 1 ? 'enquiry' : 'enquiries'} permanently.`,
+      );
+      await Promise.all([loadLeads(), loadStats()]);
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'Failed to delete enquiry.');
+    }
+  };
+
   const clearFilters = () => {
     setSearchInput('');
     setDebouncedSearch('');
@@ -452,6 +473,8 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
               onOpenLead={handleOpenLead}
               onSelectedLeadIdsChange={setSelectedLeadIds}
               onSendBroadcastToSelected={handleLoadSelectedLeadsToBroadcast}
+              canEdit={canEdit}
+              onDeleteLeads={handleDeleteLeads}
             />
           </div>
         )}
