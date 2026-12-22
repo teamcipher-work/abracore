@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { parseJsonBody, type ApiRequest, type ApiResponse } from '../../lib/http.js';
 import { checkMemoryRateLimit, sendRateLimitResponse } from '../../lib/rate-limit/limiter.js';
+import { assertSameOriginCsrf } from '../../lib/security/csrf.js';
 import {
   extractClientIp,
   hashIdentifier,
@@ -25,6 +26,10 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ ok: false, error: 'Method not allowed.' });
+  }
+
+  if (!assertSameOriginCsrf(req, res)) {
+    return;
   }
 
   const bodyRes = parseJsonBody(req.body);
