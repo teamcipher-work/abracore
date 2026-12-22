@@ -36,7 +36,7 @@ interface ClientLeadItem {
   }>;
 }
 
-const PROGRESS_STAGES: LeadStatus[] = ['new', 'contacted', 'qualified', 'proposal_sent', 'won'];
+const PROGRESS_STAGES: LeadStatus[] = ['new', 'contacted'];
 
 export function ClientDashboardPage() {
   const navigate = useNavigate();

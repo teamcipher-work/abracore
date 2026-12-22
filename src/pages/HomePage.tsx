@@ -15,7 +15,6 @@ import { IndustriesSection } from '../components/IndustriesSection';
 import { ApproachSection } from '../components/ApproachSection';
 import { PartnershipsSection } from '../components/PartnershipsSection';
 import { WhyAndVisionSection } from '../components/WhyAndVisionSection';
-import { SolutionConfigurator } from '../components/SolutionConfigurator';
 import { ContactAndFooter } from '../components/ContactAndFooter';
 import { ScrollProgressRail } from '../components/motion/ScrollProgressRail';
 import { SeoHead } from '../components/SeoHead';
@@ -162,7 +161,6 @@ export function HomePage() {
           <ApproachSection />
           <PartnershipsSection />
           <WhyAndVisionSection />
-          <SolutionConfigurator onApplyBlueprint={handlePrefillInquiry} />
           <ContactAndFooter onNavigate={handleNavigate} prefill={inquiryPrefill} sourcePage="/" />
         </main>
       </div>

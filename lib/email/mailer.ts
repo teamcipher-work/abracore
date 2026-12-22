@@ -24,28 +24,38 @@ export function stripMailHeaderCrlf(value: string): string {
   return String(value).replace(/[\r\n\0]+/g, ' ').trim();
 }
 
-function getEmailFrom(): string {
-  const raw = stripMailHeaderCrlf(
-    process.env.EMAIL_FROM?.trim() ||
+export type EmailSenderRole = 'noreply' | 'info';
+
+function resolveSenderCredentials(role: EmailSenderRole = 'noreply') {
+  const useInfo = role === 'info';
+  const user = stripMailHeaderCrlf(
+    (useInfo ? process.env.INFO_SMTP_USER?.trim() : '') ||
       process.env.SMTP_USER?.trim() ||
+      '',
+  );
+  const pass = (useInfo ? process.env.INFO_SMTP_PASS?.trim() : '') || process.env.SMTP_PASS?.trim() || '';
+  const rawFrom = stripMailHeaderCrlf(
+    (useInfo ? process.env.INFO_EMAIL_FROM?.trim() : '') ||
+      user ||
+      process.env.EMAIL_FROM?.trim() ||
       'ABRACORE GLOBAL <noreply@abracoreglobal.com>',
   ).replace(/^["']|["']$/g, '');
 
-  const smtpUser = stripMailHeaderCrlf(process.env.SMTP_USER?.trim() || '');
-  const emailMatch = raw.match(/([a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+)/i);
-  const extractedEmail = emailMatch ? emailMatch[1] : smtpUser || 'noreply@abracoreglobal.com';
+  const emailMatch = rawFrom.match(/([a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+)/i);
+  const extractedEmail = emailMatch ? emailMatch[1] : user || 'noreply@abracoreglobal.com';
   const finalEmail =
-    smtpUser && extractedEmail.toLowerCase() !== smtpUser.toLowerCase()
-      ? smtpUser
-      : extractedEmail;
-
-  const displayName = raw
+    user && extractedEmail.toLowerCase() !== user.toLowerCase() ? user : extractedEmail;
+  const displayName = rawFrom
     .replace(extractedEmail, '')
     .replace(/[<>"']/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 
-  return displayName ? `${displayName} <${finalEmail}>` : finalEmail;
+  return {
+    user,
+    pass,
+    from: displayName ? `${displayName} <${finalEmail}>` : finalEmail,
+  };
 }
 
 async function sendViaSmtp(params: {
@@ -54,13 +64,13 @@ async function sendViaSmtp(params: {
   html: string;
   text: string;
   replyTo?: string;
+  senderRole?: EmailSenderRole;
 }): Promise<SendEmailResult> {
   const host = process.env.SMTP_HOST?.trim();
   const port = Number(process.env.SMTP_PORT?.trim() || '465');
-  const user = process.env.SMTP_USER?.trim();
-  const pass = process.env.SMTP_PASS?.trim();
+  const creds = resolveSenderCredentials(params.senderRole || 'noreply');
 
-  if (!host || !user || !pass || Number.isNaN(port)) {
+  if (!host || !creds.user || !creds.pass || Number.isNaN(port)) {
     return {
       provider: 'smtp',
       status: 'failed',
@@ -74,14 +84,14 @@ async function sendViaSmtp(params: {
       host,
       port,
       secure: port === 465,
-      auth: { user, pass },
+      auth: { user: creds.user, pass: creds.pass },
     });
 
     const safeTo = Array.isArray(params.to)
       ? params.to.map(stripMailHeaderCrlf).filter(Boolean).join(', ')
       : stripMailHeaderCrlf(params.to);
     const info = await transporter.sendMail({
-      from: getEmailFrom(),
+      from: creds.from,
       to: safeTo,
       replyTo: params.replyTo ? stripMailHeaderCrlf(params.replyTo) : undefined,
       subject: stripMailHeaderCrlf(params.subject),
@@ -111,6 +121,7 @@ async function sendViaResend(params: {
   html: string;
   text: string;
   replyTo?: string;
+  senderRole?: EmailSenderRole;
 }): Promise<SendEmailResult> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) {
@@ -124,11 +135,12 @@ async function sendViaResend(params: {
 
   try {
     const resend = new Resend(apiKey);
+    const creds = resolveSenderCredentials(params.senderRole || 'noreply');
     const safeTo = Array.isArray(params.to)
       ? params.to.map(stripMailHeaderCrlf).filter(Boolean)
       : [stripMailHeaderCrlf(params.to)];
     const { data, error } = await resend.emails.send({
-      from: getEmailFrom(),
+      from: creds.from,
       to: safeTo,
       replyTo: params.replyTo ? stripMailHeaderCrlf(params.replyTo) : undefined,
       subject: stripMailHeaderCrlf(params.subject),
@@ -167,6 +179,7 @@ async function dispatchEmail(params: {
   html: string;
   text: string;
   replyTo?: string;
+  senderRole?: EmailSenderRole;
 }): Promise<SendEmailResult> {
   const provider = resolveEmailProvider();
   if (provider === 'resend') {
@@ -236,6 +249,7 @@ export async function sendAndLogLeadEmails(
           html: template.html,
           text: template.text,
           replyTo: getAdminNotificationRecipients()[0],
+          senderRole: 'noreply',
         });
         await logEmailAttempt({
           leadId: lead.id,
@@ -287,6 +301,7 @@ export async function sendAndLogLeadEmails(
           html: template.html,
           text: template.text,
           replyTo: lead.email,
+          senderRole: 'info',
         });
         await logEmailAttempt({
           leadId: lead.id,
@@ -354,6 +369,7 @@ export async function sendBroadcastEmails(params: {
       html: template.html,
       text: template.text,
       replyTo,
+      senderRole: 'info',
     });
 
     if (res.status === 'sent') sentCount += 1;

@@ -5,7 +5,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MotionConfig } from 'motion/react';
 import { SubpageLayout } from '../components/SubpageLayout';
 import { FacilityBlueprint } from '../components/FacilityBlueprint';
-import { SolutionConfigurator } from '../components/SolutionConfigurator';
 import type { InquiryType } from '../data/abracoreContent';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -34,15 +33,14 @@ export function TechnologyPage() {
     <MotionConfig reducedMotion="user">
       <SubpageLayout
         title="Technology & Innovation | ABRACORE GLOBAL"
-        description="Explore Abracore Global's AI risk telemetry, IoT safety monitoring, drone inspection architecture, interactive Facility Blueprint, and Solution Configurator."
+        description="Explore Abracore Global's AI risk telemetry, IoT safety monitoring, drone inspection architecture, and interactive Facility Blueprint."
         canonicalPath="/technology"
         activeNav="/technology"
         eyebrow="Technology & Innovation"
         heading="Digitalised Safety & Engineered Facility Architecture"
-        subtitle="Inspect our interactive facility zone blueprint and build a tailored engagement blueprint designed for industrial safety monitoring, real-time risk visibility, and regulatory compliance."
+        subtitle="Inspect our interactive facility zone blueprint designed for industrial safety monitoring, real-time risk visibility, and regulatory compliance."
       >
         <FacilityBlueprint onSelectZoneForInquiry={handlePrefillToContact} />
-        <SolutionConfigurator onApplyBlueprint={handlePrefillToContact} />
       </SubpageLayout>
     </MotionConfig>
   );

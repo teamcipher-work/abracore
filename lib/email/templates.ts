@@ -47,7 +47,7 @@ export function buildClientAutoReplyEmail(lead: LeadRecord): {
               <td style="padding:28px;">
                 <p style="margin:0 0 14px 0;font-size:15px;line-height:1.6;color:#181A1F;">Dear ${safeName},</p>
                 <p style="margin:0 0 18px 0;font-size:14px;line-height:1.65;color:#3A3F4B;">
-                  Thank you for contacting <strong>ABRACORE GLOBAL PRIVATE LIMITED</strong>. Your enquiry has been logged with our technical and commercial coordination team.
+                  Thank you for contacting <strong>ABRACORE GLOBAL PRIVATE LIMITED</strong>. We have received your enquiry and our team will respond to you shortly.
                 </p>
 
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#FAF8F5;border:1px solid #E5E2DC;border-left:4px solid #C89D3C;margin-bottom:20px;">
@@ -69,7 +69,7 @@ export function buildClientAutoReplyEmail(lead: LeadRecord): {
                 </div>
 
                 <p style="margin:0 0 18px 0;font-size:14px;line-height:1.65;color:#3A3F4B;">
-                  <strong>Expected Response Timeline:</strong> A designated vertical specialist will review your scope and respond within <strong>1 business day</strong>. Please quote reference code <strong>${safeRef}</strong> in any follow-up correspondence.
+                  Our team will review your details and reply to you shortly. Please quote reference code <strong>${safeRef}</strong> if you need to reach us again.
                 </p>
 
                 <hr style="border:none;border-top:1px solid #E5E2DC;margin:22px 0;" />

@@ -19,6 +19,7 @@ import {
   BUSINESS_VERTICAL_OPTIONS,
   LEAD_PRIORITY_META,
   LEAD_STATUS_META,
+  SIMPLE_LEAD_STATUSES,
   type AuditLogRecord,
   type BusinessVertical,
   type EmailLogRecord,
@@ -357,9 +358,9 @@ export function LeadDetailDrawer({
                       onChange={(e) => handlePatch({ status: e.target.value as LeadStatus })}
                       className="mt-1 min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-2.5 py-2 text-base font-semibold text-[#0F233C] focus:border-[#0F233C] focus:outline-none disabled:opacity-60 sm:text-xs"
                     >
-                      {Object.entries(LEAD_STATUS_META).map(([key, meta]) => (
+                      {SIMPLE_LEAD_STATUSES.map((key) => (
                         <option key={key} value={key}>
-                          {meta.label}
+                          {LEAD_STATUS_META[key].label}
                         </option>
                       ))}
                     </select>

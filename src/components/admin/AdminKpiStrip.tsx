@@ -17,9 +17,6 @@ export function AdminKpiStrip({
 }: AdminKpiStripProps) {
   const [showInsights, setShowInsights] = useState(false);
 
-  const activePipelineCount =
-    (stats?.statusCounts.qualified || 0) + (stats?.statusCounts.proposal_sent || 0);
-
   return (
     <div className="space-y-3">
       {/* 4 Clean KPI Cards */}
@@ -40,7 +37,7 @@ export function AdminKpiStrip({
           className="cursor-pointer rounded-sm border border-[#E5E2DC] bg-white p-4 text-left transition-colors duration-150 hover:border-[#C89D3C]"
         >
           <div className="flex items-center justify-between text-xs font-medium text-[#3A3F4B]">
-            <span>Needs Action (New)</span>
+            <span>Not Replied</span>
             <Sparkles className="h-4 w-4 text-amber-600" aria-hidden="true" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
@@ -53,23 +50,18 @@ export function AdminKpiStrip({
 
         <div className="rounded-sm border border-[#E5E2DC] bg-white p-4">
           <div className="flex items-center justify-between text-xs font-medium text-[#3A3F4B]">
-            <span>Active Pipeline</span>
-            <TrendingUp className="h-4 w-4 text-[#0F233C]" aria-hidden="true" />
+            <span>Replied</span>
+            <TrendingUp className="h-4 w-4 text-emerald-700" aria-hidden="true" />
           </div>
-          <div className="mt-2 font-display text-2xl font-bold text-[#0F233C]">
-            {stats ? activePipelineCount : '—'}
+          <div className="mt-2 font-display text-2xl font-bold text-emerald-800">
+            {stats?.statusCounts.contacted ?? '—'}
           </div>
         </div>
 
         <div className="rounded-sm border border-[#E5E2DC] bg-white p-4">
-          <div className="text-xs font-medium text-[#3A3F4B]">Won Deals</div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-bold text-emerald-800">
-              {stats?.statusCounts.won ?? '—'}
-            </span>
-            <span className="text-xs font-medium text-[#3A3F4B]">
-              ({stats ? `${stats.conversionRate}%` : '—'})
-            </span>
+          <div className="text-xs font-medium text-[#3A3F4B]">Failed Emails</div>
+          <div className="mt-2 font-display text-2xl font-bold text-[#0F233C]">
+            {stats?.failedEmailsCount ?? '—'}
           </div>
         </div>
       </div>

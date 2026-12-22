@@ -109,33 +109,35 @@ export interface AdminUsersResponse {
   users: WebsiteUserRecord[];
 }
 
+export const SIMPLE_LEAD_STATUSES: readonly LeadStatus[] = ['new', 'contacted'] as const;
+
 export const LEAD_STATUS_META: Record<
   LeadStatus,
   { label: string; badgeClass: string }
 > = {
   new: {
-    label: 'New',
-    badgeClass: 'bg-[#0F233C] text-[#FAF8F5] border-[#0F233C]',
-  },
-  contacted: {
-    label: 'Contacted',
-    badgeClass: 'bg-sky-50 text-sky-900 border-sky-200',
-  },
-  qualified: {
-    label: 'Qualified',
-    badgeClass: 'bg-indigo-50 text-indigo-900 border-indigo-200',
-  },
-  proposal_sent: {
-    label: 'Proposal Sent',
+    label: 'Not Replied',
     badgeClass: 'bg-amber-50 text-amber-900 border-amber-300',
   },
+  contacted: {
+    label: 'Replied',
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  },
+  qualified: {
+    label: 'Replied',
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  },
+  proposal_sent: {
+    label: 'Replied',
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  },
   won: {
-    label: 'Won',
-    badgeClass: 'bg-emerald-50 text-emerald-900 border-emerald-200',
+    label: 'Replied',
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   },
   lost: {
-    label: 'Lost',
-    badgeClass: 'bg-rose-50 text-rose-900 border-rose-200',
+    label: 'Replied',
+    badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
   },
   archived: {
     label: 'Archived',

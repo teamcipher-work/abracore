@@ -12,9 +12,9 @@ import {
   BUSINESS_VERTICAL_OPTIONS,
   LEAD_PRIORITY_META,
   LEAD_STATUS_META,
+  SIMPLE_LEAD_STATUSES,
   type AdminStatsResponse,
   type LeadRecord,
-  type LeadStatus,
 } from '../../types/leads';
 import { formatLeadAge } from './adminFormatters';
 
@@ -205,7 +205,7 @@ export function LeadsWorkspace({
           >
             All ({stats?.totalLeads ?? leadsTotal})
           </button>
-          {(Object.keys(LEAD_STATUS_META) as LeadStatus[]).map((st) => (
+          {SIMPLE_LEAD_STATUSES.map((st) => (
             <button
               key={st}
               type="button"

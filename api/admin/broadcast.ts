@@ -117,6 +117,19 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         delayMs: 600,
       });
 
+      // Automatically move any "Not Replied" (new) leads that received this update to "Replied" (contacted)
+      const sentEmails = dispatch.results
+        .filter((r) => r.status === 'sent')
+        .map((r) => r.email.toLowerCase());
+      if (sentEmails.length > 0) {
+        const supabase = getSupabaseAdmin();
+        await supabase
+          .from('leads')
+          .update({ status: 'contacted' })
+          .in('email', sentEmails)
+          .eq('status', 'new');
+      }
+
       await writeAuditLog({
         req,
         actorUid: admin.firebaseUid,
