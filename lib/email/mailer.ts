@@ -301,7 +301,7 @@ export async function sendAndLogLeadEmails(
           html: template.html,
           text: template.text,
           replyTo: lead.email,
-          senderRole: 'info',
+          senderRole: 'noreply',
         });
         await logEmailAttempt({
           leadId: lead.id,
