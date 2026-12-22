@@ -1,5 +1,6 @@
 import { parseJsonBody, type ApiRequest, type ApiResponse } from '../lib/http.js';
 import { z } from 'zod';
+import { requireAuth } from '../lib/auth/verifyUser.js';
 import { sendAndLogLeadEmails } from '../lib/email/mailer.js';
 import {
   generateReferenceCodeCandidate,
@@ -10,6 +11,7 @@ import {
   checkMemoryRateLimit,
   sendRateLimitResponse,
 } from '../lib/rate-limit/limiter.js';
+import { assertSameOriginCsrf } from '../lib/security/csrf.js';
 import {
   extractClientIp,
   hashIdentifier,
@@ -56,6 +58,15 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(405).json({ error: 'Method not allowed.' });
   }
 
+  if (!assertSameOriginCsrf(req, res)) {
+    return;
+  }
+
+  const verifiedUser = await requireAuth(req, res);
+  if (!verifiedUser) {
+    return;
+  }
+
   const bodyRes = parseJsonBody(req.body);
   if (!bodyRes.ok) {
     return res.status(400).json({ error: bodyRes.error });
@@ -98,7 +109,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   const clientIp = extractClientIp(req);
   const ipHash = hashIpAddress(clientIp);
-  const normalizedEmail = data.email.toLowerCase();
+  // Always bind enquiry email to the signed-in user's verified email (prevents email spoofing)
+  const normalizedEmail = verifiedUser.email.toLowerCase();
 
   // Layer 3 (Optional): Cloudflare Turnstile verification if TURNSTILE_SECRET_KEY is configured
   const turnstileCheck = await verifyTurnstileIfConfigured(data.turnstileToken, clientIp);
@@ -202,7 +214,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         .insert({
           reference_code: referenceCode,
           full_name: data.fullName,
-          email: data.email.toLowerCase(),
+          email: normalizedEmail,
           phone: data.phone,
           company_name: data.companyName,
           business_vertical: vertical,

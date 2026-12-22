@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { isFirebaseClientConfigured, onFirebaseAuthChange } from '../lib/firebase/client';
+import { getIdToken, isFirebaseClientConfigured, onFirebaseAuthChange } from '../lib/firebase/client';
 import {
   AlertCircle,
   Building,
@@ -120,7 +120,7 @@ export function ContactAndFooter({
       const signedEmail = user?.email ?? null;
       setAuthEmail(signedEmail);
       if (signedEmail) {
-        setForm((prev) => (prev.email ? prev : { ...prev, email: signedEmail }));
+        setForm((prev) => ({ ...prev, email: signedEmail }));
       }
       setAuthChecked(true);
     });
@@ -194,14 +194,15 @@ export function ContactAndFooter({
 
   const validate = () => {
     const nextErrors: Partial<Record<keyof FormState, string>> = {};
+    const effectiveEmail = (authEmail || form.email).trim();
     if (!form.name.trim() || form.name.trim().length < 2) {
       nextErrors.name = 'Please enter your name.';
     }
     if (!form.phone.trim() || !/^[+\d\s().-]{6,30}$/.test(form.phone.trim())) {
       nextErrors.phone = 'Please enter a valid contact number.';
     }
-    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      nextErrors.email = 'Please enter a valid email address.';
+    if (!effectiveEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(effectiveEmail)) {
+      nextErrors.email = 'Please sign in with a valid email address.';
     }
     if (!form.organisation.trim() || form.organisation.trim().length < 2) {
       nextErrors.organisation = 'Please provide your company name.';
@@ -217,13 +218,19 @@ export function ContactAndFooter({
 
     setSubmitting(true);
     try {
+      const idToken = isFirebaseClientConfigured() ? await getIdToken() : null;
+      const effectiveEmail = (authEmail || form.email).trim();
       const response = await fetch('/api/leads', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+        },
         body: JSON.stringify({
           fullName: form.name.trim(),
           companyName: form.organisation.trim(),
-          email: form.email.trim(),
+          email: effectiveEmail,
           phone: form.phone.trim(),
           businessVertical: mapInquiryTypeToVertical(form.inquiryType),
           subject: `${form.inquiryType} — ${form.organisation.trim()}`,
@@ -281,7 +288,7 @@ export function ContactAndFooter({
     setForm({
       name: '',
       organisation: '',
-      email: '',
+      email: authEmail || '',
       phone: '',
       inquiryType: INQUIRY_TYPES[0],
       message: '',
@@ -403,13 +410,22 @@ export function ContactAndFooter({
                         Please sign in with your corporate email to submit an enquiry and track its
                         live status.
                       </p>
-                      <Link
-                        to="/login"
-                        state={{ from: '/contact' }}
-                        className="btn-gold-sheen mt-6 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm px-6 py-3 text-sm font-semibold text-[#0F233C]"
-                      >
-                        <span>Sign In to Continue</span>
-                      </Link>
+                      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                        <Link
+                          to="/login"
+                          state={{ from: '/contact' }}
+                          className="btn-gold-sheen inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm px-6 py-3 text-sm font-semibold text-[#0F233C]"
+                        >
+                          <span>Sign In to Continue</span>
+                        </Link>
+                        <Link
+                          to="/login?mode=signup"
+                          state={{ from: '/contact' }}
+                          className="inline-flex min-h-[44px] items-center justify-center rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-6 py-3 text-sm font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C]"
+                        >
+                          <span>Create Account</span>
+                        </Link>
+                      </div>
                     </div>
                   ) : (
                   <AnimatePresence mode="wait">
@@ -590,16 +606,17 @@ export function ContactAndFooter({
                               htmlFor="contact-email"
                               className="block text-xs font-semibold text-[#181A1F]"
                             >
-                              Email *
+                              Email * <span className="font-normal text-[#3A3F4B]">(Locked to account)</span>
                             </label>
                             <input
                               id="contact-email"
                               type="email"
                               required
-                              value={form.email}
-                              onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+                              readOnly
+                              aria-readonly="true"
+                              value={authEmail || form.email}
                               placeholder="name@company.com"
-                              className="mt-1.5 min-h-[44px] w-full rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-base text-[#181A1F] placeholder:text-[#3A3F4B]/70 focus:border-[#0F233C] focus:bg-white focus:outline-none sm:text-sm"
+                              className="mt-1.5 min-h-[44px] w-full cursor-not-allowed rounded-sm border border-[#E5E2DC] bg-[#EFECE6] px-3.5 py-2.5 text-base text-[#3A3F4B] focus:outline-none sm:text-sm"
                             />
                             {errors.email && (
                               <p className="mt-1 text-xs font-medium text-[#9B1C1C]">

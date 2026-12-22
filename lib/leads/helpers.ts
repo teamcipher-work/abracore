@@ -120,7 +120,7 @@ export function applyLeadFilters<T extends { ilike: any; eq: any; gte: any; lte:
     }
   }
   if (filters.search) {
-    const clean = filters.search.replace(/[%_,().\\]/g, ' ').trim();
+    const clean = filters.search.replace(/[%_,().\\*]/g, ' ').trim();
     if (clean.length > 0) {
       q = q.or(
         [
