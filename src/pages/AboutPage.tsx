@@ -5,6 +5,7 @@ import { MotionConfig } from 'motion/react';
 import { SubpageLayout } from '../components/SubpageLayout';
 import { AboutSection } from '../components/AboutSection';
 import { LeadershipSection } from '../components/LeadershipSection';
+import { FieldAndKeynoteShowcase } from '../components/FieldAndKeynoteShowcase';
 import { WhyAndVisionSection } from '../components/WhyAndVisionSection';
 import { ApproachSection } from '../components/ApproachSection';
 
@@ -29,6 +30,7 @@ export function AboutPage() {
       >
         <AboutSection />
         <LeadershipSection />
+        <FieldAndKeynoteShowcase />
         <WhyAndVisionSection />
         <ApproachSection />
       </SubpageLayout>

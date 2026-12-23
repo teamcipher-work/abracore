@@ -122,10 +122,10 @@ export const ABOUT_CONTENT = {
   commitmentStatement:
     'To help organisations move beyond compliance towards a proactive, preventive and sustainable culture of safety, operational excellence and continuous improvement.',
   video: asset('videos/about-engineering-loop.mp4'),
-  image: asset('images/showcase/hse-leadership-workshop.webp'),
-  imageAlt: 'Senior safety leader facilitating an executive HSE leadership and safety culture workshop',
-  secondaryImage: asset('images/showcase/leadership-site-walk.webp'),
-  secondaryAlt: 'Executive leadership conducting a collaborative plant safety walkthrough',
+  image: asset('images/leadership-gallery/11-behavioral-safety-auditorium.webp'),
+  imageAlt: 'Mr. Ranjan Srivastava addressing senior oil & gas leaders on Behavioral Safety at POL Installations',
+  secondaryImage: asset('images/leadership-gallery/15-iocl-frontline-safety-briefing.webp'),
+  secondaryAlt: 'Interactive IndianOil safety briefing with frontline engineers in protective coveralls',
 };
 
 export const LEADERSHIP_CONTENT = {
@@ -191,25 +191,25 @@ export const BUSINESS_VERTICALS: BusinessVertical[] = [
       'Risk assessment and hazard identification',
       'Compliance and safety performance evaluation',
     ],
-    image: asset('images/showcase/hse-leadership-workshop.webp'),
-    imageAlt: 'Executive HSE leadership and safety consulting workshop in progress',
+    image: asset('images/leadership-gallery/12-hpcl-behavioral-safety-keynote.webp'),
+    imageAlt: 'Mr. Ranjan Srivastava delivering a keynote on Behavioral Safety at POL Installations',
     accentHex: '#10B981',
     accentName: 'emerald',
     gallery: [
       {
-        label: 'HSE Leadership Workshop',
-        image: asset('images/showcase/hse-leadership-workshop.webp'),
-        alt: 'Senior safety leader guiding executives during an interactive HSE leadership workshop',
+        label: 'Behavioral Safety Keynote',
+        image: asset('images/leadership-gallery/12-hpcl-behavioral-safety-keynote.webp'),
+        alt: 'Mr. Ranjan Srivastava delivering a keynote on Behavioral Safety at POL Installations',
       },
       {
-        label: 'Installation Safety Audit',
-        image: asset('images/showcase/audit-flange-inspection.webp'),
-        alt: 'Safety auditor inspecting high-pressure process flange with portable detector',
+        label: 'OISD & NSC Stage Address',
+        image: asset('images/leadership-gallery/04-oisd-iocl-nsc-stage.webp'),
+        alt: 'National Safety Council and OISD leadership stage with IndianOil dignitaries',
       },
       {
-        label: 'Behaviour-Based Safety Dialogue',
-        image: asset('images/showcase/behaviour-based-safety-dialogue.webp'),
-        alt: 'Behaviour-based safety coaching conversation on industrial plant catwalk',
+        label: 'On-Site Safety Walk',
+        image: asset('images/leadership-gallery/19-industrial-site-safety-walk.webp'),
+        alt: 'Senior leadership and hard-hat safety engineers conducting a terminal safety walk',
       },
       {
         label: 'Fire & Emergency Drill',
@@ -407,25 +407,25 @@ export const SPECIALISED_PRACTICES: BusinessVertical[] = [
       'Incident Investigation and Root Cause Analysis',
       'Safety Induction and Workforce Awareness',
     ],
-    image: asset('images/showcase/internal-auditor-training.webp'),
-    imageAlt: 'Cross-functional safety professionals participating in internal auditor training',
+    image: asset('images/leadership-gallery/10-oisd-train-the-auditors-dais.webp'),
+    imageAlt: 'OISD Workshop on Train the Auditors for POL Terminals and Depots',
     accentHex: '#10B981',
     accentName: 'emerald',
     gallery: [
       {
-        label: 'Internal Auditor Training',
-        image: asset('images/showcase/internal-auditor-training.webp'),
-        alt: 'Cross-functional safety professionals participating in internal auditor training',
+        label: 'OISD Train the Auditors',
+        image: asset('images/leadership-gallery/10-oisd-train-the-auditors-dais.webp'),
+        alt: 'OISD Workshop on Train the Auditors for POL Terminals and Depots featuring Ranjan Srivastava',
       },
       {
-        label: 'Frontline Toolbox Talk',
-        image: asset('images/showcase/toolbox-talk-frontline.webp'),
-        alt: 'Safety supervisor leading an interactive frontline toolbox talk and JSA briefing',
+        label: 'BPCL Suraksha Hall Session',
+        image: asset('images/leadership-gallery/02-bpcl-suraksha-hall-workshop.webp'),
+        alt: 'Full-capacity safety training workshop inside BPCL Suraksha Hall',
       },
       {
-        label: 'Road & Transport Safety',
-        image: asset('images/showcase/road-tanker-safety-training.webp'),
-        alt: 'Road and petroleum tanker transportation safety training session',
+        label: 'Behavioral Safety Keynote',
+        image: asset('images/leadership-gallery/12-hpcl-behavioral-safety-keynote.webp'),
+        alt: 'Keynote session on Behavioral Safety at POL Installations',
       },
     ],
   },
@@ -452,25 +452,25 @@ export const SPECIALISED_PRACTICES: BusinessVertical[] = [
       'Development of Safety Performance Indicators',
       'Safety Culture Monitoring and Periodic Reviews',
     ],
-    image: asset('images/showcase/safety-culture-survey-group.webp'),
-    imageAlt: 'Employee perception study and safety climate focus group session',
+    image: asset('images/leadership-gallery/15-iocl-frontline-safety-briefing.webp'),
+    imageAlt: 'Frontline IndianOil operations and safety team in protective coveralls during culture briefing',
     accentHex: '#F59E0B',
     accentName: 'amber',
     gallery: [
       {
-        label: 'Safety Climate Survey Group',
-        image: asset('images/showcase/safety-culture-survey-group.webp'),
-        alt: 'Employee perception study and safety climate focus group session',
+        label: 'Frontline Coverall Briefing',
+        image: asset('images/leadership-gallery/15-iocl-frontline-safety-briefing.webp'),
+        alt: 'Frontline IndianOil operations and safety team in protective coveralls during culture briefing',
       },
       {
         label: 'Leadership Site Walk',
-        image: asset('images/showcase/leadership-site-walk.webp'),
+        image: asset('images/leadership-gallery/19-industrial-site-safety-walk.webp'),
         alt: 'Executive leadership team engaging frontline operators during a safety culture walk',
       },
       {
-        label: 'Behaviour-Based Dialogue',
-        image: asset('images/showcase/behaviour-based-safety-dialogue.webp'),
-        alt: 'Behaviour-based safety coaching conversation on industrial plant catwalk',
+        label: 'Executive HSE Auditorium',
+        image: asset('images/leadership-gallery/11-behavioral-safety-auditorium.webp'),
+        alt: 'Senior leadership interactive session on Behavioral Safety at POL Installations',
       },
     ],
   },
@@ -499,25 +499,25 @@ export const SPECIALISED_PRACTICES: BusinessVertical[] = [
       'Internal Auditor Training and Development',
       'Corrective and Preventive Action Monitoring',
     ],
-    image: asset('images/showcase/pipeline-valve-audit.webp'),
-    imageAlt: 'Auditors verifying pipeline valve compliance against audit checklist',
+    image: asset('images/leadership-gallery/23-iocl-meerut-review-meeting.webp'),
+    imageAlt: 'Executive safety and operational review meeting at IOCL Meerut Terminal',
     accentHex: '#06B6D4',
     accentName: 'cyan',
     gallery: [
       {
-        label: 'Pipeline & Valve Audit',
-        image: asset('images/showcase/pipeline-valve-audit.webp'),
-        alt: 'Auditors verifying pipeline valve compliance against digital checklist',
+        label: 'Terminal Assurance Review',
+        image: asset('images/leadership-gallery/23-iocl-meerut-review-meeting.webp'),
+        alt: 'Executive safety and operational review meeting at IOCL Meerut Terminal',
       },
       {
-        label: 'Field Document & Gap Review',
-        image: asset('images/showcase/outdoor-site-table-audit.webp'),
-        alt: 'On-site HSE compliance documentation and piping schematic audit',
+        label: 'Roundtable Audit Assessment',
+        image: asset('images/leadership-gallery/16-plant-audit-roundtable.webp'),
+        alt: 'On-site HSE compliance and leadership audit roundtable',
       },
       {
-        label: 'Incident & RCA Review',
-        image: asset('images/showcase/incident-investigation-review.webp'),
-        alt: 'Root cause analysis and mechanical integrity review in workshop',
+        label: 'Terminal Operations Team',
+        image: asset('images/leadership-gallery/20-terminal-operations-group.webp'),
+        alt: 'Cross-functional terminal operations, safety, and leadership team',
       },
     ],
   },
@@ -646,8 +646,8 @@ export const PARTNERSHIPS_CONTENT = {
   heading: 'Connecting Global Technologies with Indian Industries',
   backdropImage: asset('images/showcase/corporate-boardroom-skyline.webp'),
   backdropAlt: 'International executive team collaborating in glass boardroom',
-  spotlightImage: asset('images/showcase/partnership-handshake-office.webp'),
-  spotlightAlt: 'Global safety and industrial partners sealing strategic collaboration',
+  spotlightImage: asset('images/leadership-gallery/13-ihfc-international-panel.webp'),
+  spotlightAlt: 'Mr. Ranjan Srivastava on an international energy panel at the Hydrogen & Fuel Cell Conference',
   paragraphs: [
     'We recognise that the future of industrial development will be shaped by innovation, digitalisation and advanced technologies. ABRACORE GLOBAL aims to establish strategic associations with international technology companies, specialised solution providers and engineering organisations.',
     'Our objective is to facilitate the introduction and deployment of globally relevant technologies in the Indian industrial sector. We seek to build partnerships based on technical excellence, mutual trust and long-term business opportunities.',
@@ -770,4 +770,327 @@ export const LEGAL_LINKS = [
   { label: 'Privacy Policy', href: '/privacy-policy' },
   { label: 'Terms & Conditions', href: '/terms-and-conditions' },
   { label: 'Cookie Policy', href: '/cookie-policy' },
+];
+
+export type GalleryCategory =
+  | 'all'
+  | 'keynotes'
+  | 'global-panels'
+  | 'workshops'
+  | 'site-walks'
+  | 'esg-recognition';
+
+export interface LeadershipGalleryItem {
+  id: string;
+  image: string;
+  title: string;
+  category: Exclude<GalleryCategory, 'all'>;
+  orgBadge: string;
+  location: string;
+  caption: string;
+  featured?: boolean;
+  objectPosition?: string;
+}
+
+export const LEADERSHIP_GALLERY_CATEGORIES: { id: GalleryCategory; label: string }[] = [
+  { id: 'all', label: 'All Moments' },
+  { id: 'keynotes', label: 'Keynotes & Podiums' },
+  { id: 'global-panels', label: 'Global Panels' },
+  { id: 'workshops', label: 'Auditor & HSE Workshops' },
+  { id: 'site-walks', label: 'Site Walks & Terminals' },
+  { id: 'esg-recognition', label: 'ESG & Recognition' },
+];
+
+export const LEADERSHIP_GALLERY: LeadershipGalleryItem[] = [
+  {
+    id: 'gal-12',
+    image: asset('images/leadership-gallery/12-hpcl-behavioral-safety-keynote.webp'),
+    title: 'Behavioral Safety at POL Installations',
+    category: 'keynotes',
+    orgBadge: 'OISD • HPCL',
+    location: 'HP MDI, Nigdi Pune',
+    caption:
+      'Delivering the keynote on Behavioral Safety at POL Installations to ensure Health & Safety of Individual & Environment as Director (MO), OISD.',
+    featured: true,
+    objectPosition: 'center 22%',
+  },
+  {
+    id: 'gal-19',
+    image: asset('images/leadership-gallery/19-industrial-site-safety-walk.webp'),
+    title: 'On-Ground Terminal Safety Walkthrough',
+    category: 'site-walks',
+    orgBadge: 'Field Assurance',
+    location: 'Petroleum Terminal Site',
+    caption:
+      'Leading a joint operational safety walkthrough with plant officials and hard-hat safety engineers across active terminal pathways.',
+    featured: true,
+    objectPosition: 'center 25%',
+  },
+  {
+    id: 'gal-14',
+    image: asset('images/leadership-gallery/14-ihfc-2022-hydrogen-conference.webp'),
+    title: '9th International Hydrogen & Fuel Cell Conference',
+    category: 'global-panels',
+    orgBadge: 'IHFC-2022 • HAI',
+    location: 'The Lalit, New Delhi',
+    caption:
+      'Representing Indian petroleum safety leadership on the international panel at IHFC-2022, affiliated with the International Association of Hydrogen Energy (USA).',
+    featured: true,
+    objectPosition: 'center 30%',
+  },
+  {
+    id: 'gal-10',
+    image: asset('images/leadership-gallery/10-oisd-train-the-auditors-dais.webp'),
+    title: 'OISD "Train the Auditors" Executive Dais',
+    category: 'workshops',
+    orgBadge: 'OISD • Ministry of P&NG',
+    location: 'HP MDI, Nigdi Pune',
+    caption:
+      'Presiding on the leadership dais at the OISD Workshop on "Train the Auditors" for POL Terminals and Depots.',
+    featured: true,
+    objectPosition: 'center 25%',
+  },
+  {
+    id: 'gal-24',
+    image: asset('images/leadership-gallery/24-esg-plantation-drive-oisd.webp'),
+    title: 'Environmental Stewardship & Plantation Drive',
+    category: 'esg-recognition',
+    orgBadge: 'OISD • IOCL ESG',
+    location: 'IOCL Terminal Campus',
+    caption:
+      'Leading an institutional plantation initiative alongside senior IOCL and OISD executives, reinforcing environmental responsibility alongside operational safety.',
+    featured: true,
+    objectPosition: 'center 25%',
+  },
+  {
+    id: 'gal-03',
+    image: asset('images/leadership-gallery/03-podium-leadership-portrait.webp'),
+    title: 'National Safety Council Podium Address',
+    category: 'keynotes',
+    orgBadge: 'NSC • Green Triangle',
+    location: 'Safety Leadership Summit',
+    caption:
+      'Addressing industry delegates on embedding visible safety leadership and governance across hazardous industrial operations.',
+    objectPosition: 'center 18%',
+  },
+  {
+    id: 'gal-13',
+    image: asset('images/leadership-gallery/13-ihfc-international-panel.webp'),
+    title: 'Global Energy Transition Panel Dialogue',
+    category: 'global-panels',
+    orgBadge: 'IHFC-2022',
+    location: 'New Delhi',
+    caption:
+      'Sharing stage with international energy experts including Tobias Winter on safety frameworks for emerging clean-energy and hydrogen corridors.',
+    objectPosition: 'center 20%',
+  },
+  {
+    id: 'gal-15',
+    image: asset('images/leadership-gallery/15-iocl-frontline-safety-briefing.webp'),
+    title: 'Frontline Operations & Coverall Safety Briefing',
+    category: 'workshops',
+    orgBadge: 'IndianOil',
+    location: 'IOCL Installation',
+    caption:
+      'Engaging directly with frontline engineers and operations personnel in flame-resistant coveralls to align field practices with safety standards.',
+    objectPosition: 'center 25%',
+  },
+  {
+    id: 'gal-02',
+    image: asset('images/leadership-gallery/02-bpcl-suraksha-hall-workshop.webp'),
+    title: 'BPCL Suraksha Hall — Full-House Session',
+    category: 'workshops',
+    orgBadge: 'BPCL • OISD',
+    location: 'BPCL Suraksha Hall',
+    caption:
+      'Addressing a packed auditorium of safety professionals and operations leaders at BPCL Suraksha Hall.',
+    objectPosition: 'center 35%',
+  },
+  {
+    id: 'gal-01',
+    image: asset('images/leadership-gallery/01-nsc-keynote-address.webp'),
+    title: 'Safety Governance Keynote Session',
+    category: 'keynotes',
+    orgBadge: 'NSC • IOCL',
+    location: 'National Safety Conclave',
+    caption:
+      'Presenting structured safety audit methodologies and compliance benchmarks to cross-sector industry leaders.',
+    objectPosition: 'center 20%',
+  },
+  {
+    id: 'gal-04',
+    image: asset('images/leadership-gallery/04-oisd-iocl-nsc-stage.webp'),
+    title: 'Tri-Institutional Safety Conclave Stage',
+    category: 'keynotes',
+    orgBadge: 'IOCL • NSC • OISD',
+    location: 'National Safety Council',
+    caption:
+      'Joint leadership session uniting IndianOil, National Safety Council, and OISD ISO 9001:2015 safety leadership.',
+    objectPosition: 'center 25%',
+  },
+  {
+    id: 'gal-07',
+    image: asset('images/leadership-gallery/07-oisd-podium-address.webp'),
+    title: 'OISD Ministry of Petroleum Technical Address',
+    category: 'keynotes',
+    orgBadge: 'OISD • IndianOil',
+    location: 'Technical Safety Seminar',
+    caption:
+      'Delivering practical insights on installation safety, hazard identification, and operational discipline.',
+    objectPosition: 'center 18%',
+  },
+  {
+    id: 'gal-09',
+    image: asset('images/leadership-gallery/09-conference-hall-address.webp'),
+    title: 'Executive Auditorium Plenary Address',
+    category: 'keynotes',
+    orgBadge: 'OISD • HPCL',
+    location: 'Executive Conference Hall',
+    caption:
+      'Leading a plenary discussion with senior terminal heads and safety officers on proactive incident prevention.',
+    objectPosition: 'center 25%',
+  },
+  {
+    id: 'gal-18',
+    image: asset('images/leadership-gallery/18-ihfc-2022-dignitaries-stage.webp'),
+    title: 'International Hydrogen Conclave Dignitaries',
+    category: 'global-panels',
+    orgBadge: 'IHFC-2022 • New Delhi',
+    location: 'The Lalit, New Delhi',
+    caption:
+      'Standing alongside global hydrogen and clean-energy leaders following the international panel session at IHFC-2022.',
+    objectPosition: 'center 22%',
+  },
+  {
+    id: 'gal-08',
+    image: asset('images/leadership-gallery/08-oisd-train-auditors-inauguration.webp'),
+    title: '"Train the Auditors" Workshop Inauguration',
+    category: 'workshops',
+    orgBadge: 'OISD • HP MDI',
+    location: 'Nigdi, Pune',
+    caption:
+      'Ceremonial lamp lighting inaugurating the OISD "Train the Auditors" capacity-building programme for POL Terminals and Depots.',
+    objectPosition: 'center 28%',
+  },
+  {
+    id: 'gal-11',
+    image: asset('images/leadership-gallery/11-behavioral-safety-auditorium.webp'),
+    title: 'Behavioral Safety Executive Roundtable',
+    category: 'workshops',
+    orgBadge: 'OISD • HPCL',
+    location: 'Executive Training Centre',
+    caption:
+      'Full-room executive session exploring human factors, safety culture maturity, and leadership accountability.',
+    objectPosition: 'center 30%',
+  },
+  {
+    id: 'gal-16',
+    image: asset('images/leadership-gallery/16-plant-audit-roundtable.webp'),
+    title: 'Installation HSE Policy & Audit Review',
+    category: 'workshops',
+    orgBadge: 'Site Governance',
+    location: 'Terminal Conference Room',
+    caption:
+      'Conducting a structured safety management system review and gap assessment with plant leadership.',
+    objectPosition: 'center 28%',
+  },
+  {
+    id: 'gal-23',
+    image: asset('images/leadership-gallery/23-iocl-meerut-review-meeting.webp'),
+    title: 'IOCL Meerut Terminal — Mission Excellence Review',
+    category: 'workshops',
+    orgBadge: 'IOCL Meerut',
+    location: 'IOCL Meerut Terminal',
+    caption:
+      'Chairing the "SPRINT Ahead Towards Mission Excellence" leadership review and operational safety dialogue.',
+    objectPosition: 'center 25%',
+  },
+  {
+    id: 'gal-26',
+    image: asset('images/leadership-gallery/26-iocl-meerut-strategy-dialogue.webp'),
+    title: 'Strategic Safety Culture Dialogue',
+    category: 'workshops',
+    orgBadge: 'IOCL Meerut',
+    location: 'IOCL Meerut Terminal',
+    caption:
+      'Interactive exchange with terminal management on strengthening permit-to-work discipline and frontline ownership.',
+    objectPosition: 'center 25%',
+  },
+  {
+    id: 'gal-17',
+    image: asset('images/leadership-gallery/17-terminal-audit-team-portrait.webp'),
+    title: 'Multi-Disciplinary Audit & Site Team',
+    category: 'site-walks',
+    orgBadge: 'Audit Team',
+    location: 'Industrial Facility',
+    caption:
+      'Collaborative team portrait following an intensive multi-day safety audit and facility inspection.',
+    objectPosition: 'center 25%',
+  },
+  {
+    id: 'gal-20',
+    image: asset('images/leadership-gallery/20-terminal-operations-group.webp'),
+    title: 'Terminal Operations & Safety Workforce',
+    category: 'site-walks',
+    orgBadge: 'IOCL Terminal',
+    location: 'Administrative Office',
+    caption:
+      'Standing together with terminal operations, engineering, and frontline emergency response teams in full PPE.',
+    objectPosition: 'center 30%',
+  },
+  {
+    id: 'gal-21',
+    image: asset('images/leadership-gallery/21-terminal-leadership-team.webp'),
+    title: 'Site Leadership & Operations Inspection',
+    category: 'site-walks',
+    orgBadge: 'IOCL • OISD',
+    location: 'Petroleum Depot Entrance',
+    caption:
+      'On-site leadership alignment with terminal heads and safety officers prior to facility inspection.',
+    objectPosition: 'center 22%',
+  },
+  {
+    id: 'gal-05',
+    image: asset('images/leadership-gallery/05-conference-lamp-lighting.webp'),
+    title: 'National Safety Conclave Lamp Lighting',
+    category: 'esg-recognition',
+    orgBadge: 'IOCL • OISD • NSC',
+    location: 'Safety Conclave',
+    caption:
+      'Inaugurating the joint safety conclave alongside senior leaders from IndianOil and the National Safety Council.',
+    objectPosition: 'center 22%',
+  },
+  {
+    id: 'gal-06',
+    image: asset('images/leadership-gallery/06-executive-felicitation.webp'),
+    title: 'Executive Felicitation & Honour',
+    category: 'esg-recognition',
+    orgBadge: 'PSU Leadership',
+    location: 'Corporate Boardroom',
+    caption:
+      'Traditional felicitation recognising decades of dedicated contribution to Indian petroleum safety standards.',
+    objectPosition: 'center 25%',
+  },
+  {
+    id: 'gal-22',
+    image: asset('images/leadership-gallery/22-iocl-meerut-memento.webp'),
+    title: 'IOCL Meerut Terminal Felicitation',
+    category: 'esg-recognition',
+    orgBadge: 'IOCL Meerut',
+    location: 'IOCL Meerut Terminal',
+    caption:
+      'Receiving a token of appreciation from senior IOCL leadership during the Mission Excellence terminal visit.',
+    objectPosition: 'center 20%',
+  },
+  {
+    id: 'gal-25',
+    image: asset('images/leadership-gallery/25-terminal-site-welcome.webp'),
+    title: 'Field Visit Reception at Terminal',
+    category: 'esg-recognition',
+    orgBadge: 'IOCL Terminal',
+    location: 'Terminal Campus',
+    caption:
+      'Warm reception by terminal management upon arrival for an official safety assurance and leadership visit.',
+    objectPosition: 'center 22%',
+  },
 ];

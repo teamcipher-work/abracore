@@ -66,6 +66,53 @@ export function LeadershipSection() {
                     </div>
                   ))}
                 </dl>
+
+                {/* Real Field & Keynote Strip */}
+                <div className="mt-3.5 border-t border-white/15 pt-3.5">
+                  <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-[#E5C168]">
+                    <span>On Stage &amp; In the Field</span>
+                    <a
+                      href="#field-showcase"
+                      className="text-[#FAF8F5] underline decoration-[#E5A93B]/60 underline-offset-2 transition-colors hover:text-[#F5C451]"
+                    >
+                      View all 26 →
+                    </a>
+                  </div>
+                  <div className="mt-2 grid grid-cols-4 gap-1.5">
+                    {[
+                      {
+                        src: '/images/leadership-gallery/03-podium-leadership-portrait.webp',
+                        alt: 'National Safety Council podium address',
+                      },
+                      {
+                        src: '/images/leadership-gallery/12-hpcl-behavioral-safety-keynote.webp',
+                        alt: 'Behavioral Safety at POL Installations keynote',
+                      },
+                      {
+                        src: '/images/leadership-gallery/13-ihfc-international-panel.webp',
+                        alt: 'International Hydrogen & Fuel Cell Conference panel',
+                      },
+                      {
+                        src: '/images/leadership-gallery/19-industrial-site-safety-walk.webp',
+                        alt: 'On-ground terminal safety walk with engineers',
+                      },
+                    ].map((thumb) => (
+                      <a
+                        key={thumb.src}
+                        href="#field-showcase"
+                        className="group/thumb block aspect-[3/2] overflow-hidden rounded-sm border border-white/15 bg-[#0A192F]"
+                      >
+                        <img
+                          src={thumb.src}
+                          alt={thumb.alt}
+                          loading="lazy"
+                          decoding="async"
+                          className="img-vibrant h-full w-full object-cover object-[center_20%] transition-transform duration-300 group-hover/thumb:scale-105"
+                        />
+                      </a>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
