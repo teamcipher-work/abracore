@@ -17,12 +17,12 @@ export function IndustriesPage() {
     <MotionConfig reducedMotion="user">
       <SubpageLayout
         title="Industries We Serve | ABRACORE GLOBAL"
-        description="Sector-specific safety, EPC engineering, and technology solutions across Oil & Gas, Refineries, Petrochemicals, Fertilisers, Power, Steel, Manufacturing, Infrastructure, and PSUs."
+        description="Sector-specific safety training, safety culture transformation, leadership workshops, and independent HSE audits across Oil & Gas, Refineries, Petrochemicals, Fertilisers, Power, Steel, Manufacturing, Infrastructure, and PSUs."
         canonicalPath="/industries"
         activeNav="/industries"
         eyebrow="Industries We Serve"
-        heading="Heavy Industry & Critical Infrastructure Sectors"
-        subtitle="Tailored operational compliance, process safety engineering, and industrial hardware integration across nine core Indian industrial domains."
+        heading="Safety Training & Culture Across Core Industrial Sectors"
+        subtitle="Tailored safety training, safety culture transformation, leadership workshops, and independent HSE audits across nine core Indian industrial domains."
       >
         <IndustriesSection />
       </SubpageLayout>

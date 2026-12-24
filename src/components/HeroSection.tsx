@@ -132,7 +132,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               className="mb-4 inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E5C168] sm:mb-5 sm:text-xs"
             >
               <span className="h-[1px] w-6 bg-[#C89D3C]" aria-hidden="true" />
-              <span>Safety Leadership &middot; HSE Assurance &middot; Audits</span>
+              <span>Safety Training &middot; Safety Culture &middot; HSE Assurance</span>
             </div>
 
             <h1
@@ -227,7 +227,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 />
                 <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
                   <span className="truncate font-medium text-[#FAF8F5]">
-                    OISD &middot; Safety Culture &middot; HSE Assurance
+                    Safety Training &middot; Culture Transformation &middot; HSE Assurance
                   </span>
                 </div>
               </div>

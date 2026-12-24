@@ -40,7 +40,7 @@ export function buildClientAutoReplyEmail(lead: LeadRecord): {
             <tr>
               <td style="background-color:#0F233C;padding:24px 28px;border-bottom:3px solid #C89D3C;">
                 <div style="font-size:18px;font-weight:700;letter-spacing:0.04em;color:#FAF8F5;">ABRACORE GLOBAL PRIVATE LIMITED</div>
-                <div style="margin-top:4px;font-size:12px;color:#D1D9E6;">Integrated Safety, Engineering &amp; Industrial Solutions</div>
+                <div style="margin-top:4px;font-size:12px;color:#D1D9E6;">Safety Training, Safety Culture &amp; HSE Assurance</div>
               </td>
             </tr>
             <tr>
@@ -97,7 +97,7 @@ export function buildClientAutoReplyEmail(lead: LeadRecord): {
 
   const text = [
     'ABRACORE GLOBAL PRIVATE LIMITED',
-    'Integrated Safety, Engineering & Industrial Solutions',
+    'Safety Training, Safety Culture & HSE Assurance',
     '',
     `Dear ${lead.full_name},`,
     '',

@@ -29,9 +29,11 @@ Official corporate website, lead management platform, and authenticated admin po
 | `/technology` | `TechnologyPage` | Interactive Facility Blueprint & Solution Configurator |
 | `/partnerships` | `PartnershipsPage` | Global technology partnerships connecting international solutions with Indian industries |
 | `/contact` | `ContactPage` | Official corporate contact directory + database-backed enquiry form |
-| `/track` & `/dashboard` | `TrackLeadPage` / `ClientDashboardPage` | Client enquiry reference tracking |
+| `/track` | `TrackLeadPage` | Public enquiry status tracking by `ABR-YYYY-XXXX` reference code |
+| `/dashboard` | `ClientDashboardPage` | Authenticated client portal to view submitted enquiries |
+| `/login` | `AdminLoginPage` | Sign-in portal (Email/Password & Google) |
 | `/privacy-policy`, `/terms-and-conditions`, `/cookie-policy` | `LegalPage` | Tailored corporate legal policies (IT Act 2000 & DPDP Act 2023) |
-| `/admin/login` & `/admin` | `AdminLoginPage` / `AdminDashboardPage` | Authenticated lead management portal (search, filter, status updates, internal notes, email logs, audit logs, CSV export) |
+| `/admin/login` & `/admin` | `AdminLoginPage` / `AdminDashboardPage` | Authenticated admin portal (Enquiries, User Logins, Send Update broadcasts, Email Delivery logs, CSV export) |
 | `*` | `NotFoundPage` | Custom 404 recovery page |
 
 ---
@@ -51,20 +53,28 @@ Official corporate website, lead management platform, and authenticated admin po
 
 ## Environment Setup
 
-1. Copy `.env.example` to `.env` (or `.env.local`) and fill in all values.
-2. **Hostinger Single-Mailbox SMTP Example (`info@abracoreglobal.com`):**
+1. Copy `.env.example` to `.env` (for local development & Node.js server) and fill in all required values.
+2. On **Hostinger Node.js Web App** (or your hosting provider), add the exact same environment variables in the dashboard's **Environment Variables** section.
+3. **Hostinger Dual-Mailbox SMTP Example (`noreply@` for automated replies, `info@` for admin alerts & broadcasts):**
 
 ```env
 EMAIL_PROVIDER=smtp
 SMTP_HOST=smtp.hostinger.com
 SMTP_PORT=465
-SMTP_USER=info@abracoreglobal.com
-SMTP_PASS=your-info-mailbox-password
-EMAIL_FROM="ABRACORE GLOBAL <info@abracoreglobal.com>"
+SMTP_USER=noreply@abracoreglobal.com
+SMTP_PASS=your-noreply-mailbox-password
+EMAIL_FROM="ABRACORE GLOBAL <noreply@abracoreglobal.com>"
+
+INFO_EMAIL_FROM="ABRACORE GLOBAL <info@abracoreglobal.com>"
+INFO_SMTP_USER=info@abracoreglobal.com
+INFO_SMTP_PASS=your-info-mailbox-password
+
 ADMIN_NOTIFICATION_EMAIL=info@abracoreglobal.com
+ADMIN_ALLOWED_EMAILS=abracoreglobal@gmail.com
 ```
 
-See [BACKEND_SETUP.md](./BACKEND_SETUP.md) for complete Supabase, Firebase Admin, and deployment instructions.
+### Documentation
+- **[BACKEND_SETUP.md](./BACKEND_SETUP.md)** — Step-by-step Supabase, Firebase Authentication, SMTP/Resend, and deployment setup.
 
 ---
 

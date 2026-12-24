@@ -32,13 +32,13 @@ export function TechnologyPage() {
   return (
     <MotionConfig reducedMotion="user">
       <SubpageLayout
-        title="Technology & Innovation | ABRACORE GLOBAL"
-        description="Explore Abracore Global's AI risk telemetry, IoT safety monitoring, drone inspection architecture, and interactive Facility Blueprint."
+        title="Safety Engagement & Digital Enablers | ABRACORE GLOBAL"
+        description="Explore Abracore Global's interactive Safety Culture & Engagement Architecture and how digital safety enablers reinforce training retention, behavioural visibility, and real-time risk assurance."
         canonicalPath="/technology"
         activeNav="/technology"
-        eyebrow="Technology & Innovation"
-        heading="Digitalised Safety & Engineered Facility Architecture"
-        subtitle="Inspect our interactive facility zone blueprint designed for industrial safety monitoring, real-time risk visibility, and regulatory compliance."
+        eyebrow="Technology & Safety Enablers"
+        heading="Safety Engagement Framework & Digital Safety Enablers"
+        subtitle="Explore how interactive safety culture frameworks and digital safety tools reinforce training retention, behavioural visibility, and real-time risk assurance."
       >
         <FacilityBlueprint onSelectZoneForInquiry={handlePrefillToContact} />
       </SubpageLayout>

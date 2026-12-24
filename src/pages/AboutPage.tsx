@@ -21,7 +21,7 @@ export function AboutPage() {
     <MotionConfig reducedMotion="user">
       <SubpageLayout
         title="About Us — Vision, Mission & Approach | ABRACORE GLOBAL"
-        description="Learn about ABRACORE GLOBAL PRIVATE LIMITED's vision, mission, 5-pillar execution methodology, and commitment to industrial safety, engineering, and sustainable growth."
+        description="Learn about ABRACORE GLOBAL PRIVATE LIMITED's vision, mission, 5-pillar execution methodology, and commitment to safety leadership, workforce competence, and proactive safety culture."
         canonicalPath="/about"
         activeNav="/about"
         eyebrow="About Abracore Global"

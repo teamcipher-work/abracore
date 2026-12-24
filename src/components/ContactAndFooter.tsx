@@ -71,14 +71,12 @@ interface FormState {
 
 function mapInquiryTypeToVertical(inquiryType: InquiryType): BusinessVertical {
   switch (inquiryType) {
-    case 'HSE & Safety Consulting':
-    case 'Training & Capacity Building':
-    case 'Safety Culture Transformation':
+    case 'Safety Training & Capacity Building':
+    case 'Safety Culture Assessment & Transformation (BBS)':
+    case 'Executive Safety Leadership Workshops':
     case 'Safety Audits & HSE Assurance':
       return 'HSE';
-    case 'Engineering & EPC':
-      return 'Engineering';
-    case 'Safety Tech / Digitalisation':
+    case 'Safety Technology & Digital Enablers':
       return 'Technology';
     default:
       return 'General Enquiry';
@@ -317,9 +315,9 @@ export function ContactAndFooter({
                 <div className="reveal-rule mt-4 h-[2px] w-16 bg-gradient-to-r from-[#E5A93B] to-[#0EA5E9]" />
 
                 <p className="prose-measure mt-5 text-sm leading-relaxed text-[#3A3F4B] sm:text-base">
-                  Whether you are looking for safety leadership training, culture transformation,
-                  HSE audits, engineering support, or strategic partnerships, ABRACORE GLOBAL
-                  welcomes the opportunity to connect with you.
+                  Whether you are looking for customised safety training, behaviour-based safety
+                  culture transformation, executive leadership workshops, or independent HSE audits,
+                  ABRACORE GLOBAL welcomes the opportunity to connect with you.
                 </p>
                 <p className="prose-measure mt-3 text-sm leading-relaxed text-[#3A3F4B]">
                   For business enquiries, technical collaborations, training workshops and project
@@ -451,7 +449,7 @@ export function ContactAndFooter({
                           Your enquiry regarding{' '}
                           <strong className="text-[#181A1F]">{form.inquiryType}</strong> for{' '}
                           <strong className="text-[#181A1F]">{form.organisation}</strong> has been
-                          registered with our technical and engineering coordination team.
+                          registered with our safety advisory and programme coordination team.
                         </p>
                         <div className="mt-6 rounded-sm border border-[#E5E2DC] border-l-4 border-l-[#C89D3C] bg-[#FAF8F5] p-4 text-sm text-[#3A3F4B]">
                           <div>

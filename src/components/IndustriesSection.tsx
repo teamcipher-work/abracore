@@ -50,7 +50,7 @@ export function IndustriesSection() {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-end lg:gap-8">
           <div className="md:col-span-7">
             <SplitText
-              text="Engineered for Core Heavy Industry & National Infrastructure"
+              text="Safety Training & Culture Across Core Industrial Sectors"
               as="h2"
               splitBy="words"
               className="fluid-h2 font-display font-bold text-[#181A1F]"

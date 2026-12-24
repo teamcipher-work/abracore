@@ -99,11 +99,11 @@ export function PartnershipsSection() {
               </div>
               <div className="min-w-0">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[#F5C451]">
-                  Global OEM Representation
+                  Global Safety Technology Representation
                 </div>
                 <p className="mt-0.5 text-xs leading-relaxed text-[#D1D9E6]">
-                  Direct technical partnerships connecting global safety, gas-detection, and
-                  engineering specialists with Indian industry.
+                  Strategic alliances connecting globally proven safety frameworks, gas/fire
+                  detection, and digital safety monitoring specialists with Indian industry.
                 </p>
               </div>
             </div>

@@ -101,11 +101,11 @@ export function SubpageLayout({
             <div className="container-fluid flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
               <div>
                 <h2 className="font-display text-xl font-semibold text-[#0F233C] sm:text-2xl">
-                  Ready to Discuss Your Facility or Project Scope?
+                  Ready to Elevate Your Organisation&apos;s Safety Culture &amp; Workforce Competence?
                 </h2>
                 <p className="prose-measure mt-1.5 text-sm text-[#3A3F4B]">
-                  Connect with our safety leadership training, culture transformation, HSE audit,
-                  and integrated engineering specialists.
+                  Connect with our specialists for customised safety training, behaviour-based safety
+                  culture programmes, and independent HSE audits.
                 </p>
               </div>
               <Link

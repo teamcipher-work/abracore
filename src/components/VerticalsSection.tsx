@@ -128,7 +128,7 @@ export function VerticalsSection({ onNavigate }: VerticalsSectionProps) {
         <div className="container-fluid">
           <div className="flex w-full flex-col items-center text-center">
             <SplitText
-              text="Training, Safety Culture, Audits & Integrated Solutions"
+              text="Safety Training, Culture Transformation & HSE Assurance"
               as="h2"
               splitBy="words"
               align="center"

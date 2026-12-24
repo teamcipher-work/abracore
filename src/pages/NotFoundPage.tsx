@@ -45,7 +45,7 @@ export function NotFoundPage() {
           Error 404 — Route Not Found
         </p>
         <h1 className="fluid-h2 mt-3 font-display font-bold text-[#FAF8F5]">
-          This Blueprint Coordinate Does Not Exist
+          This Page Coordinate Does Not Exist
         </h1>
         <p className="prose-measure mx-auto mt-4 text-sm leading-relaxed text-[#D1D9E6] sm:text-base">
           The page you requested may have been relocated or the URL may contain a typo. Return to

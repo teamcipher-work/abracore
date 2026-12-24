@@ -26,74 +26,74 @@ const FACILITY_ZONES: FacilityZone[] = [
   {
     id: 'hse',
     number: '01',
-    name: 'Process & Containment Perimeter',
-    verticalTitle: 'A. HSE & Safety Consulting',
-    inquiryType: 'HSE & Safety Consulting',
+    name: 'Leadership & Training',
+    verticalTitle: 'A. Safety Training & Capacity Building',
+    inquiryType: 'Safety Training & Capacity Building',
     accentHex: '#10B981',
-    accentLabel: 'Safety & Containment',
+    accentLabel: 'Leadership & Training',
     summary:
-      'Plant-wide hazard identification, process safety management, fire protection engineering, and structured safety culture diagnostics.',
+      'Executive HSE Leadership Workshops, Internal Safety Auditor Training, and supervisor-to-frontline competency programmes across 13 core modules.',
     deliverables: [
-      'Industrial safety audits and assessments',
-      'Process safety management support',
-      'Fire and industrial safety systems',
-      'Risk assessment and hazard identification',
+      'Executive HSE Leadership Workshops',
+      'Internal Safety Auditor Training & Audit Techniques',
+      'Permit to Work (PTW) & Job Safety Analysis (JSA)',
+      'Supervisor, Contractor & Frontline Competency',
     ],
-    standards: 'OISD, ISO 45001, HAZOP & PSM Governance',
+    standards: 'Boardroom to Frontline • Case-Study Driven Learning',
   },
   {
     id: 'epc',
     number: '02',
-    name: 'Structural & Piping Infrastructure',
-    verticalTitle: 'B. Engineering & EPC Solutions',
-    inquiryType: 'Engineering & EPC',
+    name: 'Safety Culture & BBS',
+    verticalTitle: 'B. Safety Culture Assessment & Transformation',
+    inquiryType: 'Safety Culture Assessment & Transformation (BBS)',
     accentHex: '#F59E0B',
-    accentLabel: 'EPC Engineering',
+    accentLabel: 'Culture & BBS',
     summary:
-      'Multidisciplinary engineering consultancy, structural piping coordination, procurement support, and EPC execution alignment.',
+      'Structured 5-step safety culture transformation (Assess → Analyse → Improve → Transform → Monitor) with safety climate surveys and BBS dialogues.',
     deliverables: [
-      'Engineering consultancy and project support',
-      'Industrial infrastructure solutions',
-      'Project management and technical coordination',
-      'EPC partnerships and execution support',
+      'Safety Climate Surveys & Employee Perception Studies',
+      'Behaviour-Based Safety (BBS) Coaching Programmes',
+      'Attitudinal & Organisational Gap Diagnostics',
+      '5-Step Safety Culture Improvement Roadmaps',
     ],
-    standards: 'ASME, API, Structural & EPC Controls',
+    standards: 'Assess • Analyse • Improve • Transform • Monitor',
   },
   {
     id: 'digital',
     number: '03',
-    name: 'Aerial & Control Telemetry Network',
-    verticalTitle: 'C. Safety Technology & Digitalisation',
-    inquiryType: 'Safety Tech / Digitalisation',
+    name: 'Audits & HSE Assurance',
+    verticalTitle: 'C. Safety Audits & HSE Assurance',
+    inquiryType: 'Safety Audits & HSE Assurance',
     accentHex: '#06B6D4',
-    accentLabel: 'AI & Telemetry',
+    accentLabel: 'Audits & Assurance',
     summary:
-      'Continuous real-time risk monitoring combining AI-enabled surveillance, IoT telemetry nodes, and drone-based asset inspection.',
+      'Independent OISD and ISO 45001 system audits, Oil & Gas installation reviews, PTW/JSA evaluations, and emergency readiness assessments.',
     deliverables: [
-      'AI-enabled safety monitoring',
-      'IoT-based industrial safety solutions',
-      'Drone-based industrial inspection solutions',
-      'Real-time risk monitoring technologies',
+      'OISD & ISO 45001 HSE Management System Audits',
+      'Oil & Gas Installation & Storage Facility Reviews',
+      'Permit to Work (PTW) & Emergency Readiness Audits',
+      'Contractor Safety Audits & CAPA Monitoring',
     ],
-    standards: 'Real-Time Telemetry, AI Vision & UAV Inspection',
+    standards: 'OISD, ISO 45001 & Risk-Based HSE Assurance',
   },
   {
     id: 'products',
     number: '04',
-    name: 'Gas & Fire Detection Manifold',
-    verticalTitle: 'D. Engineering Solutions, Safety Tech & OEM Systems',
-    inquiryType: 'Safety Tech / Digitalisation',
+    name: 'Digital Safety & Technical Enablers',
+    verticalTitle: 'D. Safety Technology, Digital Enablers & Select Support',
+    inquiryType: 'Safety Technology & Digital Enablers',
     accentHex: '#3B82F6',
-    accentLabel: 'OEM Hardware',
+    accentLabel: 'Digital Enablers',
     summary:
-      'Certified industrial safety hardware, fire detection systems, gas monitoring arrays, and global OEM technical representation.',
+      'Digital Safety Management Systems (SMS), AI/IoT risk monitoring, fire & gas detection representation, and select technical advisory support.',
     deliverables: [
-      'Fire detection and protection technologies',
-      'Gas detection and monitoring systems',
-      'Industrial safety equipment',
-      'Product sourcing and technical representation',
+      'Digital Safety Management Systems (SMS)',
+      'AI-Enabled & IoT Risk Monitoring',
+      'Fire & Gas Detection Technology Representation',
+      'Select Technical & Safety-Aligned Advisory',
     ],
-    standards: 'ATEX / IECEx, PESO & Certified OEM Supply',
+    standards: 'Digital SMS, AI/IoT Monitoring & Fire/Gas Tech',
   },
 ];
 
@@ -153,7 +153,7 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
         <div className="flex flex-col justify-between gap-6 border-b border-[#E5E2DC] pb-8 lg:flex-row lg:items-end lg:pb-10">
           <div className="max-w-2xl">
             <SplitText
-              text="Zone-by-Zone Plant Safety & Engineering Blueprint"
+              text="Interactive Safety Culture & Engagement Architecture"
               as="h2"
               splitBy="words"
               className="fluid-h2 font-display font-bold text-[#181A1F]"
@@ -162,9 +162,9 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
           </div>
 
           <p className="reveal-heading prose-measure max-w-md text-sm leading-relaxed text-[#3A3F4B] sm:text-base">
-            Select any operational zone on the schematic to inspect how Abracore integrates safety
-            consulting, EPC execution, digital monitoring, and OEM hardware across an industrial
-            plant.
+            Select any engagement layer to inspect how Abracore unites leadership workshops,
+            behaviour-based safety culture, independent HSE audits, and digital safety enablers
+            across an organisation.
           </p>
         </div>
 
@@ -212,7 +212,7 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
               viewBox="0 0 760 440"
               className="h-auto w-full select-none"
               role="img"
-              aria-label="Interactive orthographic cross-section of an industrial plant showing four engineering and safety zones"
+              aria-label="Interactive facility-wide safety engagement and assurance model showing four core safety layers"
             >
               {/* Subtle Architectural Drafting Border & Grid */}
               <defs>
@@ -247,11 +247,11 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                 strokeDasharray="4 4"
               />
 
-              {/* ZONE 01: Process & Containment Perimeter (Emerald) */}
+              {/* ZONE 01: Leadership & Training (Emerald) */}
               <g
                 role="button"
                 tabIndex={0}
-                aria-label="Inspect Zone 01: Process and Containment Perimeter"
+                aria-label="Inspect Zone 01: Leadership and Training"
                 aria-pressed={activeZoneId === 'hse'}
                 className="cursor-pointer focus:outline-none"
                 onClick={() => setActiveZoneId('hse')}
@@ -296,15 +296,15 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                 <circle cx="196" cy="270" r="8" fill={colorMap.hse} fillOpacity="0.25" className="svg-pulse-ring" />
                 <circle cx="196" cy="270" r="5" fill={colorMap.hse} stroke="#FFFFFF" strokeWidth="1.5" />
                 <text x="58" y="202" fill="#181A1F" fontSize="12" fontWeight="600">
-                  01 Process &amp; Containment
+                  01 Leadership &amp; Training
                 </text>
               </g>
 
-              {/* ZONE 02: Structural & Piping Infrastructure (Amber-Gold) */}
+              {/* ZONE 02: Safety Culture & BBS (Amber-Gold) */}
               <g
                 role="button"
                 tabIndex={0}
-                aria-label="Inspect Zone 02: Structural and Piping Infrastructure"
+                aria-label="Inspect Zone 02: Safety Culture and BBS"
                 aria-pressed={activeZoneId === 'epc'}
                 className="cursor-pointer focus:outline-none"
                 onClick={() => setActiveZoneId('epc')}
@@ -371,15 +371,15 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                 <circle cx="339" cy="176" r="8" fill={colorMap.epc} fillOpacity="0.28" className="svg-pulse-ring" />
                 <circle cx="339" cy="176" r="5" fill={colorMap.epc} stroke="#FFFFFF" strokeWidth="1.5" />
                 <text x="248" y="106" fill="#181A1F" fontSize="12" fontWeight="600">
-                  02 Structural &amp; Piping EPC
+                  02 Safety Culture &amp; BBS
                 </text>
               </g>
 
-              {/* ZONE 03: Aerial & Control Telemetry Network (Electric Cyan) */}
+              {/* ZONE 03: Audits & HSE Assurance (Electric Cyan) */}
               <g
                 role="button"
                 tabIndex={0}
-                aria-label="Inspect Zone 03: Aerial and Control Telemetry Network"
+                aria-label="Inspect Zone 03: Audits and HSE Assurance"
                 aria-pressed={activeZoneId === 'digital'}
                 className="cursor-pointer focus:outline-none"
                 onClick={() => setActiveZoneId('digital')}
@@ -431,16 +431,16 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                   strokeOpacity={activeZoneId === 'digital' ? 1 : 0.45}
                   className="svg-signal-flow"
                 />
-                <text x="538" y="61" fill="#181A1F" fontSize="12" fontWeight="600">
-                  03 Aerial &amp; IoT Telemetry
+                <text x="524" y="61" fill="#181A1F" fontSize="12" fontWeight="600">
+                  03 Audits &amp; HSE Assurance
                 </text>
               </g>
 
-              {/* ZONE 04: Gas & Fire Detection Manifold (Royal Indigo) */}
+              {/* ZONE 04: Digital Safety & Technical Enablers (Royal Indigo) */}
               <g
                 role="button"
                 tabIndex={0}
-                aria-label="Inspect Zone 04: Gas and Fire Detection Manifold"
+                aria-label="Inspect Zone 04: Digital Safety and Technical Enablers"
                 aria-pressed={activeZoneId === 'products'}
                 className="cursor-pointer focus:outline-none"
                 onClick={() => setActiveZoneId('products')}
@@ -512,8 +512,8 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
                 />
                 <circle cx="625" cy="242" r="8" fill={colorMap.products} fillOpacity="0.28" className="svg-pulse-ring" />
                 <circle cx="625" cy="242" r="5" fill={colorMap.products} stroke="#FFFFFF" strokeWidth="1.5" />
-                <text x="534" y="162" fill="#181A1F" fontSize="12" fontWeight="600">
-                  04 Gas &amp; Fire Skid
+                <text x="530" y="162" fill="#181A1F" fontSize="12" fontWeight="600">
+                  04 Digital &amp; Tech Enablers
                 </text>
               </g>
 
@@ -521,22 +521,22 @@ export function FacilityBlueprint({ onSelectZoneForInquiry }: FacilityBlueprintP
               <g className="hidden sm:inline">
                 <circle cx="48" cy="402" r="4" fill={colorMap.hse} />
                 <text x="58" y="406" fill="#3A3F4B" fontSize="10.5">
-                  HSE Safety
+                  Leadership &amp; Training
                 </text>
-                <circle cx="136" cy="402" r="4" fill={colorMap.epc} />
-                <text x="146" y="406" fill="#3A3F4B" fontSize="10.5">
-                  EPC Piping
+                <circle cx="192" cy="402" r="4" fill={colorMap.epc} />
+                <text x="202" y="406" fill="#3A3F4B" fontSize="10.5">
+                  Culture &amp; BBS
                 </text>
-                <circle cx="226" cy="402" r="4" fill={colorMap.digital} />
-                <text x="236" y="406" fill="#3A3F4B" fontSize="10.5">
-                  AI Telemetry
+                <circle cx="298" cy="402" r="4" fill={colorMap.digital} />
+                <text x="308" y="406" fill="#3A3F4B" fontSize="10.5">
+                  HSE Audits
                 </text>
-                <circle cx="326" cy="402" r="4" fill={colorMap.products} />
-                <text x="336" y="406" fill="#3A3F4B" fontSize="10.5">
-                  OEM Hardware
+                <circle cx="386" cy="402" r="4" fill={colorMap.products} />
+                <text x="396" y="406" fill="#3A3F4B" fontSize="10.5">
+                  Digital Enablers
                 </text>
-                <text x="458" y="406" fill="#3A3F4B" fontSize="10.5">
-                  Click or hover any zone to inspect
+                <text x="502" y="406" fill="#3A3F4B" fontSize="10.5">
+                  Click or hover any layer to inspect
                 </text>
               </g>
             </svg>

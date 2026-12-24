@@ -11,6 +11,7 @@ import { LeadershipSection } from '../components/LeadershipSection';
 import { FieldAndKeynoteShowcase } from '../components/FieldAndKeynoteShowcase';
 import { PhilosophyBanner } from '../components/PhilosophyBanner';
 import { VerticalsSection } from '../components/VerticalsSection';
+import { EngagementFormatsSection } from '../components/EngagementFormatsSection';
 import { FacilityBlueprint } from '../components/FacilityBlueprint';
 import { IndustriesSection } from '../components/IndustriesSection';
 import { ApproachSection } from '../components/ApproachSection';
@@ -144,8 +145,8 @@ export function HomePage() {
   return (
     <MotionConfig reducedMotion="user">
       <SeoHead
-        title="ABRACORE GLOBAL | Integrated Safety, Engineering & Industrial Solutions"
-        description="ABRACORE GLOBAL PRIVATE LIMITED delivers integrated Health, Safety & Environment (HSE), EPC engineering, industrial technology, and OEM product representation across India."
+        title="ABRACORE GLOBAL | Safety Training, Safety Culture & HSE Assurance"
+        description="ABRACORE GLOBAL PRIVATE LIMITED empowers industrial organisations through customised HSE training, behaviour-based safety culture transformation, executive leadership workshops, and independent safety audits across India."
         canonicalPath="/"
       />
       <div ref={rootRef} className="min-h-screen overflow-x-clip bg-[#FAF8F5] text-[#181A1F]">
@@ -157,6 +158,7 @@ export function HomePage() {
           <LeadershipSection />
           <FieldAndKeynoteShowcase />
           <VerticalsSection onNavigate={handleNavigate} />
+          <EngagementFormatsSection onNavigate={handleNavigate} />
           <FacilityBlueprint onSelectZoneForInquiry={handlePrefillInquiry} />
           <IndustriesSection />
           <PhilosophyBanner />

@@ -17,7 +17,7 @@ export function PartnershipsPage() {
     <MotionConfig reducedMotion="user">
       <SubpageLayout
         title="Global Partnerships | ABRACORE GLOBAL"
-        description="Discover how ABRACORE GLOBAL connects international OEMs, safety instrumentation specialists, and engineering alliances across Europe, North America, East Asia, and the Middle East with Indian industry."
+        description="Discover how ABRACORE GLOBAL connects international safety technology providers, HSE & behavioural safety institutions, and monitoring specialists across Europe, North America, East Asia, and the Middle East with Indian industry."
         canonicalPath="/partnerships"
         activeNav="/partnerships"
         eyebrow="Global Partnerships"

@@ -133,7 +133,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
               Abracore Global
             </span>
             <span className="hidden text-[9px] font-semibold uppercase tracking-[0.14em] text-[#3A3F4B] sm:block">
-              Safety &amp; Engineering
+              Safety Culture &amp; HSE Advisory
             </span>
           </div>
         </a>

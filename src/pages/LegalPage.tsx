@@ -135,8 +135,9 @@ export function LegalPage({ kind }: LegalPageProps) {
                       2. Information We Collect
                     </h2>
                     <p className="mt-2">
-                      When you submit a business enquiry, request a technical proposal, or initiate
-                      an OEM partnership discussion, we collect the details you voluntarily provide:
+                      When you submit a business enquiry, request a training or audit proposal, or
+                      initiate a technology partnership discussion, we collect the details you
+                      voluntarily provide:
                       your full name, corporate email address, direct telephone number, company or
                       Public Sector Undertaking (PSU) name, selected business vertical, and project
                       scope description. To protect our portal against automated abuse and spam, we
@@ -155,8 +156,8 @@ export function LegalPage({ kind }: LegalPageProps) {
                         automated corporate email.
                       </li>
                       <li>
-                        Evaluating HSE consulting, EPC engineering, digitalisation, or OEM
-                        representation requirements and coordinating technical responses.
+                        Evaluating safety training, safety culture transformation, HSE audit, or
+                        digital safety enabler requirements and coordinating advisory responses.
                       </li>
                       <li>
                         Maintaining internal audit logs, lead progression records, and service
@@ -213,7 +214,7 @@ export function LegalPage({ kind }: LegalPageProps) {
                       By accessing or using {COMPANY.website} (the &ldquo;Site&rdquo;), operated by{' '}
                       {COMPANY.name}, you agree to be bound by these Terms &amp; Conditions and all
                       applicable laws of the Republic of India. If you are accessing this Site on
-                      behalf of an enterprise, EPC contractor, or Public Sector Undertaking, you
+                      behalf of an enterprise, industrial contractor, or Public Sector Undertaking, you
                       represent that you have authority to bind that entity.
                     </p>
                   </div>
@@ -223,11 +224,11 @@ export function LegalPage({ kind }: LegalPageProps) {
                       2. Informational Nature of Technical Content
                     </h2>
                     <p className="mt-2">
-                      All vertical descriptions, facility blueprints, interactive configurator
-                      outputs, regulatory standard references (including OISD, ISO 45001, DGFASLI,
-                      PESO, and NFPA frameworks), and OEM product outlines on this Site are provided
-                      for corporate informational purposes only. They do not constitute a binding
-                      engineering specification, statutory certification, or commercial offer.
+                      All programme descriptions, engagement architecture diagrams, regulatory
+                      standard references (including OISD, ISO 45001, DGFASLI, PESO, and NFPA
+                      frameworks), and safety technology outlines on this Site are provided for
+                      corporate informational purposes only. They do not constitute a binding
+                      technical specification, statutory certification, or commercial offer.
                     </p>
                   </div>
 
@@ -236,8 +237,9 @@ export function LegalPage({ kind }: LegalPageProps) {
                       3. Commercial Engagements &amp; Deliverables
                     </h2>
                     <p className="mt-2">
-                      Every consulting assignment, safety audit, EPC coordination mandate, software
-                      deployment, and industrial hardware supply by {COMPANY.name} is governed
+                      Every safety training programme, safety culture engagement, HSE audit,
+                      technical advisory, software deployment, and safety equipment supply by{' '}
+                      {COMPANY.name} is governed
                       exclusively by executed master services agreements, purchase orders, or
                       statements of work agreed in writing between the contracting parties.
                     </p>

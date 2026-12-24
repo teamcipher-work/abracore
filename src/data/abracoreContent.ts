@@ -73,28 +73,28 @@ export const COMPANY = {
 };
 
 export const HERO_CONTENT = {
-  headline: 'Integrated Safety, Engineering & Industrial Solutions',
-  headlinePrefix: 'Integrated Safety,',
-  headlineHighlight: 'Engineering & Industrial Solutions',
-  headlineLines: ['Integrated Safety,', 'Engineering &', 'Industrial Solutions'],
+  headline: 'Safety Training, Safety Culture & HSE Leadership Solutions',
+  headlinePrefix: 'Safety Training,',
+  headlineHighlight: 'Safety Culture & HSE Leadership Solutions',
+  headlineLines: ['Safety Training,', 'Safety Culture &', 'HSE Leadership Solutions'],
   description:
-    'ABRACORE GLOBAL PRIVATE LIMITED is an emerging Indian industrial-solutions company committed to supporting industries through integrated solutions in Health, Safety & Environment (HSE), engineering, industrial technology and project support.',
+    'ABRACORE GLOBAL PRIVATE LIMITED is an Indian safety advisory and capability-building organisation empowering industrial enterprises through customised HSE training, behaviour-based safety culture transformation, executive safety leadership workshops, and independent safety audits.',
   subDescription:
-    'We aim to bridge the gap between industrial challenges and innovative solutions by combining technical expertise, technology partnerships and a strong understanding of industrial requirements. Our approach focuses on improving operational safety, enhancing efficiency, supporting engineering excellence and delivering sustainable value to our customers.',
+    'Combining nearly four decades of hands-on Oil & Gas leadership with practical behavioural methodologies, we help organisations build competent workforces, strengthen safety governance, and sustain zero-harm operations—supported by digital safety enablers and select technical advisory.',
   video: asset('videos/hero-refinery-loop.mp4'),
-  image: asset('images/showcase/refinery-golden-hour.webp'),
-  imageAlt: 'Illuminated integrated petroleum refinery skyline at golden hour',
+  image: asset('images/leadership-gallery/12-hpcl-behavioral-safety-keynote.webp'),
+  imageAlt: 'Mr. Ranjan Srivastava leading an executive workshop on Behavioral Safety at POL Installations',
   commandMetrics: [
-    { value: 4, suffix: '', label: 'Integrated Business Verticals' },
+    { value: 4, suffix: '', label: 'Safety-First Engagement Pillars' },
     { value: 13, suffix: '', label: 'Key HSE & Leadership Training Areas' },
     { value: 11, suffix: '', label: 'Safety Audit & HSE Assurance Services' },
     { value: 9, suffix: '', label: 'Target Industrial & PSU Sectors' },
   ],
   commitments: [
-    'Safety-driven solutions',
-    'Engineering excellence',
-    'Technology-led innovation',
-    'Reliable partnerships',
+    'Safety culture transformation',
+    'Competency & training excellence',
+    'Visible safety leadership',
+    'Independent HSE assurance',
     'Customer-focused execution',
   ],
 };
@@ -115,7 +115,7 @@ export const ABOUT_CONTENT = {
   ],
   pillars: ['Safety.', 'Innovation.', 'Excellence.'],
   paragraphs: [
-    'ABRACORE GLOBAL is a professional consultancy and solutions organisation focused on advancing industrial safety, operational excellence, risk management and engineering solutions.',
+    'ABRACORE GLOBAL is a professional consultancy and capability-building organisation focused on advancing industrial safety, workforce competency, proactive safety culture and operational excellence.',
     'A key strength of ABRACORE GLOBAL lies in combining nearly four decades of hands-on petroleum leadership with contemporary approaches to safety management. We believe safety excellence goes beyond compliance with standards and procedures—it requires visible leadership commitment, competent people, proactive risk management and a deeply embedded safety culture.',
     'We partner with organisations across Oil & Gas, Petroleum, Energy, Infrastructure, Manufacturing and allied industrial sectors to identify risks, strengthen systems, develop capabilities and achieve measurable improvements in safety performance.',
   ],
@@ -172,115 +172,159 @@ export const PHILOSOPHY_BANNER = {
 
 export const BUSINESS_VERTICALS: BusinessVertical[] = [
   {
-    id: 'vertical-hse',
+    id: 'vertical-training',
     index: '01',
     letter: 'A',
-    shortLabel: 'HSE & Safety Consulting',
-    title: 'HSE & Safety Consulting',
-    tagline: 'Strengthening Safety Management Systems, Culture & Operational Excellence.',
-    standardFocus: 'Safety Audits • Culture Programmes • Process Safety • Compliance',
+    shortLabel: 'Safety Training & Capacity',
+    title: 'Safety Training & Capacity Building',
+    tagline: 'Developing Competent People. Strengthening Safety Leadership. Creating Safer Workplaces.',
+    standardFocus: '13 Practical Modules • Boardroom to Frontline',
     summary:
-      'We aim to support industries in strengthening their safety management systems, improving safety culture and achieving operational excellence.',
+      'Customised HSE training and capacity-building programmes—including Executive HSE Leadership Workshops, Internal Safety Auditor Training, Behaviour-Based Safety, PTW & JSA, Process Safety Management, Fire & Emergency, Contractor Safety, and Road Safety.',
+    approachNote:
+      'Interactive learning built around practical case studies, group exercises, and real-life industrial experience for board members, senior management, executives, supervisors, contractors, and frontline personnel.',
     services: [
-      'Industrial safety audits and assessments',
-      'Safety culture improvement programmes',
-      'Process safety management support',
-      'Fire and industrial safety systems',
-      'HSE training and capacity building',
-      'Safety management system development',
-      'Risk assessment and hazard identification',
-      'Compliance and safety performance evaluation',
+      'HSE Leadership and Safety Leadership Development',
+      'Internal Safety Auditor Training & Audit Techniques',
+      'Safety Culture and Behaviour-Based Safety (BBS)',
+      'Permit to Work (PTW) and Job Safety Analysis (JSA)',
+      'Process Safety Management & Risk Assessment',
+      'Fire, Emergency, Contractor & Road Safety',
+      'Incident Investigation and Root Cause Analysis',
+      'Safety Induction and Workforce Awareness',
     ],
-    image: asset('images/leadership-gallery/12-hpcl-behavioral-safety-keynote.webp'),
-    imageAlt: 'Mr. Ranjan Srivastava delivering a keynote on Behavioral Safety at POL Installations',
+    image: asset('images/leadership-gallery/10-oisd-train-the-auditors-dais.webp'),
+    imageAlt: 'OISD Workshop on Train the Auditors for POL Terminals and Depots',
     accentHex: '#10B981',
     accentName: 'emerald',
     gallery: [
       {
+        label: 'OISD Train the Auditors',
+        image: asset('images/leadership-gallery/10-oisd-train-the-auditors-dais.webp'),
+        alt: 'OISD Workshop on Train the Auditors for POL Terminals and Depots featuring Ranjan Srivastava',
+      },
+      {
+        label: 'BPCL Suraksha Hall Session',
+        image: asset('images/leadership-gallery/02-bpcl-suraksha-hall-workshop.webp'),
+        alt: 'Full-capacity safety training workshop inside BPCL Suraksha Hall',
+      },
+      {
         label: 'Behavioral Safety Keynote',
         image: asset('images/leadership-gallery/12-hpcl-behavioral-safety-keynote.webp'),
-        alt: 'Mr. Ranjan Srivastava delivering a keynote on Behavioral Safety at POL Installations',
+        alt: 'Keynote session on Behavioral Safety at POL Installations',
+      },
+    ],
+  },
+  {
+    id: 'vertical-culture',
+    index: '02',
+    letter: 'B',
+    shortLabel: 'Safety Culture & BBS',
+    title: 'Safety Culture Assessment & Transformation',
+    tagline: 'Transforming Safety from a Compliance Requirement into an Organisational Value.',
+    standardFocus: 'Assess • Analyse • Improve • Transform • Monitor',
+    summary:
+      'Structured 5-step safety culture transformation combining safety climate surveys, employee perception studies, leadership commitment assessments, and Behaviour-Based Safety (BBS) programmes.',
+    approachNote:
+      'Our 5-step methodology (Assess → Analyse → Improve → Transform → Monitor) embeds shared safety ownership across leadership, supervisors, and frontline teams.',
+    services: [
+      'Safety Culture Assessment and Maturity Evaluation',
+      'Safety Climate Surveys and Employee Perception Studies',
+      'Leadership Commitment and Safety Ownership Assessment',
+      'Behaviour-Based Safety (BBS) Programmes',
+      'Identification of Organisational and Attitudinal Gaps',
+      'Safety Culture Improvement Roadmaps',
+      'Workforce Engagement and Safety Communication',
+      'Safety Performance Indicators & Periodic Reviews',
+    ],
+    image: asset('images/leadership-gallery/15-iocl-frontline-safety-briefing.webp'),
+    imageAlt: 'Interactive IndianOil safety briefing with frontline personnel in protective coveralls',
+    accentHex: '#F59E0B',
+    accentName: 'amber',
+    gallery: [
+      {
+        label: 'Frontline Safety Briefing',
+        image: asset('images/leadership-gallery/15-iocl-frontline-safety-briefing.webp'),
+        alt: 'Frontline IndianOil operations and safety team during culture briefing',
+      },
+      {
+        label: 'Executive HSE Auditorium',
+        image: asset('images/leadership-gallery/11-behavioral-safety-auditorium.webp'),
+        alt: 'Senior leadership interactive session on Behavioral Safety at POL Installations',
+      },
+      {
+        label: 'On-Site Safety Walk',
+        image: asset('images/leadership-gallery/19-industrial-site-safety-walk.webp'),
+        alt: 'Senior leadership engaging frontline teams during a terminal safety walk',
+      },
+    ],
+  },
+  {
+    id: 'vertical-audits',
+    index: '03',
+    letter: 'C',
+    shortLabel: 'Safety Audits & Assurance',
+    title: 'Safety Audits & HSE Assurance',
+    tagline: 'Independent Assessment. Practical Insights. Measurable Improvement.',
+    standardFocus: 'OISD • ISO 45001 • Installation & Contractor Audits',
+    summary:
+      'Independent HSE Management System audits, Oil & Gas installation reviews, petroleum storage & distribution audits, fire safety, PTW, and contractor safety audits with practical CAPA roadmaps.',
+    approachNote:
+      'Risk-based, objective assessments designed for IndianOil, BPCL, HPCL, GAIL, ONGC, private energy companies, and industrial enterprises.',
+    services: [
+      'Comprehensive HSE Management System Audits',
+      'Safety Audits of Oil & Gas Installations',
+      'Petroleum Storage and Distribution Facility Audits',
+      'Fire, Process Safety & Operational Safety Reviews',
+      'Permit to Work (PTW) & Emergency Readiness Audits',
+      'Contractor Safety Audits & Regulatory Gap Assessments',
+      'Corrective & Preventive Action (CAPA) Monitoring',
+      'Safety Management System (SMS) & HAZOP Support',
+    ],
+    image: asset('images/leadership-gallery/23-iocl-meerut-review-meeting.webp'),
+    imageAlt: 'Executive safety and operational review meeting at IOCL Meerut Terminal',
+    accentHex: '#06B6D4',
+    accentName: 'cyan',
+    gallery: [
+      {
+        label: 'Terminal Assurance Review',
+        image: asset('images/leadership-gallery/23-iocl-meerut-review-meeting.webp'),
+        alt: 'Executive safety and operational review meeting at IOCL Meerut Terminal',
+      },
+      {
+        label: 'Roundtable Audit Assessment',
+        image: asset('images/leadership-gallery/16-plant-audit-roundtable.webp'),
+        alt: 'On-site HSE compliance and leadership audit roundtable',
       },
       {
         label: 'OISD & NSC Stage Address',
         image: asset('images/leadership-gallery/04-oisd-iocl-nsc-stage.webp'),
         alt: 'National Safety Council and OISD leadership stage with IndianOil dignitaries',
       },
-      {
-        label: 'On-Site Safety Walk',
-        image: asset('images/leadership-gallery/19-industrial-site-safety-walk.webp'),
-        alt: 'Senior leadership and hard-hat safety engineers conducting a terminal safety walk',
-      },
-      {
-        label: 'Fire & Emergency Drill',
-        image: asset('images/showcase/fire-emergency-drill.webp'),
-        alt: 'Industrial firefighting crew executing emergency response drill on plant tarmac',
-      },
     ],
   },
   {
-    id: 'vertical-engineering',
-    index: '02',
-    letter: 'B',
-    shortLabel: 'Engineering & EPC Solutions',
-    title: 'Engineering & EPC Solutions',
-    tagline: 'Technical Expertise, Strategic Partnerships & Professional Project Support.',
-    standardFocus: 'Engineering Consultancy • Infrastructure • Procurement • EPC Support',
+    id: 'vertical-enablers',
+    index: '04',
+    letter: 'D',
+    shortLabel: 'Digital & Technical Enablers',
+    title: 'Safety Technology, Digital Enablers & Select Technical Support',
+    tagline: 'Digital Safety Tools & Select Technical Advisory Supporting Sustainable HSE Outcomes.',
+    standardFocus: 'AI/IoT Monitoring • Digital SMS • Fire & Gas Tech',
     summary:
-      'We aim to facilitate engineering and project-related solutions through technical expertise, strategic partnerships and professional project support.',
+      'Complementary digital safety enablers—AI/IoT risk monitoring, digital safety management systems, fire & gas detection representation—alongside select technical and safety-aligned project advisory.',
     services: [
-      'Engineering consultancy and project support',
-      'Industrial infrastructure solutions',
-      'Project management and technical coordination',
-      'Engineering and procurement support',
-      'EPC partnerships and execution support',
-      'Industrial project development',
-    ],
-    image: asset('images/showcase/engineers-blueprint-review.webp'),
-    imageAlt: 'Engineers reviewing industrial project blueprints and EPC execution plans',
-    accentHex: '#F59E0B',
-    accentName: 'amber',
-    gallery: [
-      {
-        label: 'Engineering Blueprint Review',
-        image: asset('images/showcase/engineers-blueprint-review.webp'),
-        alt: 'Engineers reviewing industrial facility blueprints and project scope',
-      },
-      {
-        label: 'Permit-to-Work Briefing',
-        image: asset('images/showcase/permit-to-work-briefing.webp'),
-        alt: 'Engineers reviewing Permit-to-Work and hazard isolation checklist beside process piping',
-      },
-      {
-        label: 'Contractor Safety Induction',
-        image: asset('images/showcase/contractor-safety-induction.webp'),
-        alt: 'Site safety induction briefing for industrial contractors before plant entry',
-      },
-    ],
-  },
-  {
-    id: 'vertical-technology',
-    index: '03',
-    letter: 'C',
-    shortLabel: 'Safety Tech & Digitalisation',
-    title: 'Safety Technology & Digitalisation',
-    tagline: 'Enabling Safer and Smarter Industrial Operations Through Technology.',
-    standardFocus: 'AI Monitoring • IoT Safety • Drone Inspections • Digital SMS',
-    summary:
-      'We recognise technology as a key enabler of safer and smarter industrial operations across complex facilities and high-risk environments.',
-    services: [
-      'AI-enabled safety monitoring',
-      'IoT-based industrial safety solutions',
-      'Smart surveillance and monitoring systems',
-      'Drone-based industrial inspection solutions',
-      'Digital safety management systems',
-      'Real-time risk monitoring technologies',
-      'Advanced industrial safety solutions',
+      'AI-enabled & IoT-based safety monitoring',
+      'Digital safety management systems (SMS)',
+      'Real-time risk monitoring & drone inspection enablers',
+      'Fire & gas detection technology representation',
+      'Industrial safety equipment sourcing',
+      'Select technical & safety-aligned project advisory',
     ],
     image: asset('images/showcase/control-room-assurance.webp'),
-    imageAlt: 'Control room engineers monitoring integrated digital safety and telemetry displays',
-    accentHex: '#06B6D4',
-    accentName: 'cyan',
+    imageAlt: 'Control room specialists monitoring integrated digital safety and telemetry displays',
+    accentHex: '#3B82F6',
+    accentName: 'indigo',
     gallery: [
       {
         label: 'Control Room Assurance',
@@ -293,49 +337,9 @@ export const BUSINESS_VERTICALS: BusinessVertical[] = [
         alt: 'AI-enabled PPE compliance and hazard monitoring across plant operations',
       },
       {
-        label: 'Night-Shift Safety Patrol',
-        image: asset('images/showcase/night-shift-safety-walkway.webp'),
-        alt: 'Night-shift safety assurance walkthrough across illuminated process unit',
-      },
-    ],
-  },
-  {
-    id: 'vertical-products',
-    index: '04',
-    letter: 'D',
-    shortLabel: 'Industrial Products & Tech',
-    title: 'Industrial Products & Technology Representation',
-    tagline: 'Connecting Industries with Specialised Domestic & International Manufacturers.',
-    standardFocus: 'Safety Equipment • Fire & Gas Detection • Technical Representation',
-    summary:
-      'We aim to connect industries with innovative products and specialised technologies from reputed domestic and international manufacturers.',
-    services: [
-      'Industrial safety equipment',
-      'Fire detection and protection technologies',
-      'Gas detection and monitoring systems',
-      'Specialised industrial products',
-      'Global technology partnerships',
-      'Product sourcing and technical representation',
-    ],
-    image: asset('images/showcase/gas-detector-beacon-closeup.webp'),
-    imageAlt: 'Fixed industrial gas detection and protection hardware with warning beacon',
-    accentHex: '#3B82F6',
-    accentName: 'indigo',
-    gallery: [
-      {
-        label: 'Hazardous Gas Detection',
+        label: 'Gas Detection Monitoring',
         image: asset('images/showcase/gas-detector-beacon-closeup.webp'),
         alt: 'Fixed industrial gas transmitter paired with visual warning beacon',
-      },
-      {
-        label: 'Fixed Gas Monitor',
-        image: asset('images/showcase/fixed-gas-monitor-mounted.webp'),
-        alt: 'Mounted industrial gas monitoring unit in process area',
-      },
-      {
-        label: 'Sensor Calibration Lab',
-        image: asset('images/showcase/sensor-calibration-lab.webp'),
-        alt: 'Precision calibration of industrial gas and process safety instrumentation',
       },
     ],
   },
@@ -602,64 +606,64 @@ export const INDUSTRIES: IndustrySector[] = [
 ];
 
 export const APPROACH_INTRO =
-  'At ABRACORE GLOBAL, we believe that every industrial challenge requires a practical, reliable and technology-oriented solution. Our approach is based on five key pillars:';
+  'At ABRACORE GLOBAL, we believe that every safety and operational challenge requires a practical, people-centric and outcome-driven safety engagement. Our approach is based on five key pillars:';
 
 export const APPROACH_STEPS: ApproachStep[] = [
   {
     step: '01',
     title: 'Understand',
     description:
-      'Identify customer requirements and operational challenges.',
+      'Identify customer requirements, workforce context and operational challenges.',
     deliverable: 'Operational Challenge & Requirement Brief',
   },
   {
     step: '02',
     title: 'Assess',
     description:
-      'Evaluate technical, safety and operational requirements.',
-    deliverable: 'Technical, Safety & Operational Evaluation',
+      'Evaluate safety culture, leadership practices, systems and operational requirements.',
+    deliverable: 'Safety Culture, System & Operational Evaluation',
   },
   {
     step: '03',
-    title: 'Innovate',
+    title: 'Design & Customise',
     description:
-      'Identify suitable technologies and engineering solutions.',
-    deliverable: 'Technology & Engineering Solution Design',
+      'Design customised training modules, behavioural interventions and practical safety frameworks.',
+    deliverable: 'Customised Training & Safety Programme Design',
   },
   {
     step: '04',
     title: 'Collaborate',
     description:
-      'Work with qualified technology partners, specialists and implementation agencies.',
-    deliverable: 'Partner & Specialist Alignment',
+      'Work with leadership teams, qualified safety specialists and technology partners.',
+    deliverable: 'Leadership & Specialist Alignment',
   },
   {
     step: '05',
     title: 'Deliver',
     description:
-      'Focus on quality, reliability, accountability and customer satisfaction.',
+      'Focus on measurable capability building, accountability and lasting safety culture.',
     deliverable: 'Reliable Execution & Client Satisfaction',
   },
 ];
 
 export const PARTNERSHIPS_CONTENT = {
-  heading: 'Connecting Global Technologies with Indian Industries',
+  heading: 'Connecting Global Safety Innovations with Indian Industries',
   backdropImage: asset('images/showcase/corporate-boardroom-skyline.webp'),
   backdropAlt: 'International executive team collaborating in glass boardroom',
   spotlightImage: asset('images/leadership-gallery/13-ihfc-international-panel.webp'),
   spotlightAlt: 'Mr. Ranjan Srivastava on an international energy panel at the Hydrogen & Fuel Cell Conference',
   paragraphs: [
-    'We recognise that the future of industrial development will be shaped by innovation, digitalisation and advanced technologies. ABRACORE GLOBAL aims to establish strategic associations with international technology companies, specialised solution providers and engineering organisations.',
-    'Our objective is to facilitate the introduction and deployment of globally relevant technologies in the Indian industrial sector. We seek to build partnerships based on technical excellence, mutual trust and long-term business opportunities.',
+    'We recognise that the future of industrial safety will be shaped by strong human leadership supported by innovation, digitalisation and advanced monitoring technologies. ABRACORE GLOBAL aims to establish strategic associations with international safety technology companies, specialised solution providers, and HSE & behavioural safety institutions.',
+    'Our objective is to facilitate the introduction and deployment of globally relevant safety frameworks and technologies in the Indian industrial sector. We seek to build partnerships based on technical credibility, mutual trust and long-term impact.',
   ],
   corridors: [
     {
       id: 'intl-tech',
       region: 'International Technology Companies',
       hubCity: 'Global Innovation',
-      focus: 'Globally Relevant Industrial Technologies',
+      focus: 'Globally Relevant Safety Technologies',
       transferDetail:
-        'Establishing strategic associations with international technology companies to introduce globally relevant safety and industrial technologies to India.',
+        'Establishing strategic associations with international technology companies to introduce globally relevant safety and risk-monitoring technologies to India.',
       coords: { x: 486, y: 122 },
     },
     {
@@ -672,12 +676,12 @@ export const PARTNERSHIPS_CONTENT = {
       coords: { x: 212, y: 168 },
     },
     {
-      id: 'engineering-orgs',
-      region: 'Engineering Organisations',
-      hubCity: 'Technical Excellence',
-      focus: 'Engineering & EPC Collaboration',
+      id: 'safety-specialists',
+      region: 'Safety Training & Culture Specialists',
+      hubCity: 'HSE & Behavioural Alliances',
+      focus: 'Capability & Leadership Excellence',
       transferDetail:
-        'Partnering with qualified engineering organisations and industry specialists to deliver practical, reliable project support and technical execution.',
+        'Partnering with qualified HSE institutions and behavioural safety specialists to deliver high-impact leadership workshops, auditor development, and culture programmes.',
       coords: { x: 778, y: 162 },
     },
     {
@@ -686,7 +690,7 @@ export const PARTNERSHIPS_CONTENT = {
       hubCity: 'Domestic Industry',
       focus: 'Mutual Trust & Long-Term Value',
       transferDetail:
-        'Facilitating the deployment of proven global technologies across India’s Oil & Gas, Energy, Manufacturing, Infrastructure, and PSU sectors.',
+        'Facilitating the deployment of proven global safety practices and technologies across India’s Oil & Gas, Energy, Manufacturing, Infrastructure, and PSU sectors.',
       coords: { x: 562, y: 196 },
     },
   ] as PartnershipCorridor[],
@@ -694,24 +698,24 @@ export const PARTNERSHIPS_CONTENT = {
 
 export const DIFFERENTIATORS: Differentiator[] = [
   {
-    title: 'Integrated Solutions',
+    title: 'Holistic Safety Engagements',
     description:
-      'A comprehensive approach to safety, engineering and industrial requirements.',
+      'A comprehensive approach uniting safety training, culture transformation, leadership coaching, and HSE assurance.',
   },
   {
-    title: 'Technology Orientation',
+    title: 'Digital & Behavioural Orientation',
     description:
-      'Focus on innovative and emerging industrial technologies.',
+      'Combining human-factor safety interventions with emerging digital safety enablers.',
   },
   {
     title: 'Industry Understanding',
     description:
-      'Solutions designed around the practical needs of industrial operations.',
+      'Programmes designed around the real-world operational realities of Oil & Gas, Energy, and heavy industry.',
   },
   {
     title: 'Strategic Partnerships',
     description:
-      'Collaboration with specialised domestic and international technology providers.',
+      'Collaboration with specialised domestic and international safety and technology providers.',
   },
   {
     title: 'Professional Governance',
@@ -729,23 +733,22 @@ export const VISION_MISSION = {
   vision: {
     label: 'Our Vision',
     statement:
-      'To emerge as a trusted and recognised provider of integrated industrial safety, engineering and technology solutions, contributing to safer, smarter and sustainable industrial growth.',
+      'To emerge as a trusted and recognised partner for safety leadership, safety culture transformation, HSE assurance and technology-enabled industrial safety growth.',
   },
   mission: {
     label: 'Our Mission',
     statement:
-      'To deliver value-driven industrial solutions through technical excellence, innovation, strategic partnerships and a steadfast commitment to safety, quality and customer satisfaction.',
+      'To deliver value-driven safety training, culture transformation and HSE assurance through practical expertise, strategic partnerships and a steadfast commitment to safety, quality and customer satisfaction.',
   },
 };
 
 export const INQUIRY_TYPES = [
-  'HSE & Safety Consulting',
-  'Training & Capacity Building',
-  'Safety Culture Transformation',
+  'Safety Training & Capacity Building',
+  'Safety Culture Assessment & Transformation (BBS)',
+  'Executive Safety Leadership Workshops',
   'Safety Audits & HSE Assurance',
-  'Engineering & EPC',
-  'Safety Tech / Digitalisation',
-  'General Enquiry',
+  'Safety Technology & Digital Enablers',
+  'Select Technical Advisory & Other Enquiries',
 ] as const;
 
 export type InquiryType = (typeof INQUIRY_TYPES)[number];
@@ -1035,7 +1038,7 @@ export const LEADERSHIP_GALLERY: LeadershipGalleryItem[] = [
     orgBadge: 'IOCL Terminal',
     location: 'Administrative Office',
     caption:
-      'Standing together with terminal operations, engineering, and frontline emergency response teams in full PPE.',
+      'Standing together with terminal operations, safety, and frontline emergency response teams in full PPE.',
     objectPosition: 'center 30%',
   },
   {
