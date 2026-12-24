@@ -25,8 +25,8 @@ export function AboutPage() {
         canonicalPath="/about"
         activeNav="/about"
         eyebrow="About Abracore Global"
-        heading="Vision, Mission & Disciplined Industrial Execution"
-        subtitle="Building Safer Industries. Enabling Smarter Operations. Delivering Sustainable Solutions across India's heavy industry and PSU ecosystem."
+        heading="Vision, Mission & Safety Culture Leadership"
+        subtitle="Advancing Safety. Strengthening Competence. Empowering Safety Culture across India's heavy industry and PSU ecosystem."
       >
         <AboutSection />
         <LeadershipSection />

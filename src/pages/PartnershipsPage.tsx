@@ -21,8 +21,8 @@ export function PartnershipsPage() {
         canonicalPath="/partnerships"
         activeNav="/partnerships"
         eyebrow="Global Partnerships"
-        heading="Connecting Global Industrial Technologies with India"
-        subtitle="Strategic technical representation and deployment alliances across Europe/DACH, North America, East Asia, and the Middle East."
+        heading="Global Safety Training, Culture & Technology Alliances"
+        subtitle="Strategic safety capability, behavioural culture, and monitoring technology alliances across Europe/DACH, North America, East Asia, and the Middle East."
       >
         <PartnershipsSection />
       </SubpageLayout>
