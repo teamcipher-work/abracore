@@ -237,15 +237,9 @@ export function buildBroadcastEmail(params: {
   const contact = getContactDirectory();
   const cleanName = params.recipientName?.trim();
   const rawBody = params.body.trim();
-  const personalizedBody = cleanName
+  const finalBody = cleanName
     ? rawBody.replace(/\{\{\s*name\s*\}\}/gi, cleanName)
     : rawBody.replace(/\{\{\s*name\s*\}\}/gi, 'Sir/Madam');
-
-  const alreadyHasGreeting = /^(dear|hi|hello|greetings)\b/i.test(personalizedBody);
-  const greetingLine = cleanName ? `Dear ${cleanName},` : 'Dear Sir/Madam,';
-  const finalBody = alreadyHasGreeting
-    ? personalizedBody
-    : `${greetingLine}\n\n${personalizedBody}`;
 
   const safeBodyHtml = escapeHtml(finalBody).replace(/\r?\n/g, '<br />');
   const safeSubject = escapeHtml(params.subject);

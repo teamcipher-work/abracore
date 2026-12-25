@@ -70,7 +70,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
   const [broadcastRecipients, setBroadcastRecipients] = useState<BroadcastRecipient[]>([]);
   const [manualEmailsInput, setManualEmailsInput] = useState('');
   const [broadcastSubject, setBroadcastSubject] = useState('');
-  const [broadcastBody, setBroadcastBody] = useState('');
+  const [broadcastBody, setBroadcastBody] = useState('Dear {{name}},\n\n');
   const [sendingBroadcast, setSendingBroadcast] = useState(false);
   const [broadcastQuota, setBroadcastQuota] = useState<BroadcastQuotaResponse | null>(null);
   const [loadingBroadcastQuota, setLoadingBroadcastQuota] = useState(false);
