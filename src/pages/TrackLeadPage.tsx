@@ -201,7 +201,7 @@ export function TrackLeadPage() {
                               {reached && <CheckCircle2 className="h-3.5 w-3.5 text-[#F5C451]" />}
                             </div>
                             <div className="mt-1 font-semibold">
-                              {LEAD_STATUS_META[stage].label}
+                              {stage === 'new' ? 'Enquiry Received' : LEAD_STATUS_META[stage].label}
                             </div>
                           </div>
                         );

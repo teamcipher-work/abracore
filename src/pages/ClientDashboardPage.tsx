@@ -36,7 +36,18 @@ interface ClientLeadItem {
   }>;
 }
 
-const PROGRESS_STAGES: LeadStatus[] = ['new', 'contacted'];
+const PROGRESS_STEPS: Array<{ key: string; label: string; isReached: (status: LeadStatus) => boolean }> = [
+  {
+    key: 'received',
+    label: 'Enquiry Received',
+    isReached: (status) => status !== 'archived' && status !== 'lost',
+  },
+  {
+    key: 'replied',
+    label: 'Team Replied',
+    isReached: (status) => ['contacted', 'qualified', 'proposal_sent', 'won'].includes(status),
+  },
+];
 
 export function ClientDashboardPage() {
   const navigate = useNavigate();
@@ -113,11 +124,9 @@ export function ClientDashboardPage() {
     navigate('/', { replace: true });
   };
 
-  const inReviewCount = leads.filter((l) =>
-    ['new', 'contacted', 'qualified'].includes(l.status),
-  ).length;
+  const inReviewCount = leads.filter((l) => l.status === 'new').length;
   const activeProposalCount = leads.filter((l) =>
-    ['proposal_sent', 'won'].includes(l.status),
+    ['contacted', 'qualified', 'proposal_sent', 'won'].includes(l.status),
   ).length;
 
   return (
@@ -147,13 +156,13 @@ export function ClientDashboardPage() {
                   </div>
                 </div>
                 <div className="rounded-sm border border-[#E5E2DC] bg-white p-4">
-                  <div className="text-xs font-semibold text-[#3A3F4B]">In Review</div>
+                  <div className="text-xs font-semibold text-[#3A3F4B]">Awaiting Reply</div>
                   <div className="mt-1 font-display text-2xl font-bold text-[#0F233C]">
                     {inReviewCount}
                   </div>
                 </div>
                 <div className="rounded-sm border border-[#E5E2DC] bg-white p-4">
-                  <div className="text-xs font-semibold text-[#3A3F4B]">Proposals &amp; Active</div>
+                  <div className="text-xs font-semibold text-[#3A3F4B]">Replied</div>
                   <div className="mt-1 font-display text-2xl font-bold text-emerald-800">
                     {activeProposalCount}
                   </div>
@@ -224,7 +233,8 @@ export function ClientDashboardPage() {
               <div className="space-y-4">
                 {leads.map((lead) => {
                   const statusMeta = LEAD_STATUS_META[lead.status] || LEAD_STATUS_META.new;
-                  const stageIndex = PROGRESS_STAGES.indexOf(lead.status);
+                  const showStepper = lead.status !== 'archived' && lead.status !== 'lost';
+                  const hasMessage = Boolean(lead.message && lead.message.trim() && lead.message.trim() !== '—');
                   return (
                     <article
                       key={lead.id}
@@ -256,13 +266,13 @@ export function ClientDashboardPage() {
                         </span>
                       </div>
 
-                      {stageIndex >= 0 && (
-                        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
-                          {PROGRESS_STAGES.map((stage, idx) => {
-                            const reached = idx <= stageIndex;
+                      {showStepper && (
+                        <div className="mt-4 grid grid-cols-2 gap-2 sm:max-w-md">
+                          {PROGRESS_STEPS.map((step, idx) => {
+                            const reached = step.isReached(lead.status);
                             return (
                               <div
-                                key={stage}
+                                key={step.key}
                                 className={`rounded-sm border px-3 py-2 text-xs ${
                                   reached
                                     ? 'border-[#0F233C] bg-[#0F233C] text-[#FAF8F5]'
@@ -275,18 +285,18 @@ export function ClientDashboardPage() {
                                   </span>
                                   {reached && <CheckCircle2 className="h-3.5 w-3.5 text-[#F5C451]" />}
                                 </div>
-                                <div className="mt-0.5 font-semibold">
-                                  {LEAD_STATUS_META[stage].label}
-                                </div>
+                                <div className="mt-0.5 font-semibold">{step.label}</div>
                               </div>
                             );
                           })}
                         </div>
                       )}
 
-                      <p className="prose-measure mt-4 whitespace-pre-wrap rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] p-3.5 text-sm leading-relaxed text-[#3A3F4B]">
-                        {lead.message}
-                      </p>
+                      {hasMessage && (
+                        <p className="prose-measure mt-4 whitespace-pre-wrap rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] p-3.5 text-sm leading-relaxed text-[#3A3F4B]">
+                          {lead.message}
+                        </p>
+                      )}
 
                       {lead.communications.length > 0 && (
                         <div className="mt-4 space-y-1.5 border-t border-[#E5E2DC] pt-3">
