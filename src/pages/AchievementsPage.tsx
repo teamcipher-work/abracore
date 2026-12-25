@@ -4,8 +4,6 @@ import {
   Building2,
   Calendar,
   CheckCircle2,
-  Download,
-  ExternalLink,
   FileBadge2,
   FileText,
   MapPin,
@@ -241,30 +239,11 @@ export function AchievementsPage() {
                     <button
                       type="button"
                       onClick={() => setPreviewDoc(doc)}
-                      className="btn-gold-sheen inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-sm px-4 py-2.5 text-xs font-semibold text-[#0F233C] sm:flex-initial"
+                      className="btn-gold-sheen inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-sm px-5 py-2.5 text-xs font-semibold text-[#0F233C] sm:w-auto"
                     >
                       <FileText className="h-4 w-4" aria-hidden="true" />
                       <span>View Certificate</span>
                     </button>
-
-                    <a
-                      href={doc.pdfUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#0F233C] transition-colors hover:border-[#0F233C]"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5 text-[#C89D3C]" aria-hidden="true" />
-                      <span>Open PDF</span>
-                    </a>
-
-                    <a
-                      href={doc.pdfUrl}
-                      download={doc.downloadName}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm border border-[#E5E2DC] bg-[#FAF8F5] px-3.5 py-2.5 text-xs font-semibold text-[#0F233C] transition-colors hover:border-[#C89D3C]"
-                    >
-                      <Download className="h-3.5 w-3.5 text-[#C89D3C]" aria-hidden="true" />
-                      <span>Download</span>
-                    </a>
                   </div>
                 </article>
               ))}
@@ -348,14 +327,6 @@ export function AchievementsPage() {
                 <p className="truncate text-[11px] text-[#D1D9E6]">{previewDoc.issuer}</p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                <a
-                  href={previewDoc.pdfUrl}
-                  download={previewDoc.downloadName}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm border border-white/20 bg-[#173152] px-3 py-1.5 text-xs font-semibold text-[#FAF8F5] hover:border-[#C89D3C]"
-                >
-                  <Download className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden="true" />
-                  <span className="hidden sm:inline">Download</span>
-                </a>
                 <button
                   type="button"
                   onClick={() => setPreviewDoc(null)}
@@ -367,9 +338,12 @@ export function AchievementsPage() {
               </div>
             </div>
 
-            <div className="relative flex-1 bg-[#F3EFE8]">
+            <div
+              onContextMenu={(e) => e.preventDefault()}
+              className="relative flex-1 bg-[#F3EFE8]"
+            >
               <iframe
-                src={previewDoc.pdfUrl}
+                src={`${previewDoc.pdfUrl}#toolbar=0&navpanes=0&scrollbar=0`}
                 title={previewDoc.title}
                 className="h-full w-full border-0"
               />
