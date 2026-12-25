@@ -1,7 +1,10 @@
 import { parseJsonBody, type ApiRequest, type ApiResponse } from '../../lib/http.js';
 import { z } from 'zod';
 import { requireAdmin, writeAuditLog } from '../../lib/auth/verifyAdmin.js';
-import { sendBroadcastEmails } from '../../lib/email/mailer.js';
+import {
+  sendAdminResponseSharedNotification,
+  sendBroadcastEmails,
+} from '../../lib/email/mailer.js';
 import { getSupabaseAdmin } from '../../lib/supabase/admin.js';
 
 const HOSTINGER_DAILY_LIMIT = 100;
@@ -128,6 +131,19 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
           .update({ status: 'contacted' })
           .in('email', sentEmails)
           .eq('status', 'new');
+
+        await sendAdminResponseSharedNotification({
+          actorEmail: admin.email,
+          subject: parsed.data.subject,
+          bodyPreview: parsed.data.body,
+          kind: 'broadcast_update',
+          recipients: dispatch.results.map((r) => ({
+            email: r.email,
+            name: r.name,
+            status: r.status,
+            errorMessage: r.errorMessage,
+          })),
+        });
       }
 
       await writeAuditLog({

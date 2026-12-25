@@ -1,7 +1,10 @@
 import { parseJsonBody, type ApiRequest, type ApiResponse } from '../../../../lib/http.js';
 import { z } from 'zod';
 import { requireAdmin, writeAuditLog } from '../../../../lib/auth/verifyAdmin.js';
-import { sendAndLogLeadEmails } from '../../../../lib/email/mailer.js';
+import {
+  sendAdminResponseSharedNotification,
+  sendAndLogLeadEmails,
+} from '../../../../lib/email/mailer.js';
 import { isValidUuid, parseSingleParam } from '../../../../lib/leads/helpers.js';
 import { getSupabaseAdmin } from '../../../../lib/supabase/admin.js';
 import type { LeadRecord } from '../../../../lib/types.js';
@@ -50,6 +53,22 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
 
     const [result] = await sendAndLogLeadEmails(lead, [parsed.data.emailType]);
+
+    if (parsed.data.emailType === 'client_auto_reply' && result?.status === 'sent') {
+      await sendAdminResponseSharedNotification({
+        actorEmail: admin.email,
+        subject: `Customer confirmation / response shared with ${lead.full_name}`,
+        referenceCode: lead.reference_code,
+        kind: 'client_auto_reply_resent',
+        recipients: [
+          {
+            email: lead.email,
+            name: lead.full_name,
+            status: 'sent',
+          },
+        ],
+      });
+    }
 
     await writeAuditLog({
       req,

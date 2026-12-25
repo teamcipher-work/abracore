@@ -395,6 +395,126 @@ export async function sendBroadcastEmails(params: {
 }
 
 /**
+ * Notifies configured admin email addresses whenever a response or update
+ * email is shared with one or more leads/recipients.
+ */
+export async function sendAdminResponseSharedNotification(params: {
+  actorEmail: string;
+  subject: string;
+  bodyPreview?: string;
+  referenceCode?: string;
+  kind: 'broadcast_update' | 'client_auto_reply_resent';
+  recipients: Array<{
+    email: string;
+    name?: string;
+    status: 'sent' | 'failed';
+    errorMessage?: string | null;
+  }>;
+}): Promise<void> {
+  const adminRecipients = getAdminNotificationRecipients();
+  if (adminRecipients.length === 0) return;
+
+  const sentRecipients = params.recipients.filter((r) => r.status === 'sent');
+  if (sentRecipients.length === 0) return;
+
+  const actionLabel =
+    params.kind === 'client_auto_reply_resent'
+      ? 'Lead Confirmation / Response Re-sent'
+      : 'Lead Update / Response Shared';
+
+  const safeActor = escapeHtml(params.actorEmail);
+  const safeSubject = escapeHtml(params.subject);
+  const safeRef = params.referenceCode ? escapeHtml(params.referenceCode) : null;
+  const trimmedBody = params.bodyPreview?.trim() || '';
+  const previewText =
+    trimmedBody.length > 400 ? `${trimmedBody.slice(0, 400)}...` : trimmedBody;
+  const safePreview = previewText ? escapeHtml(previewText).replace(/\n/g, '<br />') : '';
+
+  const recipientRowsHtml = sentRecipients
+    .map((r) => {
+      const label = r.name ? `${escapeHtml(r.name)} (${escapeHtml(r.email)})` : escapeHtml(r.email);
+      return `<li style="margin:4px 0;">${label}</li>`;
+    })
+    .join('');
+
+  const recipientLinesText = sentRecipients
+    .map((r) => (r.name ? `- ${r.name} (${r.email})` : `- ${r.email}`))
+    .join('\n');
+
+  const emailSubject = safeRef
+    ? `[Abracore Admin] Response shared for ${params.referenceCode} — ${params.subject}`
+    : `[Abracore Admin] Response shared (${sentRecipients.length} recipient${sentRecipients.length === 1 ? '' : 's'}) — ${params.subject}`;
+
+  const html = `<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:0;background-color:#FAF8F5;font-family:'IBM Plex Sans',Arial,sans-serif;color:#181A1F;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#FAF8F5;padding:28px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="580" cellspacing="0" cellpadding="0" style="max-width:580px;width:100%;background-color:#FFFFFF;border:1px solid #E5E2DC;border-radius:4px;overflow:hidden;">
+            <tr>
+              <td style="background-color:#0F233C;padding:18px 24px;border-bottom:3px solid #C89D3C;">
+                <div style="font-size:15px;font-weight:700;letter-spacing:0.04em;color:#FAF8F5;">ABRACORE ADMIN NOTIFICATION</div>
+                <div style="font-size:11px;color:#D1D9E6;margin-top:2px;">${escapeHtml(actionLabel)}</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:24px;">
+                <p style="margin:0 0 14px 0;font-size:14px;line-height:1.5;color:#181A1F;">
+                  A response email has been shared with the following ${sentRecipients.length === 1 ? 'recipient' : `${sentRecipients.length} recipients`}.
+                </p>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="6" style="background-color:#FAF8F5;border:1px solid #E5E2DC;border-radius:4px;font-size:13px;margin-bottom:16px;">
+                  <tr>
+                    <td style="font-weight:600;color:#0F233C;width:140px;">Sent By:</td>
+                    <td style="color:#181A1F;">${safeActor}</td>
+                  </tr>
+                  ${safeRef ? `<tr><td style="font-weight:600;color:#0F233C;">Enquiry Ref:</td><td style="color:#181A1F;font-family:monospace;">${safeRef}</td></tr>` : ''}
+                  <tr>
+                    <td style="font-weight:600;color:#0F233C;">Email Subject:</td>
+                    <td style="color:#181A1F;">${safeSubject}</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600;color:#0F233C;">Timestamp:</td>
+                    <td style="color:#3A3F4B;">${escapeHtml(new Date().toISOString())}</td>
+                  </tr>
+                </table>
+                <div style="font-size:12px;font-weight:700;color:#0F233C;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">
+                  Recipients Shared With
+                </div>
+                <ul style="margin:0 0 16px 18px;padding:0;font-size:13px;color:#181A1F;">
+                  ${recipientRowsHtml}
+                </ul>
+                ${
+                  safePreview
+                    ? `<div style="font-size:12px;font-weight:700;color:#0F233C;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">Message Summary</div>
+                       <div style="background-color:#FAF8F5;border-left:3px solid #C89D3C;padding:12px 14px;font-size:13px;line-height:1.55;color:#3A3F4B;">${safePreview}</div>`
+                    : ''
+                }
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+
+  const text = `${actionLabel}\n\nSent By: ${params.actorEmail}\n${params.referenceCode ? `Enquiry Ref: ${params.referenceCode}\n` : ''}Subject: ${params.subject}\nTimestamp: ${new Date().toISOString()}\n\nRecipients:\n${recipientLinesText}${previewText ? `\n\nMessage Summary:\n${previewText}` : ''}`;
+
+  try {
+    await dispatchEmail({
+      to: adminRecipients,
+      subject: emailSubject,
+      html,
+      text,
+      senderRole: 'info',
+    });
+  } catch (err) {
+    console.error('[sendAdminResponseSharedNotification] Error:', err);
+  }
+}
+
+/**
  * Sends a branded transactional verification email (Email/Password verification
  * or 15-minute Google Onboarding confirmation link) via noreply@abracoreglobal.com.
  */

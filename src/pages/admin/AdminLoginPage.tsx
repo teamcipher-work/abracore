@@ -119,14 +119,52 @@ export function AdminLoginPage() {
     };
   }, [resetOpen]);
 
-  // Check if user already has a valid HttpOnly session cookie
+  // Check if user already has a valid HttpOnly session cookie or pending Google redirect
   useEffect(() => {
     let active = true;
 
-    resolveGoogleRedirect().catch(() => null);
+    const initAuth = async () => {
+      try {
+        const redirectCred = await resolveGoogleRedirect().catch(() => null);
+        if (active && redirectCred?.user) {
+          const idToken = await redirectCred.user.getIdToken(true);
+          const res = await fetch('/api/auth/google-init', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ idToken }),
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            status?: 'authenticated' | 'verification_required';
+            email?: string;
+            role?: 'admin' | 'user';
+            redirectTo?: string;
+            error?: string;
+          };
+          if (!active) return;
+          if (!res.ok || !data.ok) {
+            await logoutAdmin().catch(() => {});
+            setError(data.error || 'Google sign-in failed.');
+            return;
+          }
+          if (data.status === 'verification_required') {
+            await logoutAdmin().catch(() => {});
+            navigate(
+              `/auth/check-email?mode=google&email=${encodeURIComponent(data.email || redirectCred.user.email || '')}`,
+              { replace: true },
+            );
+            return;
+          }
+          const target =
+            safeReturnTo && (safeReturnTo.startsWith('/admin') ? data.role === 'admin' : true)
+              ? safeReturnTo
+              : data.redirectTo || '/dashboard';
+          navigate(target, { replace: true });
+          return;
+        }
 
-    fetch('/api/auth/session', { credentials: 'include' })
-      .then(async (res) => {
+        const res = await fetch('/api/auth/session', { credentials: 'include' });
         if (!active || !res.ok) return;
         const data = (await res.json().catch(() => ({}))) as {
           authenticated?: boolean;
@@ -142,11 +180,14 @@ export function AdminLoginPage() {
           const fallback = data.role === 'admin' ? '/admin' : '/dashboard';
           navigate(safeReturnTo || fallback, { replace: true });
         }
-      })
-      .catch(() => {})
-      .finally(() => {
+      } catch {
+        // ignore network errors during initial check
+      } finally {
         if (active) setCheckingAuth(false);
-      });
+      }
+    };
+
+    initAuth();
 
     return () => {
       active = false;

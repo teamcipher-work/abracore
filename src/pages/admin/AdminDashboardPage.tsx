@@ -331,6 +331,25 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
     }
   };
 
+  const handleDeleteEmailLogs = async (ids: string[]) => {
+    if (!ids.length) return;
+    try {
+      await adminFetch('/api/admin/email-logs', {
+        method: 'DELETE',
+        body: JSON.stringify({ ids }),
+      });
+      const idSet = new Set(ids);
+      setEmailLogs((prev) => prev.filter((l) => !idSet.has(l.id)));
+      showToast(
+        'success',
+        `Deleted ${ids.length} ${ids.length === 1 ? 'email log' : 'email logs'}.`,
+      );
+      await Promise.all([loadEmailLogs(), loadStats()]);
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'Failed to delete email log(s).');
+    }
+  };
+
   const handleDeleteLeads = async (ids: string[]) => {
     if (!ids.length) return;
     try {
@@ -535,6 +554,7 @@ function AdminConsole({ admin }: { admin: AdminUserProfile }) {
             onPageChange={setEmailPage}
             onOpenLead={handleOpenLead}
             onRetryEmail={handleRetryEmail}
+            onDeleteEmailLogs={handleDeleteEmailLogs}
           />
         )}
       </main>

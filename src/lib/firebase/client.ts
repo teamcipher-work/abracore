@@ -133,6 +133,10 @@ export async function resolveGoogleRedirect() {
 }
 
 export async function logoutAdmin() {
+  await Promise.allSettled([
+    fetch('/api/auth/session', { method: 'DELETE', credentials: 'include' }),
+    fetch('/api/admin/auth/session', { method: 'DELETE', credentials: 'include' }),
+  ]);
   if (!isFirebaseClientConfigured()) return;
   const auth = getFirebaseAuth();
   await signOut(auth);

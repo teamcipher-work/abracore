@@ -1,11 +1,71 @@
-import type { ApiRequest, ApiResponse } from '../../lib/http.js';
-import { requireAdmin } from '../../lib/auth/verifyAdmin.js';
-import { parseSingleParam } from '../../lib/leads/helpers.js';
+import { z } from 'zod';
+import { parseJsonBody, type ApiRequest, type ApiResponse } from '../../lib/http.js';
+import { requireAdmin, writeAuditLog } from '../../lib/auth/verifyAdmin.js';
+import { isValidUuid, parseSingleParam } from '../../lib/leads/helpers.js';
 import { getSupabaseAdmin } from '../../lib/supabase/admin.js';
 
+const DeleteLogsSchema = z
+  .object({
+    ids: z.array(z.string().uuid()).min(1).max(100),
+  })
+  .strict();
+
 export default async function handler(req: ApiRequest, res: ApiResponse) {
+  if (req.method === 'DELETE') {
+    const admin = await requireAdmin(req, res, { allowedRoles: ['super_admin', 'admin'] });
+    if (!admin) return;
+
+    const singleId = parseSingleParam(req.query.id);
+    let idsToDelete: string[] = [];
+
+    if (singleId) {
+      if (!isValidUuid(singleId)) {
+        return res.status(400).json({ error: 'Invalid email log ID format.' });
+      }
+      idsToDelete = [singleId];
+    } else {
+      const bodyRes = parseJsonBody(req.body);
+      if (!bodyRes.ok) {
+        return res.status(400).json({ error: bodyRes.error });
+      }
+      const parsed = DeleteLogsSchema.safeParse(bodyRes.data);
+      if (!parsed.success) {
+        return res.status(400).json({ error: 'Provide a valid list of email log IDs to delete.' });
+      }
+      idsToDelete = Array.from(new Set(parsed.data.ids));
+    }
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const { error, count } = await supabase
+        .from('email_logs')
+        .delete({ count: 'exact' })
+        .in('id', idsToDelete);
+
+      if (error) throw new Error(error.message);
+
+      await writeAuditLog({
+        req,
+        actorUid: admin.firebaseUid,
+        actorEmail: admin.email,
+        action: 'email_logs_deleted',
+        entityType: 'email_log',
+        entityId: idsToDelete.length === 1 ? idsToDelete[0] : undefined,
+        metadata: {
+          ids: idsToDelete,
+          deletedCount: count ?? idsToDelete.length,
+        },
+      });
+
+      return res.status(200).json({ ok: true, deletedCount: count ?? idsToDelete.length });
+    } catch (err) {
+      console.error('[DELETE /api/admin/email-logs] Error:', err);
+      return res.status(500).json({ error: 'Failed to delete email log(s).' });
+    }
+  }
+
   if (req.method !== 'GET') {
-    res.setHeader('Allow', 'GET');
+    res.setHeader('Allow', 'GET, DELETE');
     return res.status(405).json({ error: 'Method not allowed.' });
   }
 

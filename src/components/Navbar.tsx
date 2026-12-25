@@ -23,7 +23,7 @@ const NAV_LINKS = [
 ];
 
 const DESKTOP_NAV_ITEM_SIZE =
-  'h-10 px-3 xl:px-4 text-[13px] xl:text-sm font-semibold whitespace-nowrap';
+  'h-9 px-1.5 xl:px-2.5 2xl:px-3.5 text-[12px] xl:text-[13px] 2xl:text-sm font-semibold whitespace-nowrap';
 
 interface NavbarProps {
   activeSection: string | null;
@@ -59,6 +59,16 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
 
   const portalHref = authEmail ? (isAdmin ? '/admin' : '/dashboard') : '/login';
   const portalLabel = authEmail ? (isAdmin ? 'Admin' : 'My Enquiries') : 'Sign In';
+
+  const handleSignOut = async () => {
+    setMobileOpen(false);
+    await logoutAdmin().catch(() => {});
+    setAuthEmail(null);
+    setIsAdmin(false);
+    if (pathname.startsWith('/admin') || pathname.startsWith('/dashboard')) {
+      onNavigate('/');
+    }
+  };
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
     const next = latest > 24;
@@ -113,12 +123,12 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           : 'border-[#E5E2DC] bg-[#FAF8F5]/95 backdrop-blur-sm'
       }`}
     >
-      <div className="container-fluid flex h-full items-center justify-between gap-3 pl-[max(var(--space-container),env(safe-area-inset-left))] pr-[max(var(--space-container),env(safe-area-inset-right))]">
+      <div className="flex h-full w-full items-center justify-between gap-2 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] lg:pl-[max(1.5rem,env(safe-area-inset-left))] lg:pr-[max(1.5rem,env(safe-area-inset-right))] xl:pl-[max(2rem,env(safe-area-inset-left))] xl:pr-[max(2rem,env(safe-area-inset-right))]">
         {/* Left-Edge Brand Mark */}
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, { href: '/', homeAnchor: '#home' })}
-          className="group flex h-11 shrink-0 items-center gap-2.5 rounded-sm px-1 text-[#0F233C] transition-opacity duration-200 hover:opacity-85"
+          className="group flex h-11 shrink-0 items-center gap-2 rounded-sm px-1 text-[#0F233C] transition-opacity duration-200 hover:opacity-85 xl:gap-2.5"
           aria-label={COMPANY.name}
         >
           <img
@@ -132,14 +142,14 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
             <span className="font-display text-sm font-bold tracking-tight text-[#0F233C] whitespace-nowrap">
               Abracore Global
             </span>
-            <span className="hidden text-[9px] font-semibold uppercase tracking-[0.14em] text-[#3A3F4B] sm:block">
+            <span className="hidden text-[9px] font-semibold uppercase tracking-[0.12em] text-[#3A3F4B] sm:block lg:hidden xl:block">
               Safety Culture &amp; HSE Advisory
             </span>
           </div>
         </a>
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-1 xl:gap-1.5 lg:flex" aria-label="Primary navigation">
+        <nav className="hidden items-center gap-0.5 xl:gap-1 2xl:gap-1.5 lg:flex" aria-label="Primary navigation">
           {NAV_LINKS.map((item) => {
             const active = isItemActive(item);
             return (
@@ -165,15 +175,15 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
               e.preventDefault();
               onNavigate(portalHref);
             }}
-            className="ml-1 inline-flex h-10 shrink-0 items-center justify-center rounded-sm border border-[#0F233C]/20 bg-[#0F233C] px-3.5 text-xs font-semibold whitespace-nowrap text-[#FAF8F5] transition-colors hover:border-[#E5A93B] hover:bg-[#173152]"
+            className="ml-1 inline-flex h-9 shrink-0 items-center justify-center rounded-sm border border-[#0F233C]/20 bg-[#0F233C] px-2.5 xl:px-3.5 text-xs font-semibold whitespace-nowrap text-[#FAF8F5] transition-colors hover:border-[#E5A93B] hover:bg-[#173152]"
           >
             {portalLabel}
           </a>
           {authEmail && (
             <button
               type="button"
-              onClick={() => logoutAdmin().catch(() => {})}
-              className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#E5E2DC] bg-white px-2.5 text-xs font-semibold whitespace-nowrap text-[#3A3F4B] transition-colors hover:border-[#C89D3C] hover:text-[#0F233C]"
+              onClick={handleSignOut}
+              className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#E5E2DC] bg-white px-2.5 text-xs font-semibold whitespace-nowrap text-[#3A3F4B] transition-colors hover:border-[#C89D3C] hover:text-[#0F233C]"
             >
               Sign Out
             </button>
@@ -262,10 +272,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
                 {authEmail && (
                   <button
                     type="button"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      logoutAdmin().catch(() => {});
-                    }}
+                    onClick={handleSignOut}
                     className="flex min-h-[46px] cursor-pointer items-center justify-center rounded-[4px] border border-[#E5E2DC] bg-white px-4 text-base font-semibold text-[#0F233C]"
                   >
                     Sign Out
