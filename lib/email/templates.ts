@@ -74,8 +74,10 @@ export function buildClientAutoReplyEmail(lead: LeadRecord): {
 
                 <hr style="border:none;border-top:1px solid #E5E2DC;margin:22px 0;" />
 
-                <div style="font-size:12px;line-height:1.6;color:#3A3F4B;">
-                  <strong style="color:#0F233C;">ABRACORE GLOBAL PRIVATE LIMITED</strong><br />
+                <div style="font-size:12px;line-height:1.65;color:#3A3F4B;">
+                  Warm regards,<br />
+                  <strong style="color:#0F233C;font-size:13px;">Sh. Ranjan Srivastava</strong><br />
+                  <span style="color:#3A3F4B;">Founder &amp; Managing Director — <strong style="color:#0F233C;">ABRACORE GLOBAL PRIVATE LIMITED</strong></span><br />
                   Email: <a href="mailto:${escapeHtml(contact.email)}" style="color:#0F233C;text-decoration:none;">${escapeHtml(contact.email)}</a><br />
                   Phone: ${escapeHtml(contact.phone)}<br />
                   Office: ${escapeHtml(contact.office)}<br />
@@ -113,6 +115,9 @@ export function buildClientAutoReplyEmail(lead: LeadRecord): {
     'Expected Response Timeline: Within 1 business day.',
     `Please quote ${lead.reference_code} in any follow-up correspondence.`,
     '',
+    'Warm regards,',
+    'Sh. Ranjan Srivastava',
+    'Founder & Managing Director — ABRACORE GLOBAL PRIVATE LIMITED',
     `Email: ${contact.email}`,
     `Phone: ${contact.phone}`,
     `Office: ${contact.office}`,
@@ -231,11 +236,18 @@ export function buildBroadcastEmail(params: {
 }): { subject: string; html: string; text: string } {
   const contact = getContactDirectory();
   const cleanName = params.recipientName?.trim();
+  const rawBody = params.body.trim();
   const personalizedBody = cleanName
-    ? params.body.replace(/\{\{\s*name\s*\}\}/gi, cleanName)
-    : params.body.replace(/\{\{\s*name\s*\}\}/gi, 'Partner');
+    ? rawBody.replace(/\{\{\s*name\s*\}\}/gi, cleanName)
+    : rawBody.replace(/\{\{\s*name\s*\}\}/gi, 'Sir/Madam');
 
-  const safeBodyHtml = escapeHtml(personalizedBody).replace(/\r?\n/g, '<br />');
+  const alreadyHasGreeting = /^(dear|hi|hello|greetings)\b/i.test(personalizedBody);
+  const greetingLine = cleanName ? `Dear ${cleanName},` : 'Dear Sir/Madam,';
+  const finalBody = alreadyHasGreeting
+    ? personalizedBody
+    : `${greetingLine}\n\n${personalizedBody}`;
+
+  const safeBodyHtml = escapeHtml(finalBody).replace(/\r?\n/g, '<br />');
   const safeSubject = escapeHtml(params.subject);
 
   const html = `<!doctype html>
@@ -256,8 +268,10 @@ export function buildBroadcastEmail(params: {
                 <div style="font-size:15px;font-weight:700;color:#0F233C;margin-bottom:16px;">${safeSubject}</div>
                 <div style="font-size:14px;line-height:1.7;color:#3A3F4B;">${safeBodyHtml}</div>
                 <hr style="border:none;border-top:1px solid #E5E2DC;margin:24px 0 18px 0;" />
-                <div style="font-size:12px;line-height:1.6;color:#3A3F4B;">
-                  <strong>ABRACORE GLOBAL PRIVATE LIMITED</strong><br />
+                <div style="font-size:12px;line-height:1.65;color:#3A3F4B;">
+                  Warm regards,<br />
+                  <strong style="color:#0F233C;font-size:13px;">Sh. Ranjan Srivastava</strong><br />
+                  <span>Founder &amp; Managing Director — <strong style="color:#0F233C;">ABRACORE GLOBAL PRIVATE LIMITED</strong></span><br />
                   ${escapeHtml(contact.office)}<br />
                   Email: ${escapeHtml(contact.email)} &nbsp;|&nbsp; Phone: ${escapeHtml(contact.phone)}<br />
                   Website: <a href="${escapeHtml(contact.website)}" style="color:#0F233C;">${escapeHtml(contact.website)}</a>
@@ -277,10 +291,12 @@ export function buildBroadcastEmail(params: {
   const text = [
     params.subject,
     '',
-    personalizedBody,
+    finalBody,
     '',
     '---',
-    'ABRACORE GLOBAL PRIVATE LIMITED',
+    'Warm regards,',
+    'Sh. Ranjan Srivastava',
+    'Founder & Managing Director — ABRACORE GLOBAL PRIVATE LIMITED',
     contact.office,
     `Email: ${contact.email} | Phone: ${contact.phone}`,
     `Website: ${contact.website}`,

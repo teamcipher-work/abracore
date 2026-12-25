@@ -36,20 +36,20 @@ function resolveSenderCredentials(role: EmailSenderRole = 'noreply') {
   const pass = (useInfo ? process.env.INFO_SMTP_PASS?.trim() : '') || process.env.SMTP_PASS?.trim() || '';
   const rawFrom = stripMailHeaderCrlf(
     (useInfo ? process.env.INFO_EMAIL_FROM?.trim() : '') ||
-      user ||
       process.env.EMAIL_FROM?.trim() ||
-      'ABRACORE GLOBAL <noreply@abracoreglobal.com>',
+      'Sh. Ranjan Srivastava — ABRACORE GLOBAL <noreply@abracoreglobal.com>',
   ).replace(/^["']|["']$/g, '');
 
   const emailMatch = rawFrom.match(/([a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+)/i);
   const extractedEmail = emailMatch ? emailMatch[1] : user || 'noreply@abracoreglobal.com';
   const finalEmail =
     user && extractedEmail.toLowerCase() !== user.toLowerCase() ? user : extractedEmail;
-  const displayName = rawFrom
-    .replace(extractedEmail, '')
-    .replace(/[<>"']/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const displayName =
+    rawFrom
+      .replace(extractedEmail, '')
+      .replace(/[<>"']/g, '')
+      .replace(/\s+/g, ' ')
+      .trim() || 'Sh. Ranjan Srivastava — ABRACORE GLOBAL';
 
   return {
     user,
