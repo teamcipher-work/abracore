@@ -7,6 +7,7 @@ import { SolutionsPage } from './pages/SolutionsPage';
 import { IndustriesPage } from './pages/IndustriesPage';
 import { TechnologyPage } from './pages/TechnologyPage';
 import { PartnershipsPage } from './pages/PartnershipsPage';
+import { AchievementsPage } from './pages/AchievementsPage';
 import { ContactPage } from './pages/ContactPage';
 import { TrackLeadPage } from './pages/TrackLeadPage';
 import { ClientDashboardPage } from './pages/ClientDashboardPage';
@@ -54,6 +55,7 @@ export function App() {
       <Route path="/industries" element={<IndustriesPage />} />
       <Route path="/technology" element={<TechnologyPage />} />
       <Route path="/partnerships" element={<PartnershipsPage />} />
+      <Route path="/achievements" element={<AchievementsPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/track" element={<TrackLeadPage />} />
       <Route path="/dashboard" element={<ClientDashboardPage />} />

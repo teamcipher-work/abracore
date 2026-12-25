@@ -18,6 +18,7 @@ const NAV_LINKS = [
   { label: 'Industries', href: '/industries', homeAnchor: '#industries' },
   { label: 'Technology & Innovation', href: '/technology', homeAnchor: '#facility-blueprint' },
   { label: 'Global Partnerships', href: '/partnerships', homeAnchor: '#partnerships' },
+  { label: 'Achievements', href: '/achievements', homeAnchor: '/achievements' },
   { label: 'Contact Us', href: '/contact', homeAnchor: '#contact' },
 ];
 
