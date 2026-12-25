@@ -8,7 +8,6 @@ import { COMPANY } from '../data/abracoreContent';
 import { checkAdminSession } from '../lib/adminApi';
 import {
   isFirebaseClientConfigured,
-  logoutAdmin,
   onFirebaseAuthChange,
 } from '../lib/firebase/client';
 import { PerimeterFillButton } from './PerimeterFillButton';
@@ -59,16 +58,6 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
 
   const portalHref = authEmail ? (isAdmin ? '/admin' : '/dashboard') : '/login';
   const portalLabel = authEmail ? (isAdmin ? 'Admin' : 'My Enquiries') : 'Sign In';
-
-  const handleSignOut = async () => {
-    setMobileOpen(false);
-    await logoutAdmin().catch(() => {});
-    setAuthEmail(null);
-    setIsAdmin(false);
-    if (pathname.startsWith('/admin') || pathname.startsWith('/dashboard')) {
-      onNavigate('/');
-    }
-  };
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
     const next = latest > 24;
@@ -179,15 +168,6 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           >
             {portalLabel}
           </a>
-          {authEmail && (
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#E5E2DC] bg-white px-2.5 text-xs font-semibold whitespace-nowrap text-[#3A3F4B] transition-colors hover:border-[#C89D3C] hover:text-[#0F233C]"
-            >
-              Sign Out
-            </button>
-          )}
         </nav>
 
         {/* Mobile Menu Trigger (44x44px touch target) */}
@@ -269,15 +249,6 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
                 >
                   {authEmail ? `${portalLabel} (${authEmail})` : 'Sign In / Portal'}
                 </a>
-                {authEmail && (
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    className="flex min-h-[46px] cursor-pointer items-center justify-center rounded-[4px] border border-[#E5E2DC] bg-white px-4 text-base font-semibold text-[#0F233C]"
-                  >
-                    Sign Out
-                  </button>
-                )}
               </nav>
             </motion.div>
           </>
